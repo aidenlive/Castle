@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component name="IdleScreen" extends="Group">
+  <interface>
+    <field id="receiverName" type="string" onChange="render" />
+    <field id="host" type="string" onChange="render" />
+    <!-- { uri, px } from QrTask -->
+    <field id="qr" type="assocarray" onChange="renderQr" />
+    <field id="notice" type="string" onChange="render" />
+  </interface>
+  <script type="text/brightscript" uri="pkg:/source/generated/tokens.brs" />
+  <script type="text/brightscript" uri="pkg:/components/common/ui.brs" />
+  <script type="text/brightscript" uri="pkg:/components/screens/IdleScreen.brs" />
+</component>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Side or centre panel with a heading and a CastleList: queue, options, confirm. -->
+<component name="ListPanel" extends="Group">
+  <interface>
+    <field id="heading" type="string" onChange="layout" />
+    <field id="message" type="string" onChange="layout" />
+    <field id="items" type="array" onChange="onItems" />
+    <field id="focusIndex" type="integer" onChange="onFocusIndex" />
+    <!-- "side" (right edge, full height) or "center" -->
+    <field id="placement" type="string" value="side" onChange="layout" />
+    <field id="selected" type="integer" alwaysNotify="true" />
+    <field id="focusList" type="boolean" alwaysNotify="true" onChange="takeFocus" />
+  </interface>
+  <script type="text/brightscript" uri="pkg:/source/generated/tokens.brs" />
+  <script type="text/brightscript" uri="pkg:/components/common/ui.brs" />
+  <script type="text/brightscript" uri="pkg:/components/screens/ListPanel.brs" />
+</component>

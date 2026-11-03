@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Owns the Video node, the slideshow and the playback model (source/lib/player.brs). -->
+<component name="PlayerController" extends="Group">
+  <interface>
+    <!-- out: { seq, json } for CrpServerTask -->
+    <!-- in: per-start id copied into every Status -->
+    <field id="bootId" type="string" onChange="onBootId" />
+    <field id="status" type="assocarray" />
+    <!-- out: what the overlay and screens show -->
+    <field id="view" type="assocarray" />
+    <field id="queueView" type="array" />
+    <function name="applyRemote" />
+    <function name="applyLocal" />
+  </interface>
+  <script type="text/brightscript" uri="pkg:/source/generated/tokens.brs" />
+  <script type="text/brightscript" uri="pkg:/source/lib/util.brs" />
+  <script type="text/brightscript" uri="pkg:/source/lib/crp.brs" />
+  <script type="text/brightscript" uri="pkg:/source/lib/base32.brs" />
+  <script type="text/brightscript" uri="pkg:/source/lib/ssdp.brs" />
+  <script type="text/brightscript" uri="pkg:/source/lib/media.brs" />
+  <script type="text/brightscript" uri="pkg:/source/lib/player.brs" />
+  <script type="text/brightscript" uri="pkg:/source/lib/device.brs" />
+  <script type="text/brightscript" uri="pkg:/components/common/ui.brs" />
+  <script type="text/brightscript" uri="pkg:/components/PlayerController.brs" />
+  <children>
+    <Rectangle id="backdrop" width="1920" height="1080" />
+    <Video id="video" width="1920" height="1080" enableUI="false" enableTrickPlay="false" visible="false" />
+    <Poster id="photo" width="1920" height="1080" loadDisplayMode="scaleToFit" visible="false" />
+    <Group id="audioCard" visible="false">
+      <Poster id="art" translation="[660,200]" width="600" height="600" loadDisplayMode="scaleToFit" />
+    </Group>
+    <Timer id="slideTimer" repeat="false" />
+    <Timer id="tick" repeat="true" duration="1" />
+  </children>
+</component>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Title, scrubber and queue position over the video. -->
+<component name="PlayerOverlay" extends="Group">
+  <interface>
+    <field id="view" type="assocarray" onChange="render" />
+    <!-- Pending seek target while Left/Right is held; -1 for none -->
+    <field id="previewMs" type="integer" value="-1" onChange="render" />
+  </interface>
+  <script type="text/brightscript" uri="pkg:/source/generated/tokens.brs" />
+  <script type="text/brightscript" uri="pkg:/components/common/ui.brs" />
+  <script type="text/brightscript" uri="pkg:/components/screens/PlayerOverlay.brs" />
+</component>

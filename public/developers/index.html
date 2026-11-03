@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Developers · Castle</title>
+<meta name="description" content="The Castle Receiver Protocol: endpoints, pairing and signing, the conformance runner, and how to add a receiver to Castle.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../design/tokens.css">
+<link rel="stylesheet" href="../assets/site.css">
+<script>(function(d){d.classList.remove('no-js');d.classList.add('js');try{var t=localStorage.getItem('castle-theme');if(t==='light'||t==='dark')d.setAttribute('data-theme',t)}catch(e){}})(document.documentElement);</script>
+<script src="../assets/site.js" defer></script>
+</head>
+<body id="top">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="frame header-row">
+    <a class="island island-brand" href="../index.html" aria-label="Castle home"><svg class="mark" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><rect x="3" y="4.5" width="18" height="15" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="14.5" r="1.75" fill="currentColor"/><path d="M8.25 12.25a5.25 5.25 0 0 1 7.5 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="brand-name" aria-hidden="true">Castle</span></a>
+    <nav class="island island-links" aria-label="Primary"><ul><li><a href="../download/index.html">Download</a></li><li><a href="../devices/index.html">Devices</a></li><li><a href="../docs/index.html">Docs</a></li><li><a href="index.html" aria-current="page">Developers</a></li><li><a href="../support/index.html">Support</a></li></ul></nav>
+    <div class="island island-utility">
+      <a class="icon-button" href="../search/index.html" aria-label="Search"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.4-4.4"/></svg></a>
+      <button class="icon-button theme-toggle" type="button" aria-label="Switch theme" data-theme-toggle><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16Z" fill="currentColor"/></svg></button>
+    </div>
+  </div>
+</header>
+<main id="main" tabindex="-1">
+<div class="frame page-head"><h1>Developers</h1><p class="lead">Castle’s phones talk to receivers through adapters, one per protocol. The Castle Receiver Protocol is the open one: implement it on a device and every Castle phone can cast to it, with no new app release.</p><div class="actions"><a class="btn btn-primary" href="../docs/protocol/crp-v1.html">Spec</a><a class="btn" href="../docs/crp-v1.schema.json">Schema</a></div></div>
+<section class="frame section-tight" aria-labelledby="crp">
+  <div class="section-head"><span class="marker" aria-hidden="true">01</span><h2 id="crp">Castle Receiver Protocol v1</h2></div><p class="section-lead">Stable for v1 development and frozen at the first public release. Within v1, fields and commands are only added. The <a href="../docs/crp-v1.schema.json">JSON Schema</a> wins wherever it and the <a href="../docs/protocol/crp-v1.html">specification</a> disagree.</p>
+  <dl class="facts facts-wide"><div><dt>Transport</dt><dd>HTTP/1.1, JSON bodies up to 64 KiB, port <code>47630</code>, base path <code>/crp/v1</code></dd></div><div><dt>Discovery</dt><dd>SSDP <code>urn:castle-cast:service:receiver:1</code>, unicast M-SEARCH, a /24 sweep, optional mDNS <code>_castle._tcp</code>, QR code</dd></div><div><dt>Pairing</dt><dd>4-digit PIN or single-use QR code; yields a 32-byte secret</dd></div><div><dt>Signing</dt><dd>HMAC-SHA256 over method, path, timestamp and body hash; 120 s window; replays rejected</dd></div><div><dt>Status</dt><dd>Long-poll <code>GET /status?since=&amp;waitMs=</code>; no other event channel</dd></div></dl>
+  <div class="table-scroll" tabindex="0" role="region" aria-label="CRP v1 endpoints"><table>
+<caption>CRP v1 endpoints</caption>
+<thead><tr><th scope="col" class="col-name">Endpoint</th><th scope="col">Auth</th><th scope="col">Does</th></tr></thead>
+<tbody><tr><th scope="row"><code>GET</code>&nbsp;<code>/crp/v1/info</code></th><td>Open</td><td>Returns Info: the receiver's identity, capabilities, pairing method and clock.</td></tr>
+<tr><th scope="row"><code>POST</code>&nbsp;<code>/crp/v1/pair/start</code></th><td>Open</td><td>The receiver shows a 4-digit PIN for 120 s and replies PairStartResponse { &quot;pairingId&quot;, &quot;expiresInMs&quot;, &quot;pinLength&quot;: 4 }.</td></tr>
+<tr><th scope="row"><code>POST</code>&nbsp;<code>/crp/v1/pair/confirm</code></th><td>Open</td><td>The receiver replies PairConfirmResponse { &quot;receiverId&quot;, &quot;senderId&quot;, &quot;secret&quot; }, secret being 32 random bytes in base64url without padding.</td></tr>
+<tr><th scope="row"><code>DELETE</code>&nbsp;<code>/crp/v1/pair</code></th><td>Signed</td><td>The receiver forgets the sender and replies 204.</td></tr>
+<tr><th scope="row"><code>GET</code>&nbsp;<code>/crp/v1/status</code></th><td>Signed</td><td>Returns Status.</td></tr>
+<tr><th scope="row"><code>POST</code>&nbsp;<code>/crp/v1/commands</code></th><td>Signed</td><td>Body is one Command: an id chosen by the sender (used to deduplicate retries for 60 s) and a type.</td></tr></tbody>
+</table></div>
+  <p class="after-table">Commands (<code>load</code>, <code>seek</code>, <code>queueAdd</code> and the rest), media items and error codes are in the <a href="../docs/protocol/crp-v1.html#6-commands">specification</a>. Message fixtures and signing test vectors are in <code>packages/contracts/fixtures/</code>.</p>
+</section>
+<section class="frame section-tight" aria-labelledby="conformance">
+  <div class="section-head"><span class="marker" aria-hidden="true">02</span><h2 id="conformance">Conformance runner</h2></div><p class="section-lead">The reference receiver in <code>packages/sim</code> also drives any CRP receiver through pairing, signing, every command and every error case. A receiver build passes it before release.</p>
+  <pre class="code" tabindex="0" aria-label="Run the conformance checks"><code>cd packages/sim
+npm ci
+node bin/castle-sim.mjs conformance --host &lt;receiver-ip&gt;
+# Type the PIN the TV shows. Exit code 0 means every check passed.</code></pre>
+  <p class="after-table">Run <code>make sim</code> for a reference receiver to cast to while you build a sender. Offline options and the device matrix are in <a href="../docs/guides/hardware-testing.html">hardware testing</a>.</p>
+</section>
+<section class="frame section-tight" aria-labelledby="add">
+  <div class="section-head"><span class="marker" aria-hidden="true">03</span><h2 id="add">Add a receiver</h2></div>
+  <div class="grid grid-2">
+    <div class="card route">
+      <h3>Implement CRP on the device</h3>
+      <p>For a device you can program: a TV app, a desktop player, a smart-TV web app.</p>
+      <ol>
+        <li>Answer <code>GET /crp/v1/info</code> with your capabilities, and SSDP M-SEARCH, unicast included.</li>
+        <li>Show a PIN and a <code>castle://pair</code> QR code; store paired senders.</li>
+        <li>Verify signatures and the replay window on every other call.</li>
+        <li>Apply commands and serve long-poll status.</li>
+        <li>Pass the conformance runner.</li>
+      </ol>
+      <p>Phones need no change: they already speak CRP.</p>
+    </div>
+    <div class="card route">
+      <h3>Add a sender adapter</h3>
+      <p>For a protocol the phones do not speak yet, on a device you cannot program.</p>
+      <ol>
+        <li>Implement <code>ReceiverAdapter</code> in both apps, Kotlin and Swift, under the same module names.</li>
+        <li>Translate to and from the CRP <code>MediaItem</code> and <code>Status</code> shapes, which are the apps’ internal model.</li>
+        <li>Report what the receiver cannot do in <code>capabilities</code>; the session fills gaps or hides controls.</li>
+        <li>Add its discovery method and an identity key so the device merges into one row.</li>
+        <li>Record an ADR and update the compatibility tables.</li>
+      </ol>
+    </div>
+  </div>
+  <pre class="code" tabindex="0" aria-label="The adapter interface, from the architecture page"><code>interface ReceiverAdapter
+  protocol: Protocol
+  capabilities(endpoint) -&gt; Capabilities
+  connect(endpoint) -&gt; Connection                 // pairing happens before this
+interface Connection
+  status: stream of Status
+  send(command: Command) -&gt; Status                // CRP Command shapes
+  close()</code></pre>
+  <p class="after-table">From <a href="../docs/architecture.html#adapter-interface">the architecture page</a>.</p>
+</section>
+<section class="frame section-tight" aria-labelledby="more">
+  <div class="section-head"><span class="marker" aria-hidden="true">04</span><h2 id="more">Reference</h2></div>
+  <ul class="grid grid-3 plain">
+    <li><a class="card list-card" href="../design/index.html"><span class="list-card-title">Design kit</span><span class="list-card-text">Colours in both themes, type roles, space and radius from the shared tokens.</span></a></li>
+    <li><a class="card list-card" href="../system/index.html"><span class="list-card-title">System graph</span><span class="list-card-text">Senders, protocols, receivers and packages, and what each uses.</span></a></li>
+    <li><a class="card list-card" href="../llm.txt"><span class="list-card-title">llm.txt</span><span class="list-card-text">Every page and the CRP endpoints in one plain-text file for tools and agents.</span></a></li>
+    <li><a class="card list-card" href="../docs/architecture.html"><span class="list-card-title">Architecture</span><span class="list-card-text">How Castle is built. Product behaviour is in the specification; the wire protocol is in CRP v1; decisions are in decisions/.</span></a></li><li><a class="card list-card" href="../docs/guides/local-development.html"><span class="list-card-title">Local development</span><span class="list-card-text">Then build a sender against the sim: the Android emulator reaches the host as 10.0.2.2; the iOS Simulator shares the Mac's network, so use the Mac's LAN…</span></a></li><li><a class="card list-card" href="../docs/guides/hardware-testing.html"><span class="list-card-title">Hardware testing</span><span class="list-card-text">Castle's release gate. Simulators prove logic; this page is how behaviour is proven on real devices. Platform-specific checklists are in the Android, iOS and…</span></a></li><li><a class="card list-card" href="../docs/decisions/0005-crp-transport.html"><span class="list-card-title">Why CRP is HTTP and long-poll</span><span class="list-card-text">The receiver that needs CRP first is a Roku channel. BrightScript offers TCP sockets and UDP multicast, HMAC and SHA-256 (roHMAC, roEVPDigest), and JSON…</span></a></li>
+  </ul>
+</section>
+</main>
+<footer class="site-footer">
+  <div class="frame">
+    <p class="footer-closing">Castle plays what you choose on the TV you choose, and keeps it on your home network.</p>
+    <div class="footer-cols"><div class="footer-col"><h2 class="footer-title">Product</h2><ul><li><a href="../download/index.html">Download</a></li><li><a href="../devices/index.html">Devices</a></li><li><a href="../releases/index.html">Releases</a></li></ul></div><div class="footer-col"><h2 class="footer-title">Help</h2><ul><li><a href="../docs/support/setup.html">Setup</a></li><li><a href="../docs/support/troubleshooting.html">Troubleshooting</a></li><li><a href="../docs/support/faq.html">FAQ</a></li><li><a href="https://github.com/aidenlive/Castle/issues" rel="external">Report an issue<span class="visually-hidden"> (opens GitHub)</span></a></li></ul></div><div class="footer-col"><h2 class="footer-title">Developers</h2><ul><li><a href="../docs/index.html">Docs</a></li><li><a href="../docs/protocol/crp-v1.html">Protocol</a></li><li><a href="../design/index.html">Design kit</a></li><li><a href="../system/index.html">System</a></li><li><a href="../llm.txt">llm.txt</a></li><li><a href="https://github.com/aidenlive/Castle" rel="external">Source<span class="visually-hidden"> (opens GitHub)</span></a></li></ul></div></div>
+    <p class="footer-meta"><span>© 2026 Castle</span><span aria-hidden="true">·</span><span class="badge">v0.1.0</span><span aria-hidden="true">·</span><span>All rights reserved, licence pending</span><span aria-hidden="true">·</span><a href="../docs/licence.html">Licence</a><span aria-hidden="true">·</span><a href="../privacy/index.html">Privacy</a><span aria-hidden="true">·</span><a href="../terms/index.html">Terms</a></p>
+  </div>
+</footer>
+<div class="dock" data-dock>
+  <div class="frame dock-row">
+    <button class="island dock-button" type="button" popovertarget="site-sheet" aria-label="Menu" aria-controls="site-sheet"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <a class="island dock-button" href="#top" aria-label="Back to top"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></a>
+  </div>
+</div>
+<div class="sheet" id="site-sheet" popover>
+  <div class="sheet-head">
+    <span class="sheet-title">Menu</span>
+    <button class="icon-button" type="button" popovertarget="site-sheet" popovertargetaction="hide" aria-label="Close menu"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </div>
+  <nav aria-label="Menu"><ul class="sheet-links"><li><a href="../download/index.html">Download</a></li><li><a href="../devices/index.html">Devices</a></li><li><a href="../docs/index.html">Docs</a></li><li><a href="index.html" aria-current="page">Developers</a></li><li><a href="../support/index.html">Support</a></li><li><a href="../index.html">Home</a></li></ul></nav>
+</div>
+</body>
+</html>

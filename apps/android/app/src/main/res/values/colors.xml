@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Mirrors CastleColors.light.background / primary for the window and launcher icon. -->
+    <color name="castle_background">#F3F3F3</color>
+    <color name="castle_primary">#1E59CD</color>
+    <color name="castle_on_primary">#FCFCFC</color>
+</resources>

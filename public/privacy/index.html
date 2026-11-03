@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy · Castle</title>
+<meta name="description" content="Castle collects nothing. There is no Castle account, no analytics, no advertising and no Castle server, so there is nowhere for your data to go. This page says…">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../design/tokens.css">
+<link rel="stylesheet" href="../assets/site.css">
+<script>(function(d){d.classList.remove('no-js');d.classList.add('js');try{var t=localStorage.getItem('castle-theme');if(t==='light'||t==='dark')d.setAttribute('data-theme',t)}catch(e){}})(document.documentElement);</script>
+<script src="../assets/site.js" defer></script>
+</head>
+<body id="top">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="frame header-row">
+    <a class="island island-brand" href="../index.html" aria-label="Castle home"><svg class="mark" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><rect x="3" y="4.5" width="18" height="15" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="14.5" r="1.75" fill="currentColor"/><path d="M8.25 12.25a5.25 5.25 0 0 1 7.5 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="brand-name" aria-hidden="true">Castle</span></a>
+    <nav class="island island-links" aria-label="Primary"><ul><li><a href="../download/index.html">Download</a></li><li><a href="../devices/index.html">Devices</a></li><li><a href="../docs/index.html">Docs</a></li><li><a href="../developers/index.html">Developers</a></li><li><a href="../support/index.html">Support</a></li></ul></nav>
+    <div class="island island-utility">
+      <a class="icon-button" href="../search/index.html" aria-label="Search"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.4-4.4"/></svg></a>
+      <button class="icon-button theme-toggle" type="button" aria-label="Switch theme" data-theme-toggle><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16Z" fill="currentColor"/></svg></button>
+    </div>
+  </div>
+</header>
+<main id="main" tabindex="-1">
+<div class="frame page-reading"><article class="reading prose"><h1 id="privacy">Privacy</h1>
+<p>Castle collects nothing. There is no Castle account, no analytics, no advertising and no Castle server, so there is nowhere for your data to go. This page says what Castle keeps on your devices and what it sends on your network.</p>
+<p>Applies to: the Castle apps for Android, iPhone and iPad, the Castle channel for Roku, and this website. Version 0.1.0.</p>
+<h2 id="what-castle-collects">What Castle collects</h2>
+<p>Nothing. Castle does not send usage data, crash data, device identifiers, your media or your viewing history to Castle or to anyone else. It has no remote configuration and no third-party analytics or advertising code.</p>
+<p>If you opt in to crash reporting offered by Google Play or the App Store, those reports are handled by Google or Apple under their policies. Castle adds nothing to them.</p>
+<h2 id="what-stays-on-your-devices">What stays on your devices</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Data</th>
+<th>Where</th>
+<th>Why</th>
+<th>How to remove it</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Pairing secret for each paired Roku</td>
+<td>Your phone&#39;s secure storage (Android Keystore, iOS Keychain)</td>
+<td>Signs each command so only paired phones control the TV</td>
+<td>Delete the app, or remove the phone on the Roku</td>
+</tr>
+<tr>
+<td>List of paired phones: a phone ID, its name and its pairing secret</td>
+<td>The Roku, inside the Castle channel&#39;s own storage</td>
+<td>Accepts commands only from phones you paired</td>
+<td>On the Roku: Castle › Settings › Paired phones, or <strong>Forget all</strong></td>
+</tr>
+<tr>
+<td>The TV name you set for Castle</td>
+<td>The Roku</td>
+<td>Shown on your phones</td>
+<td>Castle › Settings on the Roku</td>
+</tr>
+<tr>
+<td>Your settings and the devices Castle has seen</td>
+<td>The phone</td>
+<td>Shows your TVs faster next time</td>
+<td>Delete the app</td>
+</tr>
+</tbody></table>
+</div>
+<h2 id="what-castle-sends-on-your-network">What Castle sends on your network</h2>
+<p>All of Castle&#39;s traffic stays on your home network, with one kind of exception you control: the TV fetches the web links you send it.</p>
+<ul>
+<li><strong>Finding TVs.</strong> Castle sends discovery messages on the local network and asks devices for their name and model.</li>
+<li><strong>Pairing and control.</strong> Commands go from your phone straight to the TV. Pairing with a Roku sends the pairing secret across your network once, unencrypted; anyone who captures that moment could control the TV. After pairing, every command is signed.</li>
+<li><strong>Photos and files from your phone.</strong> While you cast them, the phone serves them to the TV over your Wi-Fi. Each item gets an unguessable address that stops working when the session ends, and nothing else on the phone can be reached.</li>
+<li><strong>Web links.</strong> When you cast a link, the TV fetches the video directly from that website. The website sees a request from your TV, as it would if you played it there, and its own privacy policy applies. Castle may read the page you shared to find its video file; it does not run the page&#39;s scripts.</li>
+</ul>
+<h2 id="devices-and-services-from-other-companies">Devices and services from other companies</h2>
+<p>Google Cast devices, Apple TV and AirPlay, Roku and smart TVs are made by other companies and work under their own privacy policies. With Google Cast, the video plays inside Google&#39;s own player on the device.</p>
+<h2 id="permissions">Permissions</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Permission</th>
+<th>Platform</th>
+<th>Used for</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Local network access</td>
+<td>iPhone, iPad; Android 17 and later</td>
+<td>Finding Roku, Castle and DLNA TVs and talking to them</td>
+</tr>
+</tbody></table>
+</div>
+<p>Castle asks for nothing else. Photos and files are chosen with the system picker, so Castle does not ask for access to your whole library. Scanning a Roku&#39;s QR code uses your camera app, not a camera permission in Castle.</p>
+<h2 id="this-website">This website</h2>
+<p>The website sets no cookies, has no analytics and loads nothing from other servers. If you switch between light and dark themes, the choice is saved in your browser&#39;s local storage on your device only.</p>
+<h2 id="children">Children</h2>
+<p>Castle collects nothing from anyone, including children.</p>
+<h2 id="changes">Changes</h2>
+<p>Changes to this policy are recorded in the <a href="../docs/changelog.html">changelog</a>.</p>
+<h2 id="contact">Contact</h2>
+<p>Ask questions on <a href="https://github.com/aidenlive/Castle/issues" rel="external">GitHub issues</a>. Report security problems through the <a href="../docs/security.html">security policy</a>.</p>
+<p class="source-note">The same policy covers the apps, the Roku channel and this site. Source: <a href="../docs/support/privacy.html">Privacy in the docs</a>.</p></article><nav class="page-toc" aria-label="On this page"><p class="tree-title">On this page</p><ul class="toc-list"><li><a href="#what-castle-collects">What Castle collects</a></li><li><a href="#what-stays-on-your-devices">What stays on your devices</a></li><li><a href="#what-castle-sends-on-your-network">What Castle sends on your network</a></li><li><a href="#devices-and-services-from-other-companies">Devices and services from other companies</a></li><li><a href="#permissions">Permissions</a></li><li><a href="#this-website">This website</a></li><li><a href="#children">Children</a></li><li><a href="#changes">Changes</a></li><li><a href="#contact">Contact</a></li></ul></nav></div>
+</main>
+<footer class="site-footer">
+  <div class="frame">
+    <p class="footer-closing">Castle plays what you choose on the TV you choose, and keeps it on your home network.</p>
+    <div class="footer-cols"><div class="footer-col"><h2 class="footer-title">Product</h2><ul><li><a href="../download/index.html">Download</a></li><li><a href="../devices/index.html">Devices</a></li><li><a href="../releases/index.html">Releases</a></li></ul></div><div class="footer-col"><h2 class="footer-title">Help</h2><ul><li><a href="../docs/support/setup.html">Setup</a></li><li><a href="../docs/support/troubleshooting.html">Troubleshooting</a></li><li><a href="../docs/support/faq.html">FAQ</a></li><li><a href="https://github.com/aidenlive/Castle/issues" rel="external">Report an issue<span class="visually-hidden"> (opens GitHub)</span></a></li></ul></div><div class="footer-col"><h2 class="footer-title">Developers</h2><ul><li><a href="../docs/index.html">Docs</a></li><li><a href="../docs/protocol/crp-v1.html">Protocol</a></li><li><a href="../design/index.html">Design kit</a></li><li><a href="../system/index.html">System</a></li><li><a href="../llm.txt">llm.txt</a></li><li><a href="https://github.com/aidenlive/Castle" rel="external">Source<span class="visually-hidden"> (opens GitHub)</span></a></li></ul></div></div>
+    <p class="footer-meta"><span>© 2026 Castle</span><span aria-hidden="true">·</span><span class="badge">v0.1.0</span><span aria-hidden="true">·</span><span>All rights reserved, licence pending</span><span aria-hidden="true">·</span><a href="../docs/licence.html">Licence</a><span aria-hidden="true">·</span><a href="index.html">Privacy</a><span aria-hidden="true">·</span><a href="../terms/index.html">Terms</a></p>
+  </div>
+</footer>
+<div class="dock" data-dock>
+  <div class="frame dock-row">
+    <button class="island dock-button" type="button" popovertarget="site-sheet" aria-label="Menu" aria-controls="site-sheet"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <a class="island dock-button" href="#top" aria-label="Back to top"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></a>
+  </div>
+</div>
+<div class="sheet" id="site-sheet" popover>
+  <div class="sheet-head">
+    <span class="sheet-title">Menu</span>
+    <button class="icon-button" type="button" popovertarget="site-sheet" popovertargetaction="hide" aria-label="Close menu"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </div>
+  <nav aria-label="Menu"><ul class="sheet-links"><li><a href="../download/index.html">Download</a></li><li><a href="../devices/index.html">Devices</a></li><li><a href="../docs/index.html">Docs</a></li><li><a href="../developers/index.html">Developers</a></li><li><a href="../support/index.html">Support</a></li><li><a href="../index.html">Home</a></li></ul></nav>
+</div>
+</body>
+</html>

@@ -1,0 +1,160 @@
+package com.aidenlive.castle.ui.picker
+
+import android.net.Uri
+import androidx.compose.runtime.Immutable
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.aidenlive.castle.R
+import com.aidenlive.castle.core.crp.MediaItem
+import com.aidenlive.castle.core.media.Compatibility
+import com.aidenlive.castle.core.media.CompatibilityCheck
+import com.aidenlive.castle.data.adapters.AdapterException
+import com.aidenlive.castle.data.discovery.DiscoveryRepository
+import com.aidenlive.castle.data.media.MediaResolver
+import com.aidenlive.castle.data.media.RefusalReason
+import com.aidenlive.castle.data.media.Resolved
+import com.aidenlive.castle.data.session.CastSession
+import com.aidenlive.castle.data.session.LoadResult
+import com.aidenlive.castle.data.session.SessionError
+import com.aidenlive.castle.data.settings.SettingsRepository
+import com.aidenlive.castle.ui.PendingShare
+import com.aidenlive.castle.ui.common.UiText
+import com.aidenlive.castle.ui.common.toUiText
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+
+@Immutable
+data class LeftOut(val title: String, val reason: UiText)
+
+@Immutable
+sealed interface PickerUi {
+    val name: String
+
+    data class Choose(override val name: String, val linkError: UiText? = null) : PickerUi
+    data class Preparing(override val name: String, val connecting: Boolean) : PickerUi
+
+    /** Some items can't play: they are listed with reasons, never silently dropped (spec F3). */
+    data class Review(override val name: String, val playable: List<MediaItem>, val leftOut: List<LeftOut>, val subtitleWarning: Boolean) : PickerUi
+    data class Busy(override val name: String, val playable: List<MediaItem>) : PickerUi
+    data class Failed(override val name: String, val text: UiText, val leftOut: List<LeftOut> = emptyList()) : PickerUi
+    data class Started(override val name: String) : PickerUi
+}
+
+/** Media module front end: resolve, check against the receiver, then load (spec F3). */
+class PickerViewModel(
+    private val receiverId: String,
+    /** Add to the current queue instead of replacing it (the "Add" button on Now Playing). */
+    private val enqueue: Boolean,
+    private val discovery: DiscoveryRepository,
+    private val resolver: MediaResolver,
+    private val session: CastSession,
+    private val settings: SettingsRepository,
+) : ViewModel() {
+    private val name = discovery.find(receiverId)?.name ?: "TV"
+    private val _state = MutableStateFlow<PickerUi>(PickerUi.Choose(name))
+    val state: StateFlow<PickerUi> = _state.asStateFlow()
+
+    fun onPicked(uris: List<Uri>) {
+        if (uris.isEmpty()) return
+        process { resolver.fromUris(uris, settings.settings.first().photoSeconds) }
+    }
+
+    fun onLink(text: String) {
+        if (text.isBlank()) return
+        process { listOf(resolver.fromLink(text)) }
+    }
+
+    fun sendShared(pending: PendingShare) = when (pending) {
+        is PendingShare.Files -> onPicked(pending.uris)
+        is PendingShare.Link -> onLink(pending.url)
+    }
+
+    fun playRest() {
+        val s = _state.value as? PickerUi.Review ?: return
+        load(s.playable, replace = false)
+    }
+
+    fun replace() {
+        val s = _state.value as? PickerUi.Busy ?: return
+        load(s.playable, replace = true)
+    }
+
+    fun back() {
+        _state.value = PickerUi.Choose(name)
+    }
+
+    private fun process(resolve: suspend () -> List<Resolved>) {
+        viewModelScope.launch {
+            _state.value = PickerUi.Preparing(name, connecting = true)
+            val receiver = discovery.find(receiverId) ?: run {
+                _state.value = PickerUi.Failed(name, UiText.res(R.string.error_unreachable, name))
+                return@launch
+            }
+            val caps = session.prepare(receiver).getOrElse { e ->
+                val err = (e as? AdapterException)?.let { SessionError(it.reason, it.detail) } ?: SessionError(AdapterException.Reason.UNREACHABLE, null)
+                _state.value = PickerUi.Failed(name, err.toUiText(name))
+                return@launch
+            }
+            _state.value = PickerUi.Preparing(name, connecting = false)
+            val resolved = resolve()
+            val playable = ArrayList<MediaItem>()
+            val leftOut = ArrayList<LeftOut>()
+            var subtitleWarning = false
+            for (r in resolved) {
+                when (r) {
+                    is Resolved.Refused -> leftOut += LeftOut(r.title, refusal(r))
+                    is Resolved.Ok -> when (val c = CompatibilityCheck.check(r.item, caps, r.probe)) {
+                        Compatibility.Compatible -> playable += r.item
+                        is Compatibility.Warn -> { playable += r.item; subtitleWarning = true }
+                        is Compatibility.Incompatible -> leftOut += LeftOut(r.item.title, UiText.Raw(c.primary.message))
+                    }
+                }
+            }
+            when {
+                // A single bad link goes back to the link field with the reason under it.
+                playable.isEmpty() && resolved.size == 1 && resolved.single().isLink() ->
+                    _state.value = PickerUi.Choose(name, linkError = leftOut.single().reason)
+                playable.isEmpty() -> _state.value = PickerUi.Failed(name, UiText.res(R.string.send_none_playable, name), leftOut)
+                leftOut.isNotEmpty() || subtitleWarning -> _state.value = PickerUi.Review(name, playable, leftOut, subtitleWarning)
+                else -> load(playable, replace = false)
+            }
+        }
+    }
+
+    private fun Resolved.isLink() = this is Resolved.Refused && reason in setOf(
+        RefusalReason.NOT_A_LINK, RefusalReason.NO_MEDIA_ON_PAGE, RefusalReason.UNREACHABLE_LINK, RefusalReason.PROTECTED,
+    )
+
+    private fun refusal(r: Resolved.Refused): UiText = when (r.reason) {
+        RefusalReason.UNSUPPORTED_FILE -> UiText.res(R.string.refuse_unsupported_file)
+        RefusalReason.UNREADABLE -> UiText.res(R.string.refuse_unreadable)
+        RefusalReason.NO_WIFI -> UiText.res(R.string.refuse_no_wifi)
+        RefusalReason.NOT_A_LINK -> UiText.res(R.string.refuse_not_a_link)
+        RefusalReason.UNREACHABLE_LINK -> UiText.res(R.string.refuse_unreachable_link)
+        // These come from core with the spec's exact wording.
+        RefusalReason.NO_MEDIA_ON_PAGE, RefusalReason.PROTECTED -> r.message?.let { UiText.Raw(it) } ?: UiText.res(R.string.refuse_unsupported_file)
+    }
+
+    private fun load(items: List<MediaItem>, replace: Boolean) {
+        viewModelScope.launch {
+            val receiver = discovery.find(receiverId) ?: run {
+                _state.value = PickerUi.Failed(name, UiText.res(R.string.error_unreachable, name))
+                return@launch
+            }
+            _state.value = PickerUi.Preparing(name, connecting = false)
+            if (enqueue) {
+                val err = session.enqueue(items, next = false)
+                _state.value = if (err == null) PickerUi.Started(name) else PickerUi.Failed(name, err.toUiText(name))
+                return@launch
+            }
+            _state.value = when (val r = session.load(receiver, items, replace = replace)) {
+                LoadResult.Started -> PickerUi.Started(name)
+                is LoadResult.Busy -> PickerUi.Busy(name, items)
+                is LoadResult.Failed -> PickerUi.Failed(name, r.error.toUiText(name))
+            }
+        }
+    }
+}

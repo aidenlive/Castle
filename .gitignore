@@ -1,1 +1,14 @@
 node_modules/
+.sim.log
+.sim.pid
+dist/
+apps/roku/out/
+apps/android/.gradle/
+apps/android/build/
+apps/android/*/build/
+apps/android/local.properties
+apps/android/tools/local-core-test/out/
+apps/ios/*.xcodeproj/
+apps/ios/.build/
+apps/ios/CastleKit/.build/
+.DS_Store

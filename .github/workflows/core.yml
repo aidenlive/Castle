@@ -1,0 +1,22 @@
+name: core
+on:
+  push: { branches: [main] }
+  pull_request:
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Install
+        run: make setup
+      - name: Validate (tokens, site, dev defaults, Roku, contracts, sim)
+        run: make validate
+      - name: Package the Roku channel
+        run: make roku
+      - uses: actions/upload-artifact@v4
+        with:
+          name: castle-roku
+          path: apps/roku/out/*.zip
+          if-no-files-found: ignore

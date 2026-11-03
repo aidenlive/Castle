@@ -1,0 +1,18 @@
+{
+  "name": "castle-roku",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Castle receiver channel for Roku (SceneGraph + BrightScript)",
+  "scripts": {
+    "validate": "bsc --project bsconfig.json",
+    "test": "node test/run.js",
+    "images": "node tools/make-images.js",
+    "package": "npm run validate && node tools/package.js"
+  },
+  "devDependencies": {
+    "@rokucommunity/bslint": "^0.8.47",
+    "brighterscript": "^0.73.8",
+    "brs": "^0.45.0",
+    "qrcode": "^1.5.4"
+  }
+}

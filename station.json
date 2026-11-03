@@ -1,0 +1,17 @@
+{
+  "id": "castle",
+  "name": "Castle",
+  "purpose": "Universal casting: discover a TV from an Android phone or iPhone, connect, and play photos, videos and streams on Roku, Google Cast, AirPlay and DLNA receivers.",
+  "version": "0.1.0",
+  "status": "draft",
+  "organization": "aidenlive",
+  "role": "universal-casting",
+  "tier": "open",
+  "shape": "monorepo",
+  "schema": "packages/contracts",
+  "public": "public",
+  "landing": "public/index.html",
+  "sponsor": null,
+  "screenshot": "docs/screenshot.png",
+  "kept": []
+}

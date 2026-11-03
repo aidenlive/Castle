@@ -1,0 +1,72 @@
+package com.aidenlive.castle
+
+import android.content.Context
+import com.aidenlive.castle.core.receiver.Protocol
+import com.aidenlive.castle.data.adapters.CastAdapter
+import com.aidenlive.castle.data.adapters.CrpAdapter
+import com.aidenlive.castle.data.adapters.DlnaAdapter
+import com.aidenlive.castle.data.adapters.ReceiverAdapter
+import com.aidenlive.castle.data.adapters.RokuEcpLauncher
+import com.aidenlive.castle.data.discovery.CastRouteSource
+import com.aidenlive.castle.data.discovery.DiscoveryRepository
+import com.aidenlive.castle.data.discovery.NsdSource
+import com.aidenlive.castle.data.discovery.SsdpSource
+import com.aidenlive.castle.data.discovery.SweepSource
+import com.aidenlive.castle.data.discovery.EndpointProber
+import com.aidenlive.castle.data.intent.IncomingRequests
+import com.aidenlive.castle.data.media.ArtworkLoader
+import com.aidenlive.castle.data.media.MediaResolver
+import com.aidenlive.castle.data.network.NetworkMonitor
+import com.aidenlive.castle.data.pairing.DataStorePairingStore
+import com.aidenlive.castle.data.pairing.KeystoreCipher
+import com.aidenlive.castle.data.pairing.PairingRepository
+import com.aidenlive.castle.data.pairing.PairingStore
+import com.aidenlive.castle.data.permission.LocalNetworkAccess
+import com.aidenlive.castle.data.serve.LocalMediaHost
+import com.aidenlive.castle.data.session.CastSession
+import com.aidenlive.castle.data.settings.SettingsRepository
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+
+/** Manual dependency container. Every object here lives as long as the process. */
+class AppContainer(context: Context) {
+    private val app = context.applicationContext
+
+    /** Application scope for work that outlives a screen (discovery, the cast session). */
+    val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    val settings = SettingsRepository(app)
+    val network = NetworkMonitor(app, appScope)
+    val localNetworkAccess = LocalNetworkAccess(app, settings)
+    val pairingStore: PairingStore = DataStorePairingStore(app, KeystoreCipher())
+    val incoming = IncomingRequests()
+
+    private val prober = EndpointProber()
+    val discovery = DiscoveryRepository(
+        scope = appScope,
+        network = network,
+        localNetworkAccess = localNetworkAccess,
+        pairingStore = pairingStore,
+        castSource = CastRouteSource(app),
+        lanSources = listOf(NsdSource(app, prober), SsdpSource(app, prober), SweepSource(prober)),
+        prober = prober,
+    )
+
+    val rokuLauncher = RokuEcpLauncher()
+    val pairing = PairingRepository(pairingStore, settings, rokuLauncher)
+
+    val mediaHost = LocalMediaHost(app, network)
+    val mediaResolver = MediaResolver(app, mediaHost)
+    val artwork = ArtworkLoader(app, mediaHost)
+
+    private val adapters: Map<Protocol, ReceiverAdapter> = mapOf(
+        Protocol.CRP to CrpAdapter(pairingStore, settings),
+        Protocol.CAST to CastAdapter(app),
+        Protocol.DLNA to DlnaAdapter(settings),
+    )
+
+    val session = CastSession(app, appScope, adapters, mediaHost, settings)
+}
+
+val Context.container: AppContainer get() = (applicationContext as CastleApplication).container

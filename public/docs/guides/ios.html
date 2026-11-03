@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>iOS and iPadOS · Docs · Castle</title>
+<meta name="description" content="How the Castle sender for iPhone and iPad is built, what each permission and entitlement is for, how to add Google Cast, and how to test it on devices. Product…">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../design/tokens.css">
+<link rel="stylesheet" href="../../assets/site.css">
+<script>(function(d){d.classList.remove('no-js');d.classList.add('js');try{var t=localStorage.getItem('castle-theme');if(t==='light'||t==='dark')d.setAttribute('data-theme',t)}catch(e){}})(document.documentElement);</script>
+<script src="../../assets/site.js" defer></script>
+</head>
+<body id="top">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="frame header-row">
+    <a class="island island-brand" href="../../index.html" aria-label="Castle home"><svg class="mark" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><rect x="3" y="4.5" width="18" height="15" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="14.5" r="1.75" fill="currentColor"/><path d="M8.25 12.25a5.25 5.25 0 0 1 7.5 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="brand-name" aria-hidden="true">Castle</span></a>
+    <nav class="island island-links" aria-label="Primary"><ul><li><a href="../../download/index.html">Download</a></li><li><a href="../../devices/index.html">Devices</a></li><li><a href="../index.html" aria-current="page">Docs</a></li><li><a href="../../developers/index.html">Developers</a></li><li><a href="../../support/index.html">Support</a></li></ul></nav>
+    <div class="island island-utility">
+      <a class="icon-button" href="../../search/index.html" aria-label="Search"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.4-4.4"/></svg></a>
+      <button class="icon-button theme-toggle" type="button" aria-label="Switch theme" data-theme-toggle><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16Z" fill="currentColor"/></svg></button>
+    </div>
+  </div>
+</header>
+<main id="main" tabindex="-1">
+<div class="frame docs">
+  <nav class="docs-rail docs-tree" aria-label="Docs"><div class="tree-group"><p class="tree-title">Start</p><ul><li><a href="../support/setup.html">Set up Castle</a></li><li><a href="../support/compatibility.html">Compatibility</a></li><li><a href="../support/troubleshooting.html">Troubleshooting</a></li><li><a href="../support/faq.html">FAQ</a></li></ul></div><div class="tree-group"><p class="tree-title">Guides</p><ul><li><a href="local-development.html">Local development</a></li><li><a href="android.html">Android</a></li><li><a href="ios.html" aria-current="page">iOS and iPadOS</a></li><li><a href="roku.html">Roku guide</a></li><li><a href="hardware-testing.html">Hardware testing</a></li><li><a href="release.html">Release</a></li><li><a href="dev-logins.html">Development defaults</a></li></ul></div><div class="tree-group"><p class="tree-title">Reference</p><ul><li><a href="../product/spec.html">Product specification</a></li><li><a href="../architecture.html">Architecture</a></li><li><a href="../protocol/crp-v1.html">Castle Receiver Protocol, version 1</a></li><li><a href="../research/protocols.html">Protocol analysis</a></li><li><a href="../research/feasibility.html">Platform feasibility and risks</a></li><li><a href="../research/competitive.html">Competitive research</a></li></ul></div><div class="tree-group"><p class="tree-title">Decisions</p><ul><li><a href="../decisions/0001-product-name.html">0001. The product is called Castle</a></li><li><a href="../decisions/0002-repository-shape.html">0002. One monorepo, native code per platform, one contract package</a></li><li><a href="../decisions/0003-local-first-no-backend.html">0003. Local-first, with no backend in v1</a></li><li><a href="../decisions/0004-airplay-ios-only.html">0004. AirPlay from iOS only</a></li><li><a href="../decisions/0005-crp-transport.html">0005. CRP is HTTP/1.1 + JSON with long-poll and HMAC signing</a></li><li><a href="../decisions/0006-roku-ecp-launch-only.html">0006. Roku ECP is used to find and launch the channel, not to control it</a></li><li><a href="../decisions/0007-discovery-strategy.html">0007. Discovery runs several methods at once and merges by device identity</a></li><li><a href="../decisions/0008-design-system.html">0008. Castle's design system is Neue 2.0.0 with a Castle brand override</a></li><li><a href="../decisions/0009-google-cast-default-receiver.html">0009. Google Cast uses the Default Media Receiver in v1</a></li><li><a href="../decisions/0010-local-media-server.html">0010. Local media is served by the phone over HTTP with per-session, unguessable paths</a></li></ul></div><div class="tree-group"><p class="tree-title">Project</p><ul><li><a href="../index.html">Overview</a></li><li><a href="../roadmap.html">Roadmap</a></li><li><a href="../changelog.html">Changelog</a></li><li><a href="../security.html">Security</a></li><li><a href="../contributors.html">Contributors</a></li><li><a href="../agents.html">AGENTS.md</a></li><li><a href="../support/privacy.html">Privacy</a></li><li><a href="../support/terms.html">Terms of use</a></li><li><a href="../licence.html">Licence</a></li></ul></div></nav>
+  <div class="docs-main">
+    <div class="docs-disclosures">
+      <details class="disclosure" data-docs-disclosure><summary><span>All docs</span><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></summary><nav aria-label="Docs (compact)"><div class="tree-group"><p class="tree-title">Start</p><ul><li><a href="../support/setup.html">Set up Castle</a></li><li><a href="../support/compatibility.html">Compatibility</a></li><li><a href="../support/troubleshooting.html">Troubleshooting</a></li><li><a href="../support/faq.html">FAQ</a></li></ul></div><div class="tree-group"><p class="tree-title">Guides</p><ul><li><a href="local-development.html">Local development</a></li><li><a href="android.html">Android</a></li><li><a href="ios.html" aria-current="page">iOS and iPadOS</a></li><li><a href="roku.html">Roku guide</a></li><li><a href="hardware-testing.html">Hardware testing</a></li><li><a href="release.html">Release</a></li><li><a href="dev-logins.html">Development defaults</a></li></ul></div><div class="tree-group"><p class="tree-title">Reference</p><ul><li><a href="../product/spec.html">Product specification</a></li><li><a href="../architecture.html">Architecture</a></li><li><a href="../protocol/crp-v1.html">Castle Receiver Protocol, version 1</a></li><li><a href="../research/protocols.html">Protocol analysis</a></li><li><a href="../research/feasibility.html">Platform feasibility and risks</a></li><li><a href="../research/competitive.html">Competitive research</a></li></ul></div><div class="tree-group"><p class="tree-title">Decisions</p><ul><li><a href="../decisions/0001-product-name.html">0001. The product is called Castle</a></li><li><a href="../decisions/0002-repository-shape.html">0002. One monorepo, native code per platform, one contract package</a></li><li><a href="../decisions/0003-local-first-no-backend.html">0003. Local-first, with no backend in v1</a></li><li><a href="../decisions/0004-airplay-ios-only.html">0004. AirPlay from iOS only</a></li><li><a href="../decisions/0005-crp-transport.html">0005. CRP is HTTP/1.1 + JSON with long-poll and HMAC signing</a></li><li><a href="../decisions/0006-roku-ecp-launch-only.html">0006. Roku ECP is used to find and launch the channel, not to control it</a></li><li><a href="../decisions/0007-discovery-strategy.html">0007. Discovery runs several methods at once and merges by device identity</a></li><li><a href="../decisions/0008-design-system.html">0008. Castle's design system is Neue 2.0.0 with a Castle brand override</a></li><li><a href="../decisions/0009-google-cast-default-receiver.html">0009. Google Cast uses the Default Media Receiver in v1</a></li><li><a href="../decisions/0010-local-media-server.html">0010. Local media is served by the phone over HTTP with per-session, unguessable paths</a></li></ul></div><div class="tree-group"><p class="tree-title">Project</p><ul><li><a href="../index.html">Overview</a></li><li><a href="../roadmap.html">Roadmap</a></li><li><a href="../changelog.html">Changelog</a></li><li><a href="../security.html">Security</a></li><li><a href="../contributors.html">Contributors</a></li><li><a href="../agents.html">AGENTS.md</a></li><li><a href="../support/privacy.html">Privacy</a></li><li><a href="../support/terms.html">Terms of use</a></li><li><a href="../licence.html">Licence</a></li></ul></div></nav></details>
+      <details class="disclosure" data-docs-disclosure><summary><span>On this page</span><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></summary><ul class="toc-list"><li><a href="#build-and-run">Build and run</a></li><li><a href="#code-map">Code map</a></li><li><a href="#infoplist-and-entitlements">Info.plist and entitlements</a></li><li><a href="#google-cast">Google Cast</a></li><li><a href="#device-test-checklist">Device test checklist</a></li><li><a href="#known-limits">Known limits</a></li></ul></details>
+    </div>
+    <article class="reading prose">
+      <p class="crumb">Guides</p>
+      <h1 id="ios-and-ipados">iOS and iPadOS</h1>
+<p>How the Castle sender for iPhone and iPad is built, what each permission and entitlement is for, how to add Google Cast, and how to test it on devices. Product behaviour is in the <a href="../product/spec.html">specification</a>; module names follow the <a href="../architecture.html">architecture</a>.</p>
+<p><strong>Verification status.</strong> The code was written without a Swift toolchain (the authoring sandbox had none). Nothing in <code>apps/ios</code> has been compiled or run yet. The first CI run on <code>macos-15</code> (<code>.github/workflows/ios.yml</code>) is the first compile; record its result and every device result below in <code>.station/STATUS.md</code>.</p>
+<h2 id="build-and-run">Build and run</h2>
+<p>Requirements: macOS with Xcode 16 or later (Swift 6), <a href="https://github.com/yonaskolb/XcodeGen" rel="external">XcodeGen</a>.</p>
+<pre class="code" data-lang="sh" tabindex="0"><code>cd apps/ios
+(cd CastleKit &amp;&amp; swift test)      # the core, on macOS, no simulator needed
+brew install xcodegen
+xcodegen generate                 # writes Castle.xcodeproj (git-ignored)
+open Castle.xcodeproj             # scheme &quot;Castle&quot;</code></pre>
+<p>Unsigned simulator build, as CI runs it:</p>
+<pre class="code" data-lang="sh" tabindex="0"><code>xcodebuild -project Castle.xcodeproj -scheme Castle \
+  -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build</code></pre>
+<p>To run on a device, set your team in Xcode (or <code>DEVELOPMENT_TEAM</code> in <code>project.yml</code>, locally) and register the App ID <code>com.aidenlive.castle</code>, the extension <code>com.aidenlive.castle.share</code> and the app group <code>group.com.aidenlive.castle</code>.</p>
+<h3 id="build-switches">Build switches</h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>CASTLE_MULTICAST</code></td>
+<td><code>NO</code></td>
+<td><code>YES</code> signs with <code>Castle/Castle-Multicast.entitlements</code> and compiles the SSDP multicast path (<code>#if CASTLE_MULTICAST</code>). Only after Apple grants the entitlement</td>
+</tr>
+<tr>
+<td><code>CASTLE_CAST_APP_ID</code></td>
+<td><code>CC1AD845</code></td>
+<td>Google Cast receiver application id (Default Media Receiver, <a href="../decisions/0009-google-cast-default-receiver.html">ADR 0009</a>). Also expands the Bonjour entry <code>_$(CASTLE_CAST_APP_ID)._googlecast._tcp</code></td>
+</tr>
+<tr>
+<td><code>CASTLE_ROKU_CHANNEL_ID</code></td>
+<td><code>dev</code></td>
+<td>The channel id ECP launches: <code>dev</code> for a side-loaded channel, the store id once published</td>
+</tr>
+</tbody></table>
+</div>
+<p>Pass any of them on the <code>xcodebuild</code> command line, e.g. <code>CASTLE_MULTICAST=YES</code>.</p>
+<h3 id="against-the-reference-receiver">Against the reference receiver</h3>
+<p><code>packages/sim</code> is a complete CRP receiver. The iOS Simulator shares the Mac&#39;s network, so the app pairs with a sim on the same Mac:</p>
+<pre class="code" data-lang="sh" tabindex="0"><code>cd packages/sim
+node bin/castle-sim.mjs receiver --pin 1234           # http://&lt;mac-lan-ip&gt;:47630/crp/v1/info
+node bin/castle-sim.mjs receiver --pin 1234 --ssdp    # also answers SSDP (unicast and multicast)</code></pre>
+<p>In the app: wait for the sweep to find &quot;Castle Simulator&quot; (or tap <strong>Add by address</strong> and type the Mac&#39;s LAN address), tap it, type <code>1234</code>. The sim prints a <code>castle://pair?…</code> link too; open it in the Simulator (<code>xcrun simctl openurl booted &#39;&lt;link&gt;&#39;</code>) to test QR pairing. The sim is the behavioural reference for the client: duplicate command ids return the cached result, <code>play</code>/<code>pause</code>/<code>seek</code> with nothing loaded answer <code>409 conflict</code>, <code>next</code> past the end with repeat off gives state <code>ended</code>, a fifth concurrent long-poll is <code>429 rate_limited</code>. The client keeps exactly one long-poll per session; each status stream, and every retry after a failure, starts with an immediate read so a restarted receiver (new <code>bootId</code>, <code>seq</code> back at 0) is adopted at once. When <code>info.pairing.required</code> is <code>false</code> the client sends unsigned requests.</p>
+<h2 id="code-map">Code map</h2>
+<p>The six sender modules from the architecture, with their iOS homes. Everything in <code>CastleKit</code> is Foundation-only (plus CryptoKit and Network where present) and tested by <code>swift test</code>.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Module</th>
+<th>CastleKit (tested)</th>
+<th>App target</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Discovery</td>
+<td><code>Discovery/SSDP.swift</code> (M-SEARCH builder, response/NOTIFY parser), <code>SsdpSocket.swift</code> (BSD UDP, unicast and multicast), <code>SubnetSweep.swift</code> (/24 targets, 32 at a time, 600 ms; <code>LocalNetwork</code> Wi-Fi address), <code>ReceiverRegistry.swift</code> (actor, merge by identity)</td>
+<td><code>Discovery/DiscoveryService.swift</code> (Bonjour <code>NWBrowser</code>, scan orchestration, Local Network denial detection)</td>
+</tr>
+<tr>
+<td>Adapters</td>
+<td><code>CRP/CrpClient.swift</code>, <code>Adapters/CrpAdapter.swift</code> (long-poll status), <code>RokuEcp.swift</code> (device-info, launch, Limited-mode detection), <code>Dlna.swift</code> + <code>DlnaAdapter.swift</code> (description, SOAP, DIDL-Lite, polling), <code>ReceiverAdapter.swift</code> (the interface)</td>
+<td><code>Adapters/AirPlayAdapter.swift</code> (<code>AVPlayer</code>, route monitor, <code>AVRoutePickerView</code>), <code>Adapters/CastAdapter.swift</code> (Google Cast behind <code>#if canImport(GoogleCast)</code>)</td>
+</tr>
+<tr>
+<td>Pairing</td>
+<td><code>Pairing/PairingStore.swift</code> (Keychain store), <code>PairingLink.swift</code> (<code>castle://pair</code>)</td>
+<td><code>Pairing/PairingFlow.swift</code>, <code>PairingSheet.swift</code> (4 PIN cells)</td>
+</tr>
+<tr>
+<td>Session</td>
+<td><code>Session/AppQueue.swift</code> (sender-held queue, CRP rules)</td>
+<td><code>Session/CastSession.swift</code>, <code>NowPlayingCenter.swift</code></td>
+</tr>
+<tr>
+<td>Media</td>
+<td><code>Media/MediaTypes.swift</code>, <code>CompatibilityCheck.swift</code> (reasons in words), <code>UrlResolver.swift</code> (<code>og:video</code>, no scripts)</td>
+<td><code>Media/MediaImport.swift</code> (PhotosPicker <code>Transferable</code>, Files, AVFoundation inspection)</td>
+</tr>
+<tr>
+<td>Serve</td>
+<td><code>Serve/MediaServer.swift</code> (<code>NWListener</code>, GET/HEAD, single Range 206/416, CORS <code>*</code>, 128-bit tokens), <code>HTTPMessage.swift</code></td>
+<td>started on first local item, stopped with the session</td>
+</tr>
+</tbody></table>
+</div>
+<p>CRP types mirror <code>packages/contracts/schema/crp-v1.schema.json</code>: unknown fields are ignored, enum values are strict, and <code>validate()</code> checks lengths, patterns, ranges and the <code>oneOf</code> rules. <code>CrpCodec</code> encodes with sorted keys so the signed bytes are deterministic. Tests read <code>packages/contracts/fixtures</code> in place.</p>
+<p>Screens: <code>Screens/HomeView.swift</code> (Ready/Nearby, empty state with causes in order, AirPlay row, Add by address, mini player), <code>MediaSourcesSheet.swift</code> (Photos, Files, Link, compatibility review), <code>NowPlayingView.swift</code> (scrubber with spinner head, ±10/30 s, previous/next, queue, subtitles, volume, Stop), <code>SettingsView.swift</code> (paired TVs, discovery facts, about). iPad uses <code>NavigationSplitView</code> (devices beside Now Playing). Design tokens are mapped in <code>Design/Theme.swift</code>: dynamic light/dark colours, Dynamic Type via <code>@ScaledMetric(relativeTo:)</code>, Liquid Glass for chrome on iOS 26 with a material fallback.</p>
+<h2 id="infoplist-and-entitlements">Info.plist and entitlements</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Value</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>NSLocalNetworkUsageDescription</code></td>
+<td>&quot;Castle looks for TVs and speakers on your Wi-Fi and sends them the videos, photos and music you choose.&quot;</td>
+<td>Every LAN feature: Bonjour, the sweep, unicast SSDP, CRP, DLNA, the media server</td>
+</tr>
+<tr>
+<td><code>NSBonjourServices</code></td>
+<td><code>_castle._tcp</code>, <code>_googlecast._tcp</code>, <code>_CC1AD845._googlecast._tcp</code> (via <code>CASTLE_CAST_APP_ID</code>)</td>
+<td>iOS only lets an app browse the service types it declares. The app-id form is what the Cast SDK browses for</td>
+</tr>
+<tr>
+<td><code>NSAppTransportSecurity</code> › <code>NSAllowsLocalNetworking</code></td>
+<td><code>true</code></td>
+<td>CRP and DLNA are plain HTTP on the LAN by design (CRP integrity is request signing)</td>
+</tr>
+<tr>
+<td><code>NSAppTransportSecurity</code> › <code>NSAllowsArbitraryLoadsForMedia</code></td>
+<td><code>true</code></td>
+<td><code>AVPlayer</code> (AirPlay path) may play <code>http</code> media URLs a user pastes. Page fetches by the URL resolver stay ATS-protected: plain-<code>http</code> pages that are not direct media are refused with a reason</td>
+</tr>
+<tr>
+<td><code>CFBundleURLTypes</code></td>
+<td><code>castle</code></td>
+<td><code>castle://pair?r=…&amp;h=…&amp;p=…&amp;c=…&amp;n=…</code> from the TV&#39;s QR code, opened by the system Camera. No in-app scanner, so no camera permission</td>
+</tr>
+<tr>
+<td><code>UIBackgroundModes</code></td>
+<td><code>audio</code></td>
+<td>Keeps AirPlay playback (the app&#39;s own <code>AVPlayer</code>) running when locked</td>
+</tr>
+<tr>
+<td><code>ITSAppUsesNonExemptEncryption</code></td>
+<td><code>false</code></td>
+<td>HMAC-SHA256 authentication only</td>
+</tr>
+<tr>
+<td><code>PrivacyInfo.xcprivacy</code></td>
+<td>No tracking, no collected data; <code>UserDefaults</code> reason <code>CA92.1</code></td>
+<td>The sender id is kept in <code>UserDefaults</code></td>
+</tr>
+</tbody></table>
+</div>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Entitlements file</th>
+<th>Contents</th>
+<th>Used when</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Castle/Castle.entitlements</code></td>
+<td>App group <code>group.com.aidenlive.castle</code></td>
+<td>Default</td>
+</tr>
+<tr>
+<td><code>Castle/Castle-Multicast.entitlements</code></td>
+<td>App group + <code>com.apple.developer.networking.multicast</code></td>
+<td><code>CASTLE_MULTICAST=YES</code>, only after Apple approves. With an unapproved entitlement, signing fails</td>
+</tr>
+<tr>
+<td><code>CastleShare/CastleShare.entitlements</code></td>
+<td>App group</td>
+<td>Always</td>
+</tr>
+</tbody></table>
+</div>
+<p>Pairing secrets are generic-password Keychain items (<code>com.aidenlive.castle.crp-pairing</code>, one per receiver, <code>AfterFirstUnlockThisDeviceOnly</code>, not synced).</p>
+<h3 id="discovery-without-the-multicast-entitlement">Discovery without the multicast entitlement</h3>
+<p>Per <a href="../decisions/0007-discovery-strategy.html">ADR 0007</a> and feasibility R3, a default build finds receivers with: Bonjour (<code>_castle._tcp</code>, <code>_googlecast._tcp</code>); the system AirPlay picker; the last address of each paired receiver (the fast path to &quot;Ready&quot;); unicast SSDP M-SEARCH sent to every host of the /24 (CRP and DLNA MediaRenderer targets; renderers that answer unicast M-SEARCH appear); the CRP (47630) and Roku ECP (8060) sweep; QR pairing; and <strong>Add by address</strong>. With the entitlement, multicast M-SEARCH for CRP, <code>roku:ecp</code> and MediaRenderer is added.</p>
+<h3 id="multicast-entitlement-request">Multicast entitlement request</h3>
+<p>Submit at <a href="https://developer.apple.com/contact/request/networking-multicast" rel="external">https://developer.apple.com/contact/request/networking-multicast</a> for App ID <code>com.aidenlive.castle</code>:</p>
+<blockquote>
+<p><strong>App:</strong> Castle (com.aidenlive.castle), a casting app that plays the user&#39;s own photos, videos, music and web video links on TVs and speakers on their home network.</p>
+<p><strong>Why multicast is required:</strong> Castle supports UPnP AV / DLNA media renderers: smart TVs from Samsung, LG, Sony and Philips, game consoles, Kodi and many AV receivers. The UPnP Device Architecture defines SSDP as their only discovery mechanism: a client sends <code>M-SEARCH</code> to <code>239.255.255.250:1900</code> for <code>urn:schemas-upnp-org:device:MediaRenderer:1</code>, and renderers announce themselves with <code>NOTIFY</code> to the same group. These renderers do not advertise Bonjour services, so <code>NWBrowser</code> cannot find them. Many older renderers ignore unicast M-SEARCH (a UPnP 1.1 addition), so a unicast scan misses them. Castle also uses SSDP to find Roku players (<code>ST: roku:ecp</code>), which have no Bonjour presence, and Castle&#39;s own Roku channel, which announces itself with SSDP because Roku channels cannot advertise mDNS.</p>
+<p><strong>What Castle does already without it:</strong> Bonjour for Google Cast and Castle receivers, the system AirPlay picker, unicast M-SEARCH and an HTTP probe of the local /24, QR-code pairing and manual address entry. The entitlement closes the gap for DLNA renderers that answer only multicast SSDP.</p>
+<p><strong>Traffic:</strong> One M-SEARCH burst (three search targets) when the user opens the device list or pulls to refresh, and listening for <code>NOTIFY</code> while the app is in the foreground. Only <code>239.255.255.250:1900</code>; no other multicast groups, no broadcast, nothing sent off the local network. No data is collected; the app has no server.</p>
+</blockquote>
+<h2 id="google-cast">Google Cast</h2>
+<p>The Google Cast iOS SDK is distributed through CocoaPods or as a manual xcframework, not Swift Package Manager. The default build has no SDK: Cast devices still appear (Bonjour finds them) with the state &quot;Google Cast unavailable in this build&quot;, and tapping one explains why. Code that needs the SDK is inside <code>#if canImport(GoogleCast)</code> in <code>Castle/Adapters/CastAdapter.swift</code>. <strong>That code has never been compiled</strong>; check it against the SDK version you link.</p>
+<p>To build with Cast:</p>
+<ol>
+<li>Get the SDK (current guide: <a href="https://developers.google.com/cast/docs/ios_sender" rel="external">https://developers.google.com/cast/docs/ios_sender</a>). Either:<ul>
+<li><strong>CocoaPods:</strong> after <code>xcodegen generate</code>, add a <code>Podfile</code> next to <code>project.yml</code>:<pre class="code" data-lang="ruby" tabindex="0"><code>platform :ios, '17.0'
+target 'Castle' do
+  use_frameworks!
+  pod 'google-cast-sdk'
+end</code></pre>
+then <code>pod install</code> and open <code>Castle.xcworkspace</code>. Re-run <code>pod install</code> after every <code>xcodegen generate</code> (XcodeGen rewrites the project), or move to a <code>postGenCommand: pod install</code> in <code>project.yml</code>.</li>
+<li><strong>Manual xcframework:</strong> download <code>GoogleCast.xcframework</code>, put it in <code>apps/ios/Vendor/</code> (keep it out of git; add the path to <code>.gitignore</code>) and add to the <code>Castle</code> target&#39;s dependencies in <code>project.yml</code>: <code>- framework: Vendor/GoogleCast.xcframework</code> with <code>embed: true</code>.</li>
+</ul>
+</li>
+<li><code>CastRuntime.configure()</code> (already called at launch) creates the <code>GCKCastContext</code> with <code>GCKDiscoveryCriteria(applicationID: CASTLE_CAST_APP_ID)</code>, i.e. <code>kGCKDefaultMediaReceiverApplicationID</code> (<code>CC1AD845</code>) unless overridden.</li>
+<li><code>NSBonjourServices</code> already lists <code>_googlecast._tcp</code> and <code>_&lt;APPID&gt;._googlecast._tcp</code>; <code>NSLocalNetworkUsageDescription</code> is present. If you change <code>CASTLE_CAST_APP_ID</code>, nothing else needs editing.</li>
+<li>Device identity: Castle keys Cast devices by the Bonjour TXT <code>id</code>; the adapter looks the device up by <code>GCKDevice.deviceID</code>. Confirm on a device that these match (they are expected to be the same value).</li>
+</ol>
+<h2 id="device-test-checklist">Device test checklist</h2>
+<p>Run on hardware; simulators cannot do AirPlay, Cast or multicast. Shared matrix and conformance runner: <a href="hardware-testing.html">hardware testing</a>. Record results in <code>.station/STATUS.md</code>.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Setup</th>
+<th>Do</th>
+<th>Expect</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>I1</td>
+<td>iPhone on iOS 17, iOS 18 and iOS 26</td>
+<td>Fresh install, open</td>
+<td>Local Network prompt with the usage text; device list within 2 s for paired receivers</td>
+</tr>
+<tr>
+<td>I2</td>
+<td>iPad (regular width), portrait and landscape</td>
+<td>Open, cast, rotate</td>
+<td>Split view: list beside Now Playing; nothing truncated at the largest Dynamic Type size</td>
+</tr>
+<tr>
+<td>I3</td>
+<td>Any</td>
+<td>Deny Local Network at the prompt</td>
+<td>Red &quot;Local Network is off&quot; callout with Open Settings; empty state cause 2 says so; re-enable in Settings, return, devices appear</td>
+</tr>
+<tr>
+<td>I4</td>
+<td>Phone on a different Wi-Fi / guest network</td>
+<td>Open</td>
+<td>After 8 s the empty state lists the causes in order; Add by address is offered</td>
+</tr>
+<tr>
+<td>I5</td>
+<td>Roku with the Castle channel, <code>castle-sim</code></td>
+<td>Tap, enter PIN</td>
+<td>Paired, sources sheet opens; wrong PIN shakes (no shake with Reduce Motion) and keeps the digits; expired PIN offers New PIN</td>
+</tr>
+<tr>
+<td>I6</td>
+<td>Roku without the channel open</td>
+<td>Tap it</td>
+<td>ECP launch, channel opens, PIN appears. In Limited mode: the settings path and &quot;I opened it&quot;</td>
+</tr>
+<tr>
+<td>I7</td>
+<td>Roku TV, QR on the idle screen</td>
+<td>Scan with Camera</td>
+<td>Castle opens and pairs with no PIN</td>
+</tr>
+<tr>
+<td>I8</td>
+<td>Roku 4K that also supports AirPlay</td>
+<td>Compare the Castle channel row with the AirPlay picker</td>
+<td>One Castle row (CRP preferred over ECP); AirPlay also works through the picker; queue and status only on the Castle path</td>
+</tr>
+<tr>
+<td>I9</td>
+<td>Apple TV 4K</td>
+<td>AirPlay picker → choose → Choose → a video from Photos</td>
+<td>Plays on the TV; lock the phone: keeps playing; lock-screen controls work</td>
+</tr>
+<tr>
+<td>I10</td>
+<td>Apple TV</td>
+<td>Pick photos for AirPlay</td>
+<td>Each photo is listed with &quot;AirPlay from Castle plays videos and music…&quot; and left out</td>
+</tr>
+<tr>
+<td>I11</td>
+<td>Chromecast (build with the Cast SDK)</td>
+<td>Cast an MP4 link and a local video</td>
+<td>Plays; seek, ±10/30, queue next work. Without the SDK: &quot;Google Cast unavailable in this build&quot;</td>
+</tr>
+<tr>
+<td>I12</td>
+<td>Chromecast</td>
+<td>Cast a HEVC 10-bit HDR file to a non-Ultra model</td>
+<td>Refused with &quot;This TV can&#39;t play HEVC 10-bit.&quot;</td>
+</tr>
+<tr>
+<td>I13</td>
+<td>DLNA TV (default build)</td>
+<td>Pull to refresh</td>
+<td>Found if it answers unicast M-SEARCH; otherwise reachable by Add by address only if it answers unicast; note the model in STATUS</td>
+</tr>
+<tr>
+<td>I14</td>
+<td>DLNA TV (<code>CASTLE_MULTICAST=YES</code>, entitlement granted)</td>
+<td>Pull to refresh</td>
+<td>Found by multicast; plays MP4; queue advances app-side</td>
+</tr>
+<tr>
+<td>I15</td>
+<td>Local video on Castle/Roku, app in background</td>
+<td>Press Home, wait 60 s</td>
+<td>Now Playing warned beforehand; playback may stop after ~30 s; web URLs keep playing</td>
+</tr>
+<tr>
+<td>I16</td>
+<td>Share sheet from Photos and from Safari</td>
+<td>&quot;Cast with Castle&quot;</td>
+<td>Extension says the items are saved; open Castle: &quot;Shared items ready&quot; callout; tap a TV: items play</td>
+</tr>
+<tr>
+<td>I17</td>
+<td>VoiceOver</td>
+<td>Navigate the list, pair, scrub</td>
+<td>Every control labelled; scrubber is adjustable and speaks &quot;1 minute, 5 seconds of 22 minutes&quot;</td>
+</tr>
+<tr>
+<td>I18</td>
+<td>Two phones on one Roku</td>
+<td>Cast from phone A, open phone B</td>
+<td>Phone B shows &quot;Another phone is casting&quot; and does not replace it</td>
+</tr>
+</tbody></table>
+</div>
+<h2 id="known-limits">Known limits</h2>
+<ul>
+<li><strong>Background with local files (R6).</strong> iOS suspends a backgrounded app unless it plays audio itself. During Castle-channel, Cast and DLNA sessions the phone plays nothing, so the <code>audio</code> background mode does not keep the media server alive; Castle asks for the ~30 s background-task grace and says so on Now Playing. AirPlay sessions are unaffected (the app&#39;s <code>AVPlayer</code> is playing).</li>
+<li><strong>Lock-screen controls</strong> appear reliably only for AirPlay (the app is the system&#39;s &quot;now playing&quot; app). For other receivers Castle sets Now Playing info and remote commands, which iOS may not show.</li>
+<li><strong>Live Activity</strong> (spec F4) is not built yet: it needs a widget extension target.</li>
+<li><strong>Share extension hand-off.</strong> A share extension cannot open its containing app. Items wait in the app group until the user opens Castle.</li>
+<li><strong>Sender name.</strong> Since iOS 16 <code>UIDevice.name</code> is the model (&quot;iPhone&quot;) without the user-assigned-device-name entitlement, so the TV shows &quot;iPhone wants to cast&quot;.</li>
+</ul>
+
+    </article>
+    <nav class="pager" aria-label="Previous and next page"><a class="card pager-card pager-prev" href="android.html" rel="prev"><span class="pager-label"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>Previous</span><span class="pager-title">Android</span></a><a class="card pager-card pager-next" href="roku.html" rel="next"><span class="pager-label">Next<svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span><span class="pager-title">Roku guide</span></a></nav>
+  </div>
+  <nav class="docs-rail docs-toc" aria-label="On this page"><p class="tree-title">On this page</p><ul class="toc-list"><li><a href="#build-and-run">Build and run</a></li><li><a href="#code-map">Code map</a></li><li><a href="#infoplist-and-entitlements">Info.plist and entitlements</a></li><li><a href="#google-cast">Google Cast</a></li><li><a href="#device-test-checklist">Device test checklist</a></li><li><a href="#known-limits">Known limits</a></li></ul></nav>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="frame">
+    <p class="footer-closing">Castle plays what you choose on the TV you choose, and keeps it on your home network.</p>
+    <div class="footer-cols"><div class="footer-col"><h2 class="footer-title">Product</h2><ul><li><a href="../../download/index.html">Download</a></li><li><a href="../../devices/index.html">Devices</a></li><li><a href="../../releases/index.html">Releases</a></li></ul></div><div class="footer-col"><h2 class="footer-title">Help</h2><ul><li><a href="../support/setup.html">Setup</a></li><li><a href="../support/troubleshooting.html">Troubleshooting</a></li><li><a href="../support/faq.html">FAQ</a></li><li><a href="https://github.com/aidenlive/Castle/issues" rel="external">Report an issue<span class="visually-hidden"> (opens GitHub)</span></a></li></ul></div><div class="footer-col"><h2 class="footer-title">Developers</h2><ul><li><a href="../index.html">Docs</a></li><li><a href="../protocol/crp-v1.html">Protocol</a></li><li><a href="../../design/index.html">Design kit</a></li><li><a href="../../system/index.html">System</a></li><li><a href="../../llm.txt">llm.txt</a></li><li><a href="https://github.com/aidenlive/Castle" rel="external">Source<span class="visually-hidden"> (opens GitHub)</span></a></li></ul></div></div>
+    <p class="footer-meta"><span>© 2026 Castle</span><span aria-hidden="true">·</span><span class="badge">v0.1.0</span><span aria-hidden="true">·</span><span>All rights reserved, licence pending</span><span aria-hidden="true">·</span><a href="../licence.html">Licence</a><span aria-hidden="true">·</span><a href="../../privacy/index.html">Privacy</a><span aria-hidden="true">·</span><a href="../../terms/index.html">Terms</a></p>
+  </div>
+</footer>
+<div class="dock" data-dock>
+  <div class="frame dock-row">
+    <button class="island dock-button" type="button" popovertarget="site-sheet" aria-label="Menu" aria-controls="site-sheet"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <a class="island dock-button" href="#top" aria-label="Back to top"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></a>
+  </div>
+</div>
+<div class="sheet" id="site-sheet" popover>
+  <div class="sheet-head">
+    <span class="sheet-title">Menu</span>
+    <button class="icon-button" type="button" popovertarget="site-sheet" popovertargetaction="hide" aria-label="Close menu"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </div>
+  <nav aria-label="Menu"><ul class="sheet-links"><li><a href="../../download/index.html">Download</a></li><li><a href="../../devices/index.html">Devices</a></li><li><a href="../index.html" aria-current="page">Docs</a></li><li><a href="../../developers/index.html">Developers</a></li><li><a href="../../support/index.html">Support</a></li><li><a href="../../index.html">Home</a></li></ul></nav>
+</div>
+</body>
+</html>

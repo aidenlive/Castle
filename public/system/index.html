@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>System · Castle</title>
+<meta name="description" content="The Castle system graph: sender apps, protocols, receivers and shared packages, and what each part uses.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../design/tokens.css">
+<link rel="stylesheet" href="../assets/site.css">
+<script>(function(d){d.classList.remove('no-js');d.classList.add('js');try{var t=localStorage.getItem('castle-theme');if(t==='light'||t==='dark')d.setAttribute('data-theme',t)}catch(e){}})(document.documentElement);</script>
+<script src="../assets/site.js" defer></script>
+</head>
+<body id="top">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="frame header-row">
+    <a class="island island-brand" href="../index.html" aria-label="Castle home"><svg class="mark" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><rect x="3" y="4.5" width="18" height="15" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="14.5" r="1.75" fill="currentColor"/><path d="M8.25 12.25a5.25 5.25 0 0 1 7.5 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="brand-name" aria-hidden="true">Castle</span></a>
+    <nav class="island island-links" aria-label="Primary"><ul><li><a href="../download/index.html">Download</a></li><li><a href="../devices/index.html">Devices</a></li><li><a href="../docs/index.html">Docs</a></li><li><a href="../developers/index.html" aria-current="page">Developers</a></li><li><a href="../support/index.html">Support</a></li></ul></nav>
+    <div class="island island-utility">
+      <a class="icon-button" href="../search/index.html" aria-label="Search"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.4-4.4"/></svg></a>
+      <button class="icon-button theme-toggle" type="button" aria-label="Switch theme" data-theme-toggle><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16Z" fill="currentColor"/></svg></button>
+    </div>
+  </div>
+</header>
+<main id="main" tabindex="-1">
+<div class="frame page-head"><h1>System</h1><p class="lead">How Castle’s parts connect. An arrow points from a part to what it uses. The apps share contracts and tokens, not code; <a href="../docs/architecture.html">the architecture page</a> explains each module.</p></div>
+<section class="frame section-tight" aria-labelledby="graph">
+  <div class="section-head"><span class="marker" aria-hidden="true">01</span><h2 id="graph">Graph</h2></div>
+  <figure class="figure">
+    <div class="figure-scroll" tabindex="0" role="region" aria-label="System graph, scrolls sideways on small screens"><svg class="graph" viewBox="0 0 1000 700" role="img" aria-labelledby="graph-title graph-desc">
+<title id="graph-title">Castle system graph</title>
+<desc id="graph-desc">The Android and iPhone apps use CRP, Google Cast, DLNA and Roku ECP; the iPhone app also uses AirPlay, and uses DLNA only with Apple's multicast entitlement. Each protocol reaches one receiver family. The apps, the reference receiver and the site use the contracts and design packages. The table below lists every arrow.</desc>
+<defs><marker id="g-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="g-arrowhead" d="M0 0L10 5L0 10Z"/></marker></defs>
+<text class="g-band" x="20" y="28">Casting path</text><text class="g-col" x="20" y="64">Senders</text><text class="g-col" x="400" y="64">Protocols</text><text class="g-col" x="760" y="64">Receivers</text>
+<text class="g-band" x="20" y="476">Build-time: shared packages</text>
+<path class="g-edge" d="M230 156C314 156 314 97.33333333333333 398 97.33333333333333" marker-end="url(#g-arrow)"/>
+<path class="g-edge" d="M230 156C314 156 314 169.33333333333334 398 169.33333333333334" marker-end="url(#g-arrow)"/>
+<path class="g-edge" d="M230 156C314 156 314 313.3333333333333 398 313.3333333333333" marker-end="url(#g-arrow)"/>
+<path class="g-edge" d="M230 156C314 156 314 385.3333333333333 398 385.3333333333333" marker-end="url(#g-arrow)"/>
+<path class="g-edge" d="M230 326C314 326 314 114.66666666666666 398 114.66666666666666" marker-end="url(#g-arrow)"/>
+<path class="g-edge" d="M230 326C314 326 314 186.66666666666666 398 186.66666666666666" marker-end="url(#g-arrow)"/>
+<path class="g-edge" d="M230 326C314 326 314 250 398 250" marker-end="url(#g-arrow)"/>
+<path class="g-edge g-edge-dashed" d="M230 326C314 326 314 330.6666666666667 398 330.6666666666667" marker-end="url(#g-arrow)"/>
+<path class="g-edge" d="M230 326C314 326 314 402.6666666666667 398 402.6666666666667" marker-end="url(#g-arrow)"/>
+<path class="g-edge" d="M610 106C684 106 684 106 758 106" marker-end="url(#g-arrow)"/>
+<path class="g-edge" d="M610 178C684 178 684 178 758 178" marker-end="url(#g-arrow)"/>
+<path class="g-edge" d="M610 250C684 250 684 250 758 250" marker-end="url(#g-arrow)"/>
+<path class="g-edge" d="M610 322C684 322 684 322 758 322" marker-end="url(#g-arrow)"/>
+<path class="g-edge" d="M610 394C684 394 684 394 758 394" marker-end="url(#g-arrow)"/>
+<path class="g-edge" d="M104 548C104 584 210 582 210 618" marker-end="url(#g-arrow)"/>
+<path class="g-edge" d="M104 548C104 584 620 582 620 618" marker-end="url(#g-arrow)"/>
+<path class="g-edge" d="M302 548C302 584 270 582 270 618" marker-end="url(#g-arrow)"/>
+<path class="g-edge" d="M302 548C302 584 680 582 680 618" marker-end="url(#g-arrow)"/>
+<path class="g-edge" d="M500 548C500 584 330 582 330 618" marker-end="url(#g-arrow)"/>
+<path class="g-edge" d="M500 548C500 584 740 582 740 618" marker-end="url(#g-arrow)"/>
+<path class="g-edge" d="M698 548C698 584 390 582 390 618" marker-end="url(#g-arrow)"/>
+<path class="g-edge" d="M896 548C896 584 800 582 800 618" marker-end="url(#g-arrow)"/>
+<g class="g-node g-sender"><rect x="20" y="120" width="210" height="72" rx="12"/><text class="g-label" x="36" y="153">Android app</text><text class="g-sub" x="36" y="171">Kotlin · Compose</text></g>
+<g class="g-node g-sender"><rect x="20" y="290" width="210" height="72" rx="12"/><text class="g-label" x="36" y="323">iPhone &amp; iPad app</text><text class="g-sub" x="36" y="341">Swift · SwiftUI</text></g>
+<g class="g-node g-proto g-crp"><rect x="400" y="80" width="210" height="52" rx="12"/><text class="g-label" x="416" y="103">CRP v1</text><text class="g-sub" x="416" y="121">HTTP + JSON, :47630</text></g>
+<g class="g-node g-proto g-cast"><rect x="400" y="152" width="210" height="52" rx="12"/><text class="g-label" x="416" y="175">Google Cast</text><text class="g-sub" x="416" y="193">Cast SDK</text></g>
+<g class="g-node g-proto g-airplay"><rect x="400" y="224" width="210" height="52" rx="12"/><text class="g-label" x="416" y="247">AirPlay</text><text class="g-sub" x="416" y="265">AVFoundation</text></g>
+<g class="g-node g-proto g-dlna"><rect x="400" y="296" width="210" height="52" rx="12"/><text class="g-label" x="416" y="319">UPnP AV / DLNA</text><text class="g-sub" x="416" y="337">SOAP, polled</text></g>
+<g class="g-node g-proto g-ecp"><rect x="400" y="368" width="210" height="52" rx="12"/><text class="g-label" x="416" y="391">Roku ECP</text><text class="g-sub" x="416" y="409">find and launch only</text></g>
+<g class="g-node g-recv"><rect x="760" y="80" width="220" height="52" rx="12"/><text class="g-label" x="776" y="103">Castle channel on Roku</text><text class="g-sub" x="776" y="121">apps/roku</text></g>
+<g class="g-node g-recv"><rect x="760" y="152" width="220" height="52" rx="12"/><text class="g-label" x="776" y="175">Chromecast, Google TV</text><text class="g-sub" x="776" y="193">Default Media Receiver</text></g>
+<g class="g-node g-recv"><rect x="760" y="224" width="220" height="52" rx="12"/><text class="g-label" x="776" y="247">Apple TV, AirPlay TVs</text><text class="g-sub" x="776" y="265">system AirPlay stack</text></g>
+<g class="g-node g-recv"><rect x="760" y="296" width="220" height="52" rx="12"/><text class="g-label" x="776" y="319">DLNA TVs</text><text class="g-sub" x="776" y="337">the TV’s renderer</text></g>
+<g class="g-node g-recv"><rect x="760" y="368" width="220" height="52" rx="12"/><text class="g-label" x="776" y="391">Roku OS</text><text class="g-sub" x="776" y="409">port 8060</text></g>
+<g class="g-node g-app"><rect x="20" y="500" width="168" height="48" rx="10"/><text class="g-label" x="36" y="529">apps/android</text></g>
+<g class="g-node g-app"><rect x="218" y="500" width="168" height="48" rx="10"/><text class="g-label" x="234" y="529">apps/ios</text></g>
+<g class="g-node g-app"><rect x="416" y="500" width="168" height="48" rx="10"/><text class="g-label" x="432" y="529">apps/roku</text></g>
+<g class="g-node g-app"><rect x="614" y="500" width="168" height="48" rx="10"/><text class="g-label" x="630" y="521">packages/sim</text><text class="g-sub" x="630" y="539">reference receiver</text></g>
+<g class="g-node g-app"><rect x="812" y="500" width="168" height="48" rx="10"/><text class="g-label" x="828" y="521">public/</text><text class="g-sub" x="828" y="539">this site</text></g>
+<g class="g-node g-pkg"><rect x="150" y="620" width="300" height="52" rx="12"/><text class="g-label" x="166" y="643">packages/contracts</text><text class="g-sub" x="166" y="661">CRP schema · fixtures · vectors</text></g>
+<g class="g-node g-pkg"><rect x="560" y="620" width="300" height="52" rx="12"/><text class="g-label" x="576" y="643">packages/design</text><text class="g-sub" x="576" y="661">tokens.json</text></g>
+</svg></div>
+    <figcaption>
+      <ul class="legend plain"><li><svg class="legend-swatch" viewBox="0 0 20 14" aria-hidden="true"><rect class="g-node g-sender" x="1" y="1" width="18" height="12" rx="3"/></svg>Sender app on the phone</li><li><svg class="legend-swatch" viewBox="0 0 20 14" aria-hidden="true"><rect class="g-node g-proto g-crp" x="1" y="1" width="18" height="12" rx="3"/></svg>Protocol, coloured by receiver category</li><li><svg class="legend-swatch" viewBox="0 0 20 14" aria-hidden="true"><rect class="g-node g-recv" x="1" y="1" width="18" height="12" rx="3"/></svg>Receiver</li><li><svg class="legend-swatch" viewBox="0 0 20 14" aria-hidden="true"><rect class="g-node g-app" x="1" y="1" width="18" height="12" rx="3"/></svg>Code in this repository</li><li><svg class="legend-swatch" viewBox="0 0 20 14" aria-hidden="true"><rect class="g-node g-pkg" x="1" y="1" width="18" height="12" rx="3"/></svg>Shared package</li>
+        <li><svg class="legend-swatch" viewBox="0 0 28 14" aria-hidden="true"><path class="g-edge" d="M1 7H22" marker-end="url(#g-arrow)"/></svg>Uses</li>
+        <li><svg class="legend-swatch" viewBox="0 0 28 14" aria-hidden="true"><path class="g-edge g-edge-dashed" d="M1 7H22" marker-end="url(#g-arrow)"/></svg>Uses only when a platform permission is granted</li>
+      </ul>
+    </figcaption>
+  </figure>
+</section>
+<section class="frame section-tight" aria-labelledby="edges">
+  <div class="section-head"><span class="marker" aria-hidden="true">02</span><h2 id="edges">Every arrow</h2></div><p class="section-lead">The graph as a list.</p>
+  <div class="table-scroll" tabindex="0" role="region" aria-label="What each part uses"><table>
+<caption>What each part uses</caption>
+<thead><tr><th scope="col" class="col-name">Part</th><th scope="col">Uses</th></tr></thead>
+<tbody><tr><th scope="row">Android app</th><td>CRP v1, Google Cast, UPnP AV / DLNA, Roku ECP</td></tr>
+<tr><th scope="row">iPhone &amp; iPad app</th><td>CRP v1, Google Cast, AirPlay, UPnP AV / DLNA (with the multicast entitlement), Roku ECP</td></tr>
+<tr><th scope="row">CRP v1</th><td>Castle channel on Roku</td></tr>
+<tr><th scope="row">Google Cast</th><td>Chromecast, Google TV</td></tr>
+<tr><th scope="row">AirPlay</th><td>Apple TV, AirPlay TVs</td></tr>
+<tr><th scope="row">UPnP AV / DLNA</th><td>DLNA TVs</td></tr>
+<tr><th scope="row">Roku ECP</th><td>Roku OS</td></tr>
+<tr><th scope="row">apps/android</th><td>packages/contracts, packages/design</td></tr>
+<tr><th scope="row">apps/ios</th><td>packages/contracts, packages/design</td></tr>
+<tr><th scope="row">apps/roku</th><td>packages/contracts, packages/design</td></tr>
+<tr><th scope="row">packages/sim</th><td>packages/contracts</td></tr>
+<tr><th scope="row">public/</th><td>packages/design</td></tr></tbody>
+</table></div>
+  <p class="after-table">Why each line exists: <a href="../docs/decisions/0002-repository-shape.html">repository shape</a>, <a href="../docs/decisions/0004-airplay-ios-only.html">AirPlay on iOS only</a>, <a href="../docs/decisions/0006-roku-ecp-launch-only.html">ECP for launch only</a>, <a href="../docs/decisions/0007-discovery-strategy.html">discovery</a>.</p>
+</section>
+</main>
+<footer class="site-footer">
+  <div class="frame">
+    <p class="footer-closing">Castle plays what you choose on the TV you choose, and keeps it on your home network.</p>
+    <div class="footer-cols"><div class="footer-col"><h2 class="footer-title">Product</h2><ul><li><a href="../download/index.html">Download</a></li><li><a href="../devices/index.html">Devices</a></li><li><a href="../releases/index.html">Releases</a></li></ul></div><div class="footer-col"><h2 class="footer-title">Help</h2><ul><li><a href="../docs/support/setup.html">Setup</a></li><li><a href="../docs/support/troubleshooting.html">Troubleshooting</a></li><li><a href="../docs/support/faq.html">FAQ</a></li><li><a href="https://github.com/aidenlive/Castle/issues" rel="external">Report an issue<span class="visually-hidden"> (opens GitHub)</span></a></li></ul></div><div class="footer-col"><h2 class="footer-title">Developers</h2><ul><li><a href="../docs/index.html">Docs</a></li><li><a href="../docs/protocol/crp-v1.html">Protocol</a></li><li><a href="../design/index.html">Design kit</a></li><li><a href="index.html">System</a></li><li><a href="../llm.txt">llm.txt</a></li><li><a href="https://github.com/aidenlive/Castle" rel="external">Source<span class="visually-hidden"> (opens GitHub)</span></a></li></ul></div></div>
+    <p class="footer-meta"><span>© 2026 Castle</span><span aria-hidden="true">·</span><span class="badge">v0.1.0</span><span aria-hidden="true">·</span><span>All rights reserved, licence pending</span><span aria-hidden="true">·</span><a href="../docs/licence.html">Licence</a><span aria-hidden="true">·</span><a href="../privacy/index.html">Privacy</a><span aria-hidden="true">·</span><a href="../terms/index.html">Terms</a></p>
+  </div>
+</footer>
+<div class="dock" data-dock>
+  <div class="frame dock-row">
+    <button class="island dock-button" type="button" popovertarget="site-sheet" aria-label="Menu" aria-controls="site-sheet"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <a class="island dock-button" href="#top" aria-label="Back to top"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></a>
+  </div>
+</div>
+<div class="sheet" id="site-sheet" popover>
+  <div class="sheet-head">
+    <span class="sheet-title">Menu</span>
+    <button class="icon-button" type="button" popovertarget="site-sheet" popovertargetaction="hide" aria-label="Close menu"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </div>
+  <nav aria-label="Menu"><ul class="sheet-links"><li><a href="../download/index.html">Download</a></li><li><a href="../devices/index.html">Devices</a></li><li><a href="../docs/index.html">Docs</a></li><li><a href="../developers/index.html" aria-current="page">Developers</a></li><li><a href="../support/index.html">Support</a></li><li><a href="../index.html">Home</a></li></ul></nav>
+</div>
+</body>
+</html>

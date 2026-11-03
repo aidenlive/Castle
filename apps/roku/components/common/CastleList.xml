@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Vertical list for a remote: Up/Down move, OK selects. Focused row is filled with the primary colour. -->
+<component name="CastleList" extends="Group">
+  <interface>
+    <field id="items" type="array" onChange="onItems" />
+    <field id="focusIndex" type="integer" value="0" onChange="render" />
+    <field id="rowWidth" type="integer" value="800" onChange="onItems" />
+    <field id="visibleRows" type="integer" value="8" onChange="onItems" />
+    <field id="active" type="boolean" value="true" onChange="render" />
+    <field id="selected" type="integer" alwaysNotify="true" />
+  </interface>
+  <script type="text/brightscript" uri="pkg:/source/generated/tokens.brs" />
+  <script type="text/brightscript" uri="pkg:/components/common/ui.brs" />
+  <script type="text/brightscript" uri="pkg:/components/common/CastleList.brs" />
+</component>

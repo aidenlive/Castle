@@ -1,0 +1,15 @@
+{
+  "name": "@castle/sim",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Reference CRP v1 receiver and conformance runner for Castle senders and receivers.",
+  "type": "module",
+  "bin": { "castle-sim": "bin/castle-sim.mjs" },
+  "scripts": {
+    "start": "node bin/castle-sim.mjs receiver",
+    "conformance": "node bin/castle-sim.mjs conformance",
+    "test": "node --test"
+  },
+  "engines": { "node": ">=20" },
+  "dependencies": { "ajv": "8.17.1" }
+}

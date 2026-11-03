@@ -1,0 +1,198 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Castle</string>
+    <string name="share_target_label">Cast with Castle</string>
+
+    <!-- Common -->
+    <string name="ok">OK</string>
+    <string name="cancel">Cancel</string>
+    <string name="retry">Retry</string>
+    <string name="close">Close</string>
+    <string name="back">Back</string>
+    <string name="settings">Settings</string>
+
+    <!-- Home (spec F1) -->
+    <string name="home_section_ready">Ready</string>
+    <string name="home_section_nearby">Nearby</string>
+    <string name="home_scanning">Looking for TVs…</string>
+    <string name="home_refresh">Refresh</string>
+    <string name="home_add_by_address">Add by address</string>
+    <string name="home_now_playing">Playing on %1$s</string>
+    <string name="home_open_now_playing">Open</string>
+    <plurals name="home_share_pending">
+        <item quantity="one">Choose a TV for %d item</item>
+        <item quantity="other">Choose a TV for %d items</item>
+    </plurals>
+    <string name="home_share_link_pending">Choose a TV for this link</string>
+    <string name="home_share_unusable_link">Castle couldn\'t find a link in what was shared.</string>
+    <string name="home_share_unusable_nothing">Nothing Castle can cast was shared.</string>
+    <string name="home_pair_link_invalid">That QR code isn\'t a Castle pairing code.</string>
+
+    <string name="kind_roku">Roku</string>
+    <string name="kind_chromecast">Chromecast</string>
+    <string name="kind_apple_tv">Apple TV</string>
+    <string name="kind_tv">TV</string>
+    <string name="kind_other">Device</string>
+
+    <string name="state_ready">Ready</string>
+    <string name="state_paired">Paired</string>
+    <string name="state_needs_pairing">Pair to use</string>
+    <string name="state_needs_channel">Castle not open</string>
+    <string name="state_unsupported">AirPlay only</string>
+    <string name="state_playing">Playing</string>
+    <string name="receiver_row_description">%1$s, %2$s, %3$s</string>
+
+    <string name="empty_title">No TVs found yet</string>
+    <string name="empty_body">Castle looked for 8 seconds. Likely causes, most likely first:</string>
+    <string name="cause_wifi">Your phone and TV are on different Wi-Fi networks.</string>
+    <string name="cause_permission">Local network access is off for Castle.</string>
+    <string name="cause_isolation">The Wi-Fi keeps devices apart. Guest networks often do.</string>
+    <string name="cause_off">The TV is off or asleep.</string>
+
+    <string name="offline_title">Connect to Wi-Fi</string>
+    <string name="offline_body">Castle finds TVs on your Wi-Fi. Connect to the same Wi-Fi as your TV.</string>
+    <string name="offline_action">Wi-Fi</string>
+
+    <string name="lan_title">Find Roku and DLNA TVs</string>
+    <string name="lan_body">Castle needs local network access to find TVs that aren\'t Google Cast. Nothing leaves your network.</string>
+    <string name="lan_allow">Allow</string>
+    <string name="lan_denied_body">Local network access is off, so only Google Cast devices appear. Turn it on in Settings to find Roku and DLNA TVs.</string>
+
+    <!-- Add by address -->
+    <string name="address_title">Add by address</string>
+    <string name="address_label">IP address</string>
+    <string name="address_help">The Castle channel shows it on the TV. You can also find it in the TV\'s network settings.</string>
+    <string name="address_add">Add</string>
+    <string name="address_checking">Checking…</string>
+    <string name="address_error_none">Nothing at %1$s answered as Castle or a Roku.</string>
+    <string name="address_error_invalid">Enter an address like 192.168.1.40.</string>
+
+    <!-- Pairing (spec F2) -->
+    <string name="pair_title">Pair with %1$s</string>
+    <string name="pair_body">Enter the 4-digit PIN shown on the TV.</string>
+    <string name="pair_pin_field">PIN</string>
+    <string name="pair_pin_progress">%1$d of 4 digits entered</string>
+    <string name="pair_starting">Asking the TV for a PIN…</string>
+    <string name="pair_confirming">Pairing…</string>
+    <string name="pair_error_mismatch">That PIN doesn\'t match the one on the TV.</string>
+    <string name="pair_error_expired">That PIN expired.</string>
+    <string name="pair_error_locked">Too many wrong PINs. Ask the TV for a new one.</string>
+    <string name="pair_error_unreachable">Castle can\'t reach %1$s. Check that it\'s on and on this Wi-Fi.</string>
+    <string name="pair_error_generic">Pairing failed. %1$s</string>
+    <string name="pair_new_pin">New PIN</string>
+    <string name="pair_code_body">Pairing with the code from the TV\'s screen…</string>
+    <string name="pair_code_expired">That code expired. Scan the new one on the TV.</string>
+    <string name="pair_code_mismatch">That code doesn\'t match the one on the TV. Scan it again.</string>
+    <string name="pair_done">Paired with %1$s</string>
+
+    <!-- Roku channel launch (crp-v1.md #8, feasibility R2) -->
+    <string name="channel_launching">Opening Castle on %1$s…</string>
+    <string name="channel_limited_title">This Roku blocks apps from opening channels</string>
+    <string name="channel_limited_body">Open Castle on your TV instead. Or allow it on the Roku: Settings › System › Advanced system settings › Control by mobile apps › Network access.</string>
+    <string name="channel_not_installed_title">Castle isn\'t on this Roku</string>
+    <string name="channel_not_installed_body">Add the Castle channel to this Roku, then tap Retry.</string>
+    <string name="channel_get">Get Castle for Roku</string>
+    <string name="channel_no_answer">Castle didn\'t start on %1$s. Open it on the TV, then tap Retry.</string>
+    <string name="channel_failed">Castle couldn\'t open the channel. %1$s</string>
+
+    <string name="airplay_title">AirPlay isn\'t available on Android</string>
+    <string name="airplay_body">Apple doesn\'t offer AirPlay to Android apps. Use Castle on an iPhone for this TV.</string>
+
+    <!-- Media picker (spec F3) -->
+    <string name="picker_title">Cast to %1$s</string>
+    <string name="picker_photos">Photos</string>
+    <string name="picker_files">Files</string>
+    <string name="picker_link">Link</string>
+    <string name="link_label">Video link</string>
+    <string name="link_play">Play</string>
+    <string name="picker_preparing">Getting ready…</string>
+    <string name="picker_connecting">Connecting to %1$s…</string>
+    <plurals name="send_left_out">
+        <item quantity="one">%d item left out</item>
+        <item quantity="other">%d items left out</item>
+    </plurals>
+    <string name="send_play_rest">Play</string>
+    <string name="send_none_playable">None of these can play on %1$s.</string>
+    <string name="send_warn_subtitles">Subtitles for some items won\'t show.</string>
+    <string name="refuse_unsupported_file">Castle can\'t cast this kind of file.</string>
+    <string name="refuse_unreadable">Castle can\'t open this file.</string>
+    <string name="refuse_no_wifi">Connect to Wi-Fi to cast files from this phone.</string>
+    <string name="refuse_not_a_link">That isn\'t a web address Castle can open.</string>
+    <string name="refuse_unreachable_link">Castle couldn\'t load that page.</string>
+
+    <string name="busy_title">%1$s is playing something else</string>
+    <string name="busy_body">Casting now replaces it.</string>
+    <string name="busy_replace">Replace</string>
+    <string name="busy_keep">Keep</string>
+
+    <!-- Session errors -->
+    <string name="error_unreachable">Castle can\'t reach %1$s.</string>
+    <string name="error_not_paired">Pair with %1$s first.</string>
+    <string name="error_pairing_revoked">%1$s no longer knows this phone. Pair again.</string>
+    <string name="error_unsupported_command">%1$s can\'t do that.</string>
+    <string name="error_unsupported_media">%1$s can\'t play this item.</string>
+    <string name="error_conflict">%1$s can\'t do that right now.</string>
+    <string name="error_not_found">That item is no longer in the queue.</string>
+    <string name="error_busy">%1$s is busy. Try again in a moment.</string>
+    <string name="error_cast_unavailable">Google Cast isn\'t available on this phone.</string>
+    <string name="error_receiver">%1$s reported a problem.</string>
+
+    <!-- Now playing (spec F4) -->
+    <string name="np_nothing">Nothing is playing</string>
+    <string name="np_buffering">Buffering</string>
+    <string name="np_play">Play</string>
+    <string name="np_pause">Pause</string>
+    <string name="np_back10">Back 10 seconds</string>
+    <string name="np_forward30">Forward 30 seconds</string>
+    <string name="np_previous">Previous</string>
+    <string name="np_next">Next</string>
+    <string name="np_queue">Queue</string>
+    <string name="np_subtitles">Subtitles</string>
+    <string name="np_volume">Volume</string>
+    <string name="np_stop">Stop</string>
+    <string name="np_position">Playback position</string>
+    <string name="np_position_value">%1$s of %2$s</string>
+    <string name="np_live">Live</string>
+    <string name="np_local_note">Files from this phone play only while it stays on this Wi-Fi with Castle running.</string>
+    <string name="np_other_controller">Started from another device.</string>
+    <string name="np_reconnecting">Reconnecting to %1$s…</string>
+    <string name="np_lost">Lost touch with %1$s.</string>
+    <string name="np_ended">Finished</string>
+    <string name="np_idle">Ready for something to play</string>
+    <string name="np_on">On %1$s</string>
+    <string name="np_add">Add</string>
+
+    <string name="subs_title">Subtitles</string>
+    <string name="subs_off">Off</string>
+
+    <string name="queue_title">Queue</string>
+    <string name="queue_now">Now playing</string>
+    <string name="queue_remove">Remove %1$s</string>
+    <string name="queue_up">Move %1$s up</string>
+    <string name="queue_down">Move %1$s down</string>
+    <string name="queue_repeat">Repeat</string>
+    <string name="repeat_off">Off</string>
+    <string name="repeat_one">One</string>
+    <string name="repeat_all">All</string>
+    <string name="queue_empty">The queue is empty.</string>
+
+    <!-- Settings -->
+    <string name="settings_paired">Paired TVs</string>
+    <string name="settings_paired_none">No paired TVs. Castle pairs with a Roku the first time you cast to it.</string>
+    <string name="settings_forget">Forget</string>
+    <string name="settings_forget_cd">Forget %1$s</string>
+    <string name="settings_phone_name">Name shown on TVs</string>
+    <string name="settings_save">Save</string>
+    <string name="settings_photo_time">Time per photo</string>
+    <string name="settings_photo_seconds">%1$d s</string>
+    <string name="settings_about">About</string>
+    <string name="settings_version">Version %1$s</string>
+    <string name="settings_privacy">Castle has no accounts and sends nothing off your network.</string>
+
+    <!-- Notification -->
+    <string name="notif_channel">Casting</string>
+    <string name="notif_channel_desc">Controls for what\'s playing on your TV</string>
+    <string name="notif_title_fallback">Casting</string>
+    <string name="notif_text">On %1$s</string>
+    <string name="notif_serving">Sharing from this phone</string>
+</resources>

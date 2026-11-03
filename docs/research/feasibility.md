@@ -54,7 +54,7 @@ Community reports describe `joinGroup` failing on some Roku models.
 The phone must stay awake and reachable while a local file plays.
 
 - **Android:** a foreground service of type `mediaPlayback` holds the server and a Wi-Fi lock while a session is active.
-- **iOS:** the server runs while the app is foreground; when backgrounded with a local-file session active, Castle keeps an `AVAudioSession` playback session only when the cast item is audio. For video, the app warns that locking the phone may stop playback and suggests keeping Castle open. Web URLs are unaffected: receivers fetch them directly.
+- **iOS:** the server runs while the app is active. The `audio` background mode does not help: during a Roku, Cast or DLNA session the phone itself plays nothing, so iOS suspends Castle after the roughly 30 s background-task grace. Castle requests that grace, and the now-playing screen says plainly that local files stop if Castle is closed or the phone locks. Web URLs are unaffected: receivers fetch them directly. AirPlay is the exception, because `AVPlayer` keeps the session.
 
 ### R7. DRM and protected sources
 

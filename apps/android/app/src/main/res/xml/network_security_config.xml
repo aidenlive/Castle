@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Cleartext HTTP is permitted on purpose. Castle's receivers live on the local network and
+  speak plain HTTP only: the Roku channel cannot terminate TLS (CRP is http-only, integrity
+  comes from HMAC request signing, crp-v1.md #1 and #4), Roku ECP is http on :8060, DLNA
+  renderers are http SOAP, and the phone's own media server is http on the LAN (ADR 0010).
+  Their addresses are arbitrary private IPs, so a per-domain allow-list is not possible.
+  Web media URLs the user casts are fetched by the receiver, not by this app; the app only
+  reads page metadata, preferring https when the user gives it.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

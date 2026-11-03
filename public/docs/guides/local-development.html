@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Local development · Docs · Castle</title>
+<meta name="description" content="Then build a sender against the sim: the Android emulator reaches the host as 10.0.2.2; the iOS Simulator shares the Mac's network, so use the Mac's LAN…">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../design/tokens.css">
+<link rel="stylesheet" href="../../assets/site.css">
+<script>(function(d){d.classList.remove('no-js');d.classList.add('js');try{var t=localStorage.getItem('castle-theme');if(t==='light'||t==='dark')d.setAttribute('data-theme',t)}catch(e){}})(document.documentElement);</script>
+<script src="../../assets/site.js" defer></script>
+</head>
+<body id="top">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="frame header-row">
+    <a class="island island-brand" href="../../index.html" aria-label="Castle home"><svg class="mark" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><rect x="3" y="4.5" width="18" height="15" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="14.5" r="1.75" fill="currentColor"/><path d="M8.25 12.25a5.25 5.25 0 0 1 7.5 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="brand-name" aria-hidden="true">Castle</span></a>
+    <nav class="island island-links" aria-label="Primary"><ul><li><a href="../../download/index.html">Download</a></li><li><a href="../../devices/index.html">Devices</a></li><li><a href="../index.html" aria-current="page">Docs</a></li><li><a href="../../developers/index.html">Developers</a></li><li><a href="../../support/index.html">Support</a></li></ul></nav>
+    <div class="island island-utility">
+      <a class="icon-button" href="../../search/index.html" aria-label="Search"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.4-4.4"/></svg></a>
+      <button class="icon-button theme-toggle" type="button" aria-label="Switch theme" data-theme-toggle><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16Z" fill="currentColor"/></svg></button>
+    </div>
+  </div>
+</header>
+<main id="main" tabindex="-1">
+<div class="frame docs">
+  <nav class="docs-rail docs-tree" aria-label="Docs"><div class="tree-group"><p class="tree-title">Start</p><ul><li><a href="../support/setup.html">Set up Castle</a></li><li><a href="../support/compatibility.html">Compatibility</a></li><li><a href="../support/troubleshooting.html">Troubleshooting</a></li><li><a href="../support/faq.html">FAQ</a></li></ul></div><div class="tree-group"><p class="tree-title">Guides</p><ul><li><a href="local-development.html" aria-current="page">Local development</a></li><li><a href="android.html">Android</a></li><li><a href="ios.html">iOS and iPadOS</a></li><li><a href="roku.html">Roku guide</a></li><li><a href="hardware-testing.html">Hardware testing</a></li><li><a href="release.html">Release</a></li><li><a href="dev-logins.html">Development defaults</a></li></ul></div><div class="tree-group"><p class="tree-title">Reference</p><ul><li><a href="../product/spec.html">Product specification</a></li><li><a href="../architecture.html">Architecture</a></li><li><a href="../protocol/crp-v1.html">Castle Receiver Protocol, version 1</a></li><li><a href="../research/protocols.html">Protocol analysis</a></li><li><a href="../research/feasibility.html">Platform feasibility and risks</a></li><li><a href="../research/competitive.html">Competitive research</a></li></ul></div><div class="tree-group"><p class="tree-title">Decisions</p><ul><li><a href="../decisions/0001-product-name.html">0001. The product is called Castle</a></li><li><a href="../decisions/0002-repository-shape.html">0002. One monorepo, native code per platform, one contract package</a></li><li><a href="../decisions/0003-local-first-no-backend.html">0003. Local-first, with no backend in v1</a></li><li><a href="../decisions/0004-airplay-ios-only.html">0004. AirPlay from iOS only</a></li><li><a href="../decisions/0005-crp-transport.html">0005. CRP is HTTP/1.1 + JSON with long-poll and HMAC signing</a></li><li><a href="../decisions/0006-roku-ecp-launch-only.html">0006. Roku ECP is used to find and launch the channel, not to control it</a></li><li><a href="../decisions/0007-discovery-strategy.html">0007. Discovery runs several methods at once and merges by device identity</a></li><li><a href="../decisions/0008-design-system.html">0008. Castle's design system is Neue 2.0.0 with a Castle brand override</a></li><li><a href="../decisions/0009-google-cast-default-receiver.html">0009. Google Cast uses the Default Media Receiver in v1</a></li><li><a href="../decisions/0010-local-media-server.html">0010. Local media is served by the phone over HTTP with per-session, unguessable paths</a></li></ul></div><div class="tree-group"><p class="tree-title">Project</p><ul><li><a href="../index.html">Overview</a></li><li><a href="../roadmap.html">Roadmap</a></li><li><a href="../changelog.html">Changelog</a></li><li><a href="../security.html">Security</a></li><li><a href="../contributors.html">Contributors</a></li><li><a href="../agents.html">AGENTS.md</a></li><li><a href="../support/privacy.html">Privacy</a></li><li><a href="../support/terms.html">Terms of use</a></li><li><a href="../licence.html">Licence</a></li></ul></div></nav>
+  <div class="docs-main">
+    <div class="docs-disclosures">
+      <details class="disclosure" data-docs-disclosure><summary><span>All docs</span><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></summary><nav aria-label="Docs (compact)"><div class="tree-group"><p class="tree-title">Start</p><ul><li><a href="../support/setup.html">Set up Castle</a></li><li><a href="../support/compatibility.html">Compatibility</a></li><li><a href="../support/troubleshooting.html">Troubleshooting</a></li><li><a href="../support/faq.html">FAQ</a></li></ul></div><div class="tree-group"><p class="tree-title">Guides</p><ul><li><a href="local-development.html" aria-current="page">Local development</a></li><li><a href="android.html">Android</a></li><li><a href="ios.html">iOS and iPadOS</a></li><li><a href="roku.html">Roku guide</a></li><li><a href="hardware-testing.html">Hardware testing</a></li><li><a href="release.html">Release</a></li><li><a href="dev-logins.html">Development defaults</a></li></ul></div><div class="tree-group"><p class="tree-title">Reference</p><ul><li><a href="../product/spec.html">Product specification</a></li><li><a href="../architecture.html">Architecture</a></li><li><a href="../protocol/crp-v1.html">Castle Receiver Protocol, version 1</a></li><li><a href="../research/protocols.html">Protocol analysis</a></li><li><a href="../research/feasibility.html">Platform feasibility and risks</a></li><li><a href="../research/competitive.html">Competitive research</a></li></ul></div><div class="tree-group"><p class="tree-title">Decisions</p><ul><li><a href="../decisions/0001-product-name.html">0001. The product is called Castle</a></li><li><a href="../decisions/0002-repository-shape.html">0002. One monorepo, native code per platform, one contract package</a></li><li><a href="../decisions/0003-local-first-no-backend.html">0003. Local-first, with no backend in v1</a></li><li><a href="../decisions/0004-airplay-ios-only.html">0004. AirPlay from iOS only</a></li><li><a href="../decisions/0005-crp-transport.html">0005. CRP is HTTP/1.1 + JSON with long-poll and HMAC signing</a></li><li><a href="../decisions/0006-roku-ecp-launch-only.html">0006. Roku ECP is used to find and launch the channel, not to control it</a></li><li><a href="../decisions/0007-discovery-strategy.html">0007. Discovery runs several methods at once and merges by device identity</a></li><li><a href="../decisions/0008-design-system.html">0008. Castle's design system is Neue 2.0.0 with a Castle brand override</a></li><li><a href="../decisions/0009-google-cast-default-receiver.html">0009. Google Cast uses the Default Media Receiver in v1</a></li><li><a href="../decisions/0010-local-media-server.html">0010. Local media is served by the phone over HTTP with per-session, unguessable paths</a></li></ul></div><div class="tree-group"><p class="tree-title">Project</p><ul><li><a href="../index.html">Overview</a></li><li><a href="../roadmap.html">Roadmap</a></li><li><a href="../changelog.html">Changelog</a></li><li><a href="../security.html">Security</a></li><li><a href="../contributors.html">Contributors</a></li><li><a href="../agents.html">AGENTS.md</a></li><li><a href="../support/privacy.html">Privacy</a></li><li><a href="../support/terms.html">Terms of use</a></li><li><a href="../licence.html">Licence</a></li></ul></div></nav></details>
+      <details class="disclosure" data-docs-disclosure><summary><span>On this page</span><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></summary><ul class="toc-list"><li><a href="#requirements">Requirements</a></li><li><a href="#first-run">First run</a></li><li><a href="#everyday-commands">Everyday commands</a></li><li><a href="#changing-the-protocol">Changing the protocol</a></li></ul></details>
+    </div>
+    <article class="reading prose">
+      <p class="crumb">Guides</p>
+      <h1 id="local-development">Local development</h1>
+<h2 id="requirements">Requirements</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table"><table>
+<thead>
+<tr>
+<th>For</th>
+<th>Needs</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Contracts, sim, tokens, site, Roku validation</td>
+<td>Node 20+</td>
+</tr>
+<tr>
+<td>Android</td>
+<td>JDK 21, Android Studio (or the Android SDK command-line tools)</td>
+</tr>
+<tr>
+<td>iOS</td>
+<td>macOS with Xcode 16+, <a href="https://github.com/yonaskolb/XcodeGen" rel="external">XcodeGen</a></td>
+</tr>
+<tr>
+<td>Roku device testing</td>
+<td>A Roku in developer mode on the same network</td>
+</tr>
+</tbody></table>
+</div>
+<h2 id="first-run">First run</h2>
+<pre class="code" data-lang="sh" tabindex="0"><code>make setup      # npm ci in every Node package
+make validate   # tokens, contracts, sim, site check, Roku validation
+make sim        # reference receiver on :47630, PIN printed when a phone pairs</code></pre>
+<p>Then build a sender against the sim: the Android emulator reaches the host as <code>10.0.2.2</code>; the iOS Simulator shares the Mac&#39;s network, so use the Mac&#39;s LAN address.</p>
+<h2 id="everyday-commands">Everyday commands</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>make tokens</code></td>
+<td>Regenerates platform token files after editing <code>packages/design/tokens.json</code></td>
+</tr>
+<tr>
+<td><code>make test</code></td>
+<td>Contract, sim, Roku unit tests, Android core tests (when a Kotlin compiler is available)</td>
+</tr>
+<tr>
+<td><code>make site</code></td>
+<td>Rebuilds <code>public/</code> from <code>docs/</code></td>
+</tr>
+<tr>
+<td><code>make site-serve</code></td>
+<td>Serves <code>public/</code> on <a href="http://localhost:8080" rel="external">http://localhost:8080</a></td>
+</tr>
+<tr>
+<td><code>make roku</code></td>
+<td>Packages the Roku channel to <code>apps/roku/out/</code></td>
+</tr>
+<tr>
+<td><code>make android</code></td>
+<td><code>./gradlew assembleDebug</code> in <code>apps/android</code></td>
+</tr>
+<tr>
+<td><code>make ios</code></td>
+<td><code>xcodegen generate</code> and an unsigned simulator build</td>
+</tr>
+</tbody></table>
+</div>
+<h2 id="changing-the-protocol">Changing the protocol</h2>
+<ol>
+<li>Edit <code>packages/contracts/schema/crp-v1.schema.json</code> and add fixtures to <code>packages/contracts/fixtures/messages.json</code>.</li>
+<li>Update <a href="../protocol/crp-v1.html">CRP v1</a> so it explains the change.</li>
+<li>Update <code>packages/sim</code> and its conformance runner.</li>
+<li>Update each platform until its fixture tests pass.</li>
+</ol>
+<p>Within v1 only additive changes are allowed (<a href="../protocol/crp-v1.html#versioning">versioning</a>).</p>
+
+    </article>
+    <nav class="pager" aria-label="Previous and next page"><a class="card pager-card pager-prev" href="../support/faq.html" rel="prev"><span class="pager-label"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>Previous</span><span class="pager-title">FAQ</span></a><a class="card pager-card pager-next" href="android.html" rel="next"><span class="pager-label">Next<svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span><span class="pager-title">Android</span></a></nav>
+  </div>
+  <nav class="docs-rail docs-toc" aria-label="On this page"><p class="tree-title">On this page</p><ul class="toc-list"><li><a href="#requirements">Requirements</a></li><li><a href="#first-run">First run</a></li><li><a href="#everyday-commands">Everyday commands</a></li><li><a href="#changing-the-protocol">Changing the protocol</a></li></ul></nav>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="frame">
+    <p class="footer-closing">Castle plays what you choose on the TV you choose, and keeps it on your home network.</p>
+    <div class="footer-cols"><div class="footer-col"><h2 class="footer-title">Product</h2><ul><li><a href="../../download/index.html">Download</a></li><li><a href="../../devices/index.html">Devices</a></li><li><a href="../../releases/index.html">Releases</a></li></ul></div><div class="footer-col"><h2 class="footer-title">Help</h2><ul><li><a href="../support/setup.html">Setup</a></li><li><a href="../support/troubleshooting.html">Troubleshooting</a></li><li><a href="../support/faq.html">FAQ</a></li><li><a href="https://github.com/aidenlive/Castle/issues" rel="external">Report an issue<span class="visually-hidden"> (opens GitHub)</span></a></li></ul></div><div class="footer-col"><h2 class="footer-title">Developers</h2><ul><li><a href="../index.html">Docs</a></li><li><a href="../protocol/crp-v1.html">Protocol</a></li><li><a href="../../design/index.html">Design kit</a></li><li><a href="../../system/index.html">System</a></li><li><a href="../../llm.txt">llm.txt</a></li><li><a href="https://github.com/aidenlive/Castle" rel="external">Source<span class="visually-hidden"> (opens GitHub)</span></a></li></ul></div></div>
+    <p class="footer-meta"><span>© 2026 Castle</span><span aria-hidden="true">·</span><span class="badge">v0.1.0</span><span aria-hidden="true">·</span><span>All rights reserved, licence pending</span><span aria-hidden="true">·</span><a href="../licence.html">Licence</a><span aria-hidden="true">·</span><a href="../../privacy/index.html">Privacy</a><span aria-hidden="true">·</span><a href="../../terms/index.html">Terms</a></p>
+  </div>
+</footer>
+<div class="dock" data-dock>
+  <div class="frame dock-row">
+    <button class="island dock-button" type="button" popovertarget="site-sheet" aria-label="Menu" aria-controls="site-sheet"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <a class="island dock-button" href="#top" aria-label="Back to top"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></a>
+  </div>
+</div>
+<div class="sheet" id="site-sheet" popover>
+  <div class="sheet-head">
+    <span class="sheet-title">Menu</span>
+    <button class="icon-button" type="button" popovertarget="site-sheet" popovertargetaction="hide" aria-label="Close menu"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </div>
+  <nav aria-label="Menu"><ul class="sheet-links"><li><a href="../../download/index.html">Download</a></li><li><a href="../../devices/index.html">Devices</a></li><li><a href="../index.html" aria-current="page">Docs</a></li><li><a href="../../developers/index.html">Developers</a></li><li><a href="../../support/index.html">Support</a></li><li><a href="../../index.html">Home</a></li></ul></nav>
+</div>
+</body>
+</html>

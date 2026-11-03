@@ -90,7 +90,7 @@ The receiver's idle and pairing screens show a QR code for
 castle://pair?r=<receiverId>&h=<host>&p=<port>&c=<code>&n=<urlencoded name>
 ```
 
-`code` is 10 characters from the Crockford base32 alphabet, single use, and rotates every 10 minutes and after each use. The sender skips `pair/start` and sends `pair/confirm` with `{ "code", "senderId", "senderName", "platform" }`.
+Values are percent-encoded per RFC 3986 (a space is `%20`, never `+`). `code` is 10 characters from the Crockford base32 alphabet, single use, and rotates every 10 minutes and after each use. The sender skips `pair/start` and sends `pair/confirm` with `{ "code", "senderId", "senderName", "platform" }`.
 
 ### 3.3 Unpair
 
@@ -98,7 +98,7 @@ castle://pair?r=<receiverId>&h=<host>&p=<port>&c=<code>&n=<urlencoded name>
 
 ## 4. Request signing
 
-Every endpoint except `info`, `pair/start` and `pair/confirm` must be signed. Three headers:
+Every endpoint except `info`, `pair/start` and `pair/confirm` must be signed. A receiver whose `info.pairing.required` is `false` also accepts unsigned requests; it still verifies any request that carries signing headers. The Castle Roku channel always requires pairing. Three headers:
 
 | Header | Value |
 |---|---|
@@ -145,6 +145,10 @@ Signed. Returns `Status`. With `since`, the receiver holds the request until `st
 }
 ```
 
+`bootId` (optional, in `Info` and `Status`) changes each time the receiver starts. `seq` restarts from 0 after a restart, so a sender that sees a new `bootId` resets its `since` cursor instead of waiting for `seq` to catch up. Receivers should send it; senders must tolerate its absence.
+
+A receiver holds at most 4 long-polls at once and answers a fifth with `429 rate_limited`; a sender keeps one long-poll per session.
+
 `seq` increases on every change of anything except `positionMs` and `bufferedMs`, which change continuously; receivers also bump `seq` at least every 5 s while playing so a long-poll returns a fresh position.
 
 States: `idle` (nothing loaded) · `loading` (item accepted, no media yet) · `buffering` · `playing` · `paused` · `ended` (queue finished) · `error` (see `error`).
@@ -172,7 +176,21 @@ Signed. Body is one `Command`: an `id` chosen by the sender (used to deduplicate
 | `setAudioTrack` | `trackId` | |
 | `setVolume` | `level` 0–1 | Only when `capabilities.volume` |
 
-A receiver answers a command it does not support with `400 unsupported_command`, and a media item it cannot play with `415 unsupported_media` naming the field.
+A receiver answers a command it does not support with `400 unsupported_command`, and a media item it cannot play with `415 unsupported_media` naming the field. A rejected command changes nothing: a refused `load` leaves the old queue playing.
+
+State rules every receiver follows (the reference receiver in [`packages/sim`](../../packages/sim/) is the executable form):
+
+| Situation | Result |
+|---|---|
+| `play`, `pause`, `seek` with nothing loaded | `409 conflict` |
+| `next` or `previous` with an empty queue | `409 conflict` |
+| `next` on the last item, repeat `off` | State `ended` |
+| An item ends, repeat `one` | The item restarts |
+| `queueRemove` of the current item | The item now at that index plays; the last item if the index is past the end; `idle` if the queue is empty |
+| `queueAdd` while `idle` or `ended` | The first added item plays |
+| `load` or `queueAdd` with an `id` already in the queue | `409 conflict` |
+| `seek` on a live item | `409 conflict` |
+| `jump`, `queueMove`, `setTextTrack` with an unknown id | `404 not_found` |
 
 ### Media items
 
@@ -205,7 +223,7 @@ Non-2xx responses carry `ErrorBody` `{ "error": { "code", "message", "field"? } 
 | 400 | `unsupported_command` | Known version, unknown or unsupported `type` |
 | 401 | `unauthorized` | Missing or invalid signature, unknown sender, stale timestamp, replay |
 | 403 | `pin_mismatch` | Wrong PIN or code |
-| 404 | `not_found` | Unknown path, `pairingId`, or `itemId` |
+| 404 | `not_found` | Unknown path or method, `pairingId`, or `itemId` |
 | 409 | `conflict` | Command not valid in the current state (e.g. `next` on an empty queue) |
 | 410 | `pairing_expired` | PIN or code has expired |
 | 413 | `payload_too_large` | Body over 64 KiB |

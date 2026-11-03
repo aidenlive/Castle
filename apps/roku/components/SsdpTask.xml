@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SSDP: answers M-SEARCH (multicast and unicast) and sends NOTIFY every 300 s (crp-v1.md §2). -->
+<component name="SsdpTask" extends="Task">
+  <interface>
+    <field id="receiverName" type="string" />
+    <field id="shutdown" type="boolean" />
+    <field id="multicast" type="boolean" />
+    <field id="stopped" type="boolean" />
+  </interface>
+  <script type="text/brightscript" uri="pkg:/source/lib/util.brs" />
+  <script type="text/brightscript" uri="pkg:/source/lib/crp.brs" />
+  <script type="text/brightscript" uri="pkg:/source/lib/base32.brs" />
+  <script type="text/brightscript" uri="pkg:/source/lib/ssdp.brs" />
+  <script type="text/brightscript" uri="pkg:/source/lib/device.brs" />
+  <script type="text/brightscript" uri="pkg:/components/SsdpTask.brs" />
+</component>

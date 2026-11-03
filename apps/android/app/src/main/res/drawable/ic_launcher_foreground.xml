@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Castle mark: a cast glyph inside a battlement-topped frame, on the cobalt brand colour. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <group android:translateX="30" android:translateY="30">
+        <path android:fillColor="@color/castle_on_primary"
+            android:pathData="M0,6h6v-6h6v6h6v-6h6v6h6v-6h6v6h6v32h-20v-4h16v-24h-40v8h-4z" />
+        <path android:fillColor="@color/castle_on_primary"
+            android:pathData="M0,42v6h6c0,-3.3 -2.7,-6 -6,-6zM0,34v4c5.5,0 10,4.5 10,10h4c0,-7.7 -6.3,-14 -14,-14zM0,26v4c9.9,0 18,8.1 18,18h4c0,-12.2 -9.8,-22 -22,-22z" />
+    </group>
+</vector>

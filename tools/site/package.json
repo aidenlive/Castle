@@ -1,0 +1,19 @@
+{
+  "name": "@castle/site",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Builds the Castle public site and documentation into public/ from docs/ and the Neue tokens.",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "check": "node build.mjs --check",
+    "links": "node links.mjs",
+    "layout": "node layout-check.mjs",
+    "serve": "node serve.mjs"
+  },
+  "devDependencies": {
+    "@fontsource/dm-sans": "5.1.0",
+    "@fontsource/jetbrains-mono": "5.1.1",
+    "marked": "14.1.4"
+  }
+}

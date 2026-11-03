@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component name="ErrorScreen" extends="Group">
+  <interface>
+    <!-- { message, title } -->
+    <field id="error" type="assocarray" onChange="render" />
+  </interface>
+  <script type="text/brightscript" uri="pkg:/source/generated/tokens.brs" />
+  <script type="text/brightscript" uri="pkg:/components/common/ui.brs" />
+  <script type="text/brightscript" uri="pkg:/components/screens/ErrorScreen.brs" />
+</component>

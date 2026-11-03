@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Renders a QR code to a PNG in tmp:/ off the render thread. -->
+<component name="QrTask" extends="Task">
+  <interface>
+    <field id="text" type="string" />
+    <!-- { uri, px } where px is the image width and height -->
+    <field id="image" type="assocarray" />
+  </interface>
+  <script type="text/brightscript" uri="pkg:/source/generated/tokens.brs" />
+  <script type="text/brightscript" uri="pkg:/source/lib/util.brs" />
+  <script type="text/brightscript" uri="pkg:/source/lib/qr.brs" />
+  <script type="text/brightscript" uri="pkg:/source/lib/png.brs" />
+  <script type="text/brightscript" uri="pkg:/components/QrTask.brs" />
+</component>

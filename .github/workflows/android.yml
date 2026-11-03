@@ -1,0 +1,72 @@
+name: Android
+
+on:
+  push:
+    paths:
+      - "apps/android/**"
+      - "packages/contracts/**"
+      - ".github/workflows/android.yml"
+  pull_request:
+    paths:
+      - "apps/android/**"
+      - "packages/contracts/**"
+      - ".github/workflows/android.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: apps/android
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      # The reference receiver lets :core run its CRP end-to-end test (SimEndToEndTest).
+      - name: Start reference CRP receiver
+        working-directory: packages/sim
+        run: |
+          npm ci --no-audit --no-fund
+          node bin/castle-sim.mjs receiver --port 47690 --pin 1234 > "$RUNNER_TEMP/sim.log" 2>&1 &
+          for i in $(seq 1 50); do curl -sf http://127.0.0.1:47690/crp/v1/info >/dev/null && break; sleep 0.2; done
+          curl -sf http://127.0.0.1:47690/crp/v1/info
+
+      - name: Test, lint, build
+        env:
+          CASTLE_SIM_PORT: "47690"
+        run: ./gradlew --no-daemon --stacktrace :core:test :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: castle-debug-apk
+          path: apps/android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: castle-android-reports
+          path: |
+            apps/android/core/build/reports/
+            apps/android/app/build/reports/
+          if-no-files-found: ignore

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Screen router: Idle, Pairing, Player (overlay, queue, options), Error, Settings. -->
+<component name="MainScene" extends="Scene">
+  <interface>
+    <field id="launchArgs" type="assocarray" onChange="onLaunchArgs" />
+    <field id="inputArgs" type="assocarray" alwaysNotify="true" onChange="onInputArgs" />
+    <field id="exitRequested" type="boolean" />
+  </interface>
+  <script type="text/brightscript" uri="pkg:/source/generated/tokens.brs" />
+  <script type="text/brightscript" uri="pkg:/source/lib/util.brs" />
+  <script type="text/brightscript" uri="pkg:/source/lib/crp.brs" />
+  <script type="text/brightscript" uri="pkg:/source/lib/base32.brs" />
+  <script type="text/brightscript" uri="pkg:/source/lib/ssdp.brs" />
+  <script type="text/brightscript" uri="pkg:/source/lib/store.brs" />
+  <script type="text/brightscript" uri="pkg:/source/lib/device.brs" />
+  <script type="text/brightscript" uri="pkg:/components/common/ui.brs" />
+  <script type="text/brightscript" uri="pkg:/components/MainScene.brs" />
+  <children>
+    <PlayerController id="player" />
+    <IdleScreen id="idle" />
+    <ErrorScreen id="errorScreen" visible="false" />
+    <SettingsScreen id="settings" visible="false" />
+    <PlayerOverlay id="overlay" visible="false" />
+    <Group id="pauseBadge" visible="false" />
+    <ListPanel id="queuePanel" visible="false" heading="Queue" />
+    <ListPanel id="optionsPanel" visible="false" heading="Options" />
+    <ListPanel id="confirmPanel" visible="false" placement="center" heading="Stop playback?" message="This clears the queue the phone sent." />
+    <PairingScreen id="pairing" />
+    <Toast id="toast" />
+    <Timer id="overlayTimer" repeat="false" />
+    <Timer id="holdTimer" repeat="true" duration="0.5" />
+    <Timer id="commitTimer" repeat="false" duration="0.6" />
+    <Timer id="exitTimer" repeat="false" duration="1.5" />
+  </children>
+</component>

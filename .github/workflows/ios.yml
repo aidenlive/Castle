@@ -1,0 +1,63 @@
+name: ios
+
+on:
+  push:
+    paths:
+      - "apps/ios/**"
+      - "packages/contracts/**"
+      - ".github/workflows/ios.yml"
+  pull_request:
+    paths:
+      - "apps/ios/**"
+      - "packages/contracts/**"
+      - ".github/workflows/ios.yml"
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  castlekit:
+    name: CastleKit tests (CRP fixtures, signing, parsers, media server)
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Toolchain
+        run: |
+          xcodebuild -version
+          swift --version
+      - name: swift test
+        working-directory: apps/ios/CastleKit
+        run: swift test
+
+  app:
+    name: App build (${{ matrix.variant }})
+    runs-on: macos-15
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - variant: default
+            multicast: "NO"
+          - variant: multicast
+            multicast: "YES"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate project
+        working-directory: apps/ios
+        run: xcodegen generate
+      - name: Build for the iOS Simulator
+        working-directory: apps/ios
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project Castle.xcodeproj \
+            -scheme Castle \
+            -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO \
+            CASTLE_MULTICAST=${{ matrix.multicast }} \
+            build

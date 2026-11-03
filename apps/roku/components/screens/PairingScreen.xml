@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 4-digit PIN with the sender's name and a 120 s countdown. Back cancels. -->
+<component name="PairingScreen" extends="Group">
+  <interface>
+    <!-- { active, pin, senderName, expiresInMs } from CrpServerTask -->
+    <field id="request" type="assocarray" onChange="onRequest" />
+    <field id="expired" type="boolean" alwaysNotify="true" />
+  </interface>
+  <script type="text/brightscript" uri="pkg:/source/generated/tokens.brs" />
+  <script type="text/brightscript" uri="pkg:/components/common/ui.brs" />
+  <script type="text/brightscript" uri="pkg:/components/screens/PairingScreen.brs" />
+</component>

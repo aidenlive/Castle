@@ -1,0 +1,95 @@
+# Castle
+
+> Universal casting: discover a TV from an Android phone or iPhone, connect, and play photos, videos and streams on Roku, Google Cast, AirPlay and DLNA receivers.
+
+Version: 0.1.0
+Status: In development. No store releases yet.
+Source: https://github.com/aidenlive/Castle
+Support: https://github.com/aidenlive/Castle/issues
+Network: local only. No account, no analytics, no backend.
+
+## Pages
+
+- design/index.html: Design kit
+- developers/index.html: Developers
+- devices/index.html: Devices
+- download/index.html: Download
+- index.html: Castle: universal casting for phones and TVs
+- privacy/index.html: Privacy
+- terms/index.html: Terms of use
+- releases/index.html: Releases
+- support/index.html: Support
+- system/index.html: System
+- search/index.html: Search
+
+## Docs
+
+### Start
+- docs/support/setup.html: Set up Castle. How to get Castle onto your phone and your Roku, cast for the first time, and pair a Roku. Castle 0.1.0 is in development: there is no store release yet, so…
+- docs/support/compatibility.html: Compatibility. Which TVs Castle reaches from which phone, what works on each, and the limits to know before you cast. The sources are the product specification and the…
+- docs/support/troubleshooting.html: Troubleshooting. Find the symptom, then work down its list. Castle names the reason for most failures on screen; the headings here use the same words.
+- docs/support/faq.html: FAQ. Short answers about what Castle does, what it does not do, and why.
+
+### Guides
+- docs/guides/local-development.html: Local development. Then build a sender against the sim: the Android emulator reaches the host as 10.0.2.2; the iOS Simulator shares the Mac's network, so use the Mac's LAN…
+- docs/guides/android.html: Android. How the Castle sender for Android is built, what each permission is for, where each part of the architecture lives in the code, and how to test it on devices…
+- docs/guides/ios.html: iOS and iPadOS. How the Castle sender for iPhone and iPad is built, what each permission and entitlement is for, how to add Google Cast, and how to test it on devices. Product…
+- docs/guides/roku.html: Roku guide. The Castle channel is the Roku receiver: it runs a CRP v1 server on TCP 47630, answers SSDP, pairs phones by PIN or QR code, and plays media with the native…
+- docs/guides/hardware-testing.html: Hardware testing. Castle's release gate. Simulators prove logic; this page is how behaviour is proven on real devices. Platform-specific checklists are in the Android, iOS and…
+- docs/guides/release.html: Release. A release ships the Android app, the iOS app and the Roku channel at the same version, and the website that describes them.
+- docs/guides/dev-logins.html: Development defaults. Every default value a developer meets in Castle, where it is set, and whether it changes for production. Castle has no accounts, servers or API keys, so this…
+
+### Reference
+- docs/product/spec.html: Product specification. Castle v1. What it does, for whom, and how each platform behaves. Technical structure is in architecture; the wire protocol is in CRP v1.
+- docs/architecture.html: Architecture. How Castle is built. Product behaviour is in the specification; the wire protocol is in CRP v1; decisions are in decisions/.
+- docs/protocol/crp-v1.html: Castle Receiver Protocol, version 1. CRP is how a Castle sender (Android, iOS) discovers, pairs with and controls a Castle receiver (the Roku channel today). It is HTTP/1.1 with JSON bodies on the…
+- docs/research/protocols.html: Protocol analysis. What each receiver protocol actually allows a third-party sender to do, checked against vendor documentation on 2026-11-03. Castle treats each as a separate…
+- docs/research/feasibility.html: Platform feasibility and risks. What each platform permits, what Castle does about it, and what still needs a real device to confirm. Every risk here has a row in the Open table of STATUS.md.
+- docs/research/competitive.html: Competitive research. Checked 2026-11-03 from store listings and product pages. The category is crowded; the gap is not device coverage but trust and simplicity.
+
+### Decisions
+- docs/decisions/0001-product-name.html: 0001. The product is called Castle. The brief names the product "Universal Cast". The repository the owner created for it is Castle. Station's content standard requires one product name…
+- docs/decisions/0002-repository-shape.html: 0002. One monorepo, native code per platform, one contract package. Four deployables (Android, iOS, Roku, the website) must share behaviour without sharing a runtime. Kotlin Multiplatform or a cross-platform UI layer would put…
+- docs/decisions/0003-local-first-no-backend.html: 0003. Local-first, with no backend in v1. The brief allows optional cloud services "for capabilities that genuinely require them" and asks to avoid accounts and subscriptions.
+- docs/decisions/0004-airplay-ios-only.html: 0004. AirPlay from iOS only. AirPlay senders exist on Android only by reverse-engineering Apple's protocol. There is no licence or public API for it.
+- docs/decisions/0005-crp-transport.html: 0005. CRP is HTTP/1.1 + JSON with long-poll and HMAC signing. The receiver that needs CRP first is a Roku channel. BrightScript offers TCP sockets and UDP multicast, HMAC and SHA-256 (roHMAC, roEVPDigest), and JSON…
+- docs/decisions/0006-roku-ecp-launch-only.html: 0006. Roku ECP is used to find and launch the channel, not to control it. Since Roku OS 14.1 the default network access is Limited, which refuses keypresses. Roku's ECP page also says ECP commands may not be sent from third-party…
+- docs/decisions/0007-discovery-strategy.html: 0007. Discovery runs several methods at once and merges by device identity. No single discovery method reaches every receiver on every sender. iOS cannot send SSDP multicast without a restricted entitlement; Roku cannot advertise mDNS…
+- docs/decisions/0008-design-system.html: 0008. Castle's design system is Neue 2.0.0 with a Castle brand override. The project's design reference is Neue 2.0.0. Castle needs one brand across a website, two mobile platforms that each have their own conventions (Material 3…
+- docs/decisions/0009-google-cast-default-receiver.html: 0009. Google Cast uses the Default Media Receiver in v1. The Default Media Receiver needs no registration. A Styled Media Receiver adds branding with a stylesheet but needs a registered application ID.
+- docs/decisions/0010-local-media-server.html: 0010. Local media is served by the phone over HTTP with per-session, unguessable paths. Receivers fetch media by URL. Files on the phone and in its photo library have no URL.
+
+### Project
+- docs/index.html: Castle documentation. Castle is universal casting: an Android or iOS app that finds the TVs on your network and plays photos, videos and streams on them, whether they are Roku…
+- docs/roadmap.html: Roadmap. Each version ships on every platform together. Dates are set when the previous version is on hardware.
+- docs/changelog.html: Changelog. The foundation release. Nothing is in a store yet.
+- docs/security.html: Security. Open a private security advisory on GitHub. Do not open a public issue for a vulnerability.
+- docs/contributors.html: Contributors. Contributors
+- docs/agents.html: AGENTS.md. For an AI agent working in this repository: what to read, what to run, and what never to do.
+- docs/support/privacy.html: Privacy. Castle collects nothing. There is no Castle account, no analytics, no advertising and no Castle server, so there is nowhere for your data to go. This page says…
+- docs/support/terms.html: Terms of use. These terms cover the Castle apps for Android, iPhone and iPad, the Castle channel for Roku, the Castle Receiver Protocol documents, and this website.
+- docs/licence.html: Licence. Copyright (c) 2026 the Castle authors. All rights reserved.
+
+## Castle Receiver Protocol v1 endpoints
+
+Base: http://<receiver>:47630/crp/v1. Spec: docs/protocol/crp-v1.html. Schema: docs/crp-v1.schema.json.
+
+- GET /crp/v1/info · unsigned · Returns Info: the receiver's identity, capabilities, pairing method and clock.
+- POST /crp/v1/pair/start · unsigned · The receiver shows a 4-digit PIN for 120 s and replies PairStartResponse { "pairingId", "expiresInMs", "pinLength": 4 }.
+- POST /crp/v1/pair/confirm · unsigned · The receiver replies PairConfirmResponse { "receiverId", "senderId", "secret" }, secret being 32 random bytes in base64url without padding.
+- DELETE /crp/v1/pair · signed · The receiver forgets the sender and replies 204.
+- GET /crp/v1/status · signed · Returns Status.
+- POST /crp/v1/commands · signed · Body is one Command: an id chosen by the sender (used to deduplicate retries for 60 s) and a type.
+
+## Rules for agents (summary of AGENTS.md)
+
+- Never change CRP behaviour without changing `packages/contracts` first (schema and fixtures), then `docs/protocol/crp-v1.md`, then `packages/sim`. Within v1, changes are additive only.
+- Never edit generated files: `public/design/tokens.css`, `CastleTokens.kt`, `CastleTokens.swift`, `apps/roku/source/generated/tokens.brs`, `public/docs/**`, `public/llm.txt`, `index.html`. Edit the source and regenerate.
+- Never write a raw colour, size or font in a component; use the tokens.
+- Never add a backend, analytics, accounts or remote config without a decision record (ADR 0003).
+- Never send Roku keypresses over ECP (ADR 0006), implement an Android AirPlay sender (ADR 0004), or circumvent DRM.
+- Never put the multicast entitlement in the default iOS entitlements; it breaks signing until Apple grants it.
+- Never claim a build, test or device behaviour works unless you ran it. Record what you could not verify in `.station/STATUS.md`.
+- Never commit signing keys, store credentials, or a real pairing secret.
+
+Full text: docs/agents.html

@@ -1,0 +1,14 @@
+title=Castle
+subtitle=Cast from your phone to this TV
+major_version=0
+minor_version=1
+build_version=0
+ui_resolutions=fhd
+supports_input_launch=1
+rsg_version=1.2
+mm_icon_focus_fhd=pkg:/images/icon_focus_fhd.png
+mm_icon_focus_hd=pkg:/images/icon_focus_hd.png
+mm_icon_side_hd=pkg:/images/icon_side_hd.png
+splash_screen_fhd=pkg:/images/splash_fhd.png
+splash_color=#090909
+splash_min_time=0
