@@ -1,0 +1,160 @@
+{
+  "description": "Conformance fixtures for CRP v1. Each case names a $defs type, a message, and whether the schema accepts it. Every platform's codec tests decode the valid cases and reject the invalid ones.",
+  "cases": [
+    {
+      "name": "info from a Roku receiver",
+      "type": "Info",
+      "valid": true,
+      "message": {
+        "protocol": "crp",
+        "versions": [1],
+        "receiver": { "id": "rk-YJ00AB123456", "name": "Living Room", "platform": "roku", "model": "4802X", "appVersion": "0.1.0" },
+        "capabilities": {
+          "kinds": ["video", "audio", "image"],
+          "formats": ["hls", "dash", "progressive"],
+          "containers": ["mp4", "mov", "mkv", "ts", "mp3", "aac", "flac", "jpeg", "png"],
+          "videoCodecs": ["h264", "hevc"],
+          "audioCodecs": ["aac", "ac3", "mp3"],
+          "textTrackFormats": ["webvtt", "srt"],
+          "maxVideoHeight": 2160,
+          "queue": true,
+          "seek": true,
+          "volume": false,
+          "requestHeaders": true
+        },
+        "pairing": { "required": true, "methods": ["pin", "code"] },
+        "serverTime": 1793750400000
+      }
+    },
+    {
+      "name": "info with an unknown future field is still valid",
+      "type": "Info",
+      "valid": true,
+      "message": {
+        "protocol": "crp",
+        "versions": [1, 2],
+        "receiver": { "id": "desk-01", "name": "Studio", "platform": "desktop", "appVersion": "1.4.0" },
+        "capabilities": { "kinds": ["video"], "formats": ["hls"], "containers": [], "queue": false, "seek": true, "volume": true },
+        "pairing": { "required": false, "methods": [] },
+        "serverTime": 0,
+        "futureField": { "anything": true }
+      }
+    },
+    {
+      "name": "info without version 1",
+      "type": "Info",
+      "valid": false,
+      "message": {
+        "protocol": "crp",
+        "versions": [2],
+        "receiver": { "id": "x", "name": "X", "platform": "roku", "appVersion": "0.1.0" },
+        "capabilities": { "kinds": [], "formats": [], "containers": [], "queue": false, "seek": false, "volume": false },
+        "pairing": { "required": true, "methods": ["pin"] },
+        "serverTime": 1
+      }
+    },
+    {
+      "name": "info with an unknown platform",
+      "type": "Info",
+      "valid": false,
+      "message": {
+        "protocol": "crp",
+        "versions": [1],
+        "receiver": { "id": "x", "name": "X", "platform": "toaster", "appVersion": "0.1.0" },
+        "capabilities": { "kinds": [], "formats": [], "containers": [], "queue": false, "seek": false, "volume": false },
+        "pairing": { "required": true, "methods": ["pin"] },
+        "serverTime": 1
+      }
+    },
+
+    { "name": "pair start", "type": "PairStartRequest", "valid": true, "message": { "senderId": "and-7b2f9c", "senderName": "Pixel 9", "platform": "android" } },
+    { "name": "pair start without a name", "type": "PairStartRequest", "valid": false, "message": { "senderId": "and-7b2f9c", "platform": "android" } },
+    { "name": "pair start response", "type": "PairStartResponse", "valid": true, "message": { "pairingId": "p-01", "expiresInMs": 120000, "pinLength": 4 } },
+    { "name": "pair confirm with PIN", "type": "PairConfirmRequest", "valid": true, "message": { "senderId": "ios-1", "senderName": "iPhone", "platform": "ios", "pairingId": "p-01", "pin": "0427" } },
+    { "name": "pair confirm with QR code", "type": "PairConfirmRequest", "valid": true, "message": { "senderId": "ios-1", "senderName": "iPhone", "platform": "ios", "code": "7K3M9QX2TA" } },
+    { "name": "pair confirm with both PIN and code", "type": "PairConfirmRequest", "valid": false, "message": { "senderId": "ios-1", "senderName": "iPhone", "platform": "ios", "pairingId": "p-01", "pin": "0427", "code": "7K3M9QX2TA" } },
+    { "name": "pair confirm with a 5-digit PIN", "type": "PairConfirmRequest", "valid": false, "message": { "senderId": "ios-1", "senderName": "iPhone", "platform": "ios", "pairingId": "p-01", "pin": "04271" } },
+    { "name": "pair confirm with a code using the excluded letter U", "type": "PairConfirmRequest", "valid": false, "message": { "senderId": "ios-1", "senderName": "iPhone", "platform": "ios", "code": "7K3M9QX2TU" } },
+    { "name": "pair confirm response", "type": "PairConfirmResponse", "valid": true, "message": { "receiverId": "rk-YJ00AB123456", "senderId": "ios-1", "secret": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8" } },
+    { "name": "pair confirm response with a padded secret", "type": "PairConfirmResponse", "valid": false, "message": { "receiverId": "rk-1", "senderId": "ios-1", "secret": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=" } },
+
+    {
+      "name": "progressive local video",
+      "type": "MediaItem",
+      "valid": true,
+      "message": { "id": "a1", "url": "http://192.168.1.20:47631/m/6f1c2d/clip.mp4", "kind": "video", "format": "progressive", "container": "mp4", "title": "Beach, July", "durationMs": 1325000, "origin": "local" }
+    },
+    {
+      "name": "HLS web stream with subtitles and headers",
+      "type": "MediaItem",
+      "valid": true,
+      "message": {
+        "id": "w-9",
+        "url": "https://media.example.org/talk/master.m3u8",
+        "kind": "video",
+        "format": "hls",
+        "title": "Conference keynote",
+        "subtitle": "Example Org",
+        "artworkUrl": "https://media.example.org/talk/poster.jpg",
+        "durationMs": null,
+        "live": true,
+        "headers": { "Referer": "https://example.org/talks" },
+        "textTracks": [{ "id": "en", "url": "https://media.example.org/talk/en.vtt", "language": "en", "label": "English", "format": "webvtt" }],
+        "origin": "web"
+      }
+    },
+    { "name": "photo in a slideshow", "type": "MediaItem", "valid": true, "message": { "id": "p3", "url": "http://192.168.1.20:47631/m/aa/p3.jpg", "kind": "image", "format": "progressive", "container": "jpeg", "title": "IMG_0003", "imageDurationMs": 8000 } },
+    { "name": "progressive item without a container", "type": "MediaItem", "valid": false, "message": { "id": "a1", "url": "http://h/clip", "kind": "video", "format": "progressive", "title": "No container" } },
+    { "name": "file URL", "type": "MediaItem", "valid": false, "message": { "id": "a1", "url": "file:///sdcard/clip.mp4", "kind": "video", "format": "progressive", "container": "mp4", "title": "Local path" } },
+    { "name": "disallowed request header", "type": "MediaItem", "valid": false, "message": { "id": "a1", "url": "https://h/x.m3u8", "kind": "video", "format": "hls", "title": "X", "headers": { "Authorization": "Bearer t" } } },
+    { "name": "id with a space", "type": "MediaItem", "valid": false, "message": { "id": "a 1", "url": "https://h/x.m3u8", "kind": "video", "format": "hls", "title": "X" } },
+
+    {
+      "name": "playing status",
+      "type": "Status",
+      "valid": true,
+      "message": {
+        "seq": 42, "state": "playing", "positionMs": 61500, "durationMs": 1325000, "bufferedMs": 92000, "live": false,
+        "index": 0, "itemId": "a1",
+        "queue": [{ "id": "a1", "url": "http://192.168.1.20:47631/m/6f1c2d/clip.mp4", "kind": "video", "format": "progressive", "container": "mp4", "title": "Beach, July" }],
+        "repeat": "off", "textTrackId": null, "audioTrackId": null, "controller": "and-7b2f9c", "error": null, "updatedAt": 1793750461500
+      }
+    },
+    { "name": "idle status", "type": "Status", "valid": true, "message": { "seq": 0, "state": "idle", "positionMs": 0, "durationMs": null, "index": null, "itemId": null, "queue": [], "repeat": "off", "error": null, "updatedAt": 1793750400000 } },
+    {
+      "name": "error status",
+      "type": "Status",
+      "valid": true,
+      "message": { "seq": 7, "state": "error", "positionMs": 0, "queue": [], "repeat": "off", "error": { "code": "http_403", "message": "The server refused this video. It may need a sign-in that Castle can't pass on.", "itemId": "w-9" }, "updatedAt": 1 }
+    },
+    { "name": "error state without an error", "type": "Status", "valid": false, "message": { "seq": 7, "state": "error", "positionMs": 0, "queue": [], "repeat": "off", "error": null, "updatedAt": 1 } },
+    { "name": "unknown state", "type": "Status", "valid": false, "message": { "seq": 1, "state": "rewinding", "positionMs": 0, "queue": [], "repeat": "off", "updatedAt": 1 } },
+    { "name": "negative position", "type": "Status", "valid": false, "message": { "seq": 1, "state": "paused", "positionMs": -5, "queue": [], "repeat": "off", "updatedAt": 1 } },
+
+    {
+      "name": "load command",
+      "type": "Command",
+      "valid": true,
+      "message": { "id": "cmd-2", "type": "load", "items": [{ "id": "a1", "url": "http://192.168.1.20:47631/m/6f1c2d/clip.mp4", "kind": "video", "format": "progressive", "container": "mp4", "title": "Beach, July" }], "startIndex": 0, "startPositionMs": 0, "autoplay": true }
+    },
+    { "name": "load with no items", "type": "Command", "valid": false, "message": { "id": "c", "type": "load", "items": [] } },
+    { "name": "play", "type": "Command", "valid": true, "message": { "id": "c1", "type": "play" } },
+    { "name": "absolute seek", "type": "Command", "valid": true, "message": { "id": "c2", "type": "seek", "positionMs": 90000 } },
+    { "name": "relative seek backwards", "type": "Command", "valid": true, "message": { "id": "c3", "type": "seek", "deltaMs": -10000 } },
+    { "name": "seek with both forms", "type": "Command", "valid": false, "message": { "id": "c4", "type": "seek", "positionMs": 1, "deltaMs": 1 } },
+    { "name": "seek with neither form", "type": "Command", "valid": false, "message": { "id": "c5", "type": "seek" } },
+    { "name": "jump", "type": "Command", "valid": true, "message": { "id": "c6", "type": "jump", "itemId": "p3" } },
+    { "name": "queue add next", "type": "Command", "valid": true, "message": { "id": "c7", "type": "queueAdd", "position": "next", "items": [{ "id": "p4", "url": "http://h/p4.jpg", "kind": "image", "format": "progressive", "container": "jpeg", "title": "IMG_0004" }] } },
+    { "name": "queue remove", "type": "Command", "valid": true, "message": { "id": "c8", "type": "queueRemove", "itemIds": ["p3"] } },
+    { "name": "queue move", "type": "Command", "valid": true, "message": { "id": "c9", "type": "queueMove", "itemId": "p4", "toIndex": 0 } },
+    { "name": "repeat all", "type": "Command", "valid": true, "message": { "id": "c10", "type": "setRepeat", "mode": "all" } },
+    { "name": "hide subtitles", "type": "Command", "valid": true, "message": { "id": "c11", "type": "setTextTrack", "trackId": null } },
+    { "name": "volume out of range", "type": "Command", "valid": false, "message": { "id": "c12", "type": "setVolume", "level": 1.5 } },
+    { "name": "unknown command type", "type": "Command", "valid": false, "message": { "id": "c13", "type": "rewind" } },
+
+    { "name": "command result", "type": "CommandResult", "valid": true, "message": { "id": "c1", "ok": true, "status": { "seq": 3, "state": "playing", "positionMs": 0, "queue": [], "repeat": "off", "updatedAt": 1 } } },
+    { "name": "unauthorized error", "type": "ErrorBody", "valid": true, "message": { "error": { "code": "unauthorized", "message": "Signature does not match." } } },
+    { "name": "unsupported media with field", "type": "ErrorBody", "valid": true, "message": { "error": { "code": "unsupported_media", "message": "This TV can't play WebM.", "field": "items[0].container" } } },
+    { "name": "unknown error code", "type": "ErrorBody", "valid": false, "message": { "error": { "code": "teapot", "message": "No." } } }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "name": "@castle/contracts",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Castle Receiver Protocol v1: JSON Schema, fixtures, and conformance vectors. The source of truth for every platform.",
+  "type": "module",
+  "exports": {
+    "./schema/crp-v1.schema.json": "./schema/crp-v1.schema.json",
+    "./fixtures/*": "./fixtures/*"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "ajv": "8.17.1",
+    "ajv-formats": "3.0.1"
+  }
+}

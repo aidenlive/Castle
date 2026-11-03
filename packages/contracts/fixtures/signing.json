@@ -1,0 +1,47 @@
+{
+  "description": "HMAC-SHA256 request-signing vectors for CRP v1 (docs/protocol/crp-v1.md #4). secret is base64url without padding; body is the exact UTF-8 bytes sent.",
+  "secret": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+  "secretHex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+  "vectors": [
+    {
+      "name": "get status long-poll, empty body",
+      "method": "GET",
+      "path": "/crp/v1/status?since=41&waitMs=20000",
+      "timestamp": "1793750400000",
+      "body": "",
+      "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "canonical": "GET\n/crp/v1/status?since=41&waitMs=20000\n1793750400000\ne3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "signature": "d1621e9d40e361ef60d30d7c3fa6e4e10e44160ee2a18d2f3f384aad82a04631"
+    },
+    {
+      "name": "post play command",
+      "method": "POST",
+      "path": "/crp/v1/commands",
+      "timestamp": "1793750400123",
+      "body": "{\"id\":\"cmd-1\",\"type\":\"play\"}",
+      "bodySha256": "75c74e3ebe5e80f74217295f203dbec96aba5a12abb1afd7d7f9b48296a65105",
+      "canonical": "POST\n/crp/v1/commands\n1793750400123\n75c74e3ebe5e80f74217295f203dbec96aba5a12abb1afd7d7f9b48296a65105",
+      "signature": "ed210a7f25b3f155d7272c82a2e0a5da91e1dfa252571203d4fb5bd542fb6e79"
+    },
+    {
+      "name": "post load with unicode title",
+      "method": "POST",
+      "path": "/crp/v1/commands",
+      "timestamp": "1793750401000",
+      "body": "{\"id\":\"cmd-2\",\"type\":\"load\",\"items\":[{\"id\":\"a1\",\"url\":\"http://192.168.1.20:47631/m/abc/clip.mp4\",\"kind\":\"video\",\"format\":\"progressive\",\"container\":\"mp4\",\"title\":\"Café — día 1\"}]}",
+      "bodySha256": "7cef7a9da47b46db434e1251293d55175f5c6280d6e0e50138577714909988c4",
+      "canonical": "POST\n/crp/v1/commands\n1793750401000\n7cef7a9da47b46db434e1251293d55175f5c6280d6e0e50138577714909988c4",
+      "signature": "5e2be2f5540a65d6c23b884b980f407a8af4f348514df68001b7c24fbae34018"
+    },
+    {
+      "name": "delete pair",
+      "method": "DELETE",
+      "path": "/crp/v1/pair",
+      "timestamp": "1793750402000",
+      "body": "",
+      "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "canonical": "DELETE\n/crp/v1/pair\n1793750402000\ne3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "signature": "a758731ef49fc881843d13ae071aa16eef5b7504473fd4516dadba8236bc93e7"
+    }
+  ]
+}
