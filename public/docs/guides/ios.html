@@ -30,7 +30,7 @@
   <div class="docs-main">
     <div class="docs-disclosures">
       <details class="disclosure" data-docs-disclosure><summary><span>All docs</span><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></summary><nav aria-label="Docs (compact)"><div class="tree-group"><p class="tree-title">Start</p><ul><li><a href="../support/setup.html">Set up Castle</a></li><li><a href="../support/compatibility.html">Compatibility</a></li><li><a href="../support/troubleshooting.html">Troubleshooting</a></li><li><a href="../support/faq.html">FAQ</a></li></ul></div><div class="tree-group"><p class="tree-title">Guides</p><ul><li><a href="local-development.html">Local development</a></li><li><a href="android.html">Android</a></li><li><a href="ios.html" aria-current="page">iOS and iPadOS</a></li><li><a href="roku.html">Roku guide</a></li><li><a href="hardware-testing.html">Hardware testing</a></li><li><a href="release.html">Release</a></li><li><a href="dev-logins.html">Development defaults</a></li></ul></div><div class="tree-group"><p class="tree-title">Reference</p><ul><li><a href="../product/spec.html">Product specification</a></li><li><a href="../architecture.html">Architecture</a></li><li><a href="../protocol/crp-v1.html">Castle Receiver Protocol, version 1</a></li><li><a href="../research/protocols.html">Protocol analysis</a></li><li><a href="../research/feasibility.html">Platform feasibility and risks</a></li><li><a href="../research/competitive.html">Competitive research</a></li></ul></div><div class="tree-group"><p class="tree-title">Decisions</p><ul><li><a href="../decisions/0001-product-name.html">0001. The product is called Castle</a></li><li><a href="../decisions/0002-repository-shape.html">0002. One monorepo, native code per platform, one contract package</a></li><li><a href="../decisions/0003-local-first-no-backend.html">0003. Local-first, with no backend in v1</a></li><li><a href="../decisions/0004-airplay-ios-only.html">0004. AirPlay from iOS only</a></li><li><a href="../decisions/0005-crp-transport.html">0005. CRP is HTTP/1.1 + JSON with long-poll and HMAC signing</a></li><li><a href="../decisions/0006-roku-ecp-launch-only.html">0006. Roku ECP is used to find and launch the channel, not to control it</a></li><li><a href="../decisions/0007-discovery-strategy.html">0007. Discovery runs several methods at once and merges by device identity</a></li><li><a href="../decisions/0008-design-system.html">0008. Castle's design system is Neue 2.0.0 with a Castle brand override</a></li><li><a href="../decisions/0009-google-cast-default-receiver.html">0009. Google Cast uses the Default Media Receiver in v1</a></li><li><a href="../decisions/0010-local-media-server.html">0010. Local media is served by the phone over HTTP with per-session, unguessable paths</a></li><li><a href="../decisions/0011-find-every-playable-video.html">0011. Castle finds every playable video it legally can</a></li><li><a href="../decisions/0012-color-system.html">0012. Colour follows the Color Standard, with a primary each person can choose</a></li></ul></div><div class="tree-group"><p class="tree-title">Project</p><ul><li><a href="../index.html">Overview</a></li><li><a href="../roadmap.html">Roadmap</a></li><li><a href="../changelog.html">Changelog</a></li><li><a href="../security.html">Security</a></li><li><a href="../contributors.html">Contributors</a></li><li><a href="../agents.html">AGENTS.md</a></li><li><a href="../support/privacy.html">Privacy</a></li><li><a href="../support/terms.html">Terms of use</a></li><li><a href="../licence.html">Licence</a></li></ul></div></nav></details>
-      <details class="disclosure" data-docs-disclosure><summary><span>On this page</span><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></summary><ul class="toc-list"><li><a href="#build-and-run">Build and run</a></li><li><a href="#code-map">Code map</a></li><li><a href="#infoplist-and-entitlements">Info.plist and entitlements</a></li><li><a href="#google-cast">Google Cast</a></li><li><a href="#device-test-checklist">Device test checklist</a></li><li><a href="#known-limits">Known limits</a></li></ul></details>
+      <details class="disclosure" data-docs-disclosure><summary><span>On this page</span><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></summary><ul class="toc-list"><li><a href="#build-and-run">Build and run</a></li><li><a href="#code-map">Code map</a></li><li><a href="#find-video-adr-0011">Find video (ADR 0011)</a></li><li><a href="#infoplist-and-entitlements">Info.plist and entitlements</a></li><li><a href="#google-cast">Google Cast</a></li><li><a href="#device-test-checklist">Device test checklist</a></li><li><a href="#known-limits">Known limits</a></li></ul></details>
     </div>
     <article class="reading prose">
       <p class="crumb">Guides</p>
@@ -113,8 +113,8 @@ node bin/castle-sim.mjs receiver --pin 1234 --ssdp    # also answers SSDP (unica
 </tr>
 <tr>
 <td>Media</td>
-<td><code>Media/MediaTypes.swift</code>, <code>CompatibilityCheck.swift</code> (reasons in words), <code>UrlResolver.swift</code> (<code>og:video</code>, no scripts)</td>
-<td><code>Media/MediaImport.swift</code> (PhotosPicker <code>Transferable</code>, Files, AVFoundation inspection)</td>
+<td><code>Media/MediaTypes.swift</code>, <code>CompatibilityCheck.swift</code> (reasons in words), <code>UrlResolver.swift</code> (ADR 0011 steps 1–2), <code>PageReader.swift</code> (page reading, ranking), <code>ProtectedSites.swift</code>, <code>ManifestInspector.swift</code> (DRM, master/rendition), <code>StreamSniffer.swift</code> (<code>StreamSniffer</code>, <code>StreamCollector</code>), <code>StreamHeaders.swift</code> (header capture, need probe, per-receiver policy)</td>
+<td><code>Media/MediaImport.swift</code> (PhotosPicker <code>Transferable</code>, Files, AVFoundation inspection), <code>FindVideo/</code> (in-app browser, ADR 0011 step 3)</td>
 </tr>
 <tr>
 <td>Serve</td>
@@ -125,6 +125,10 @@ node bin/castle-sim.mjs receiver --pin 1234 --ssdp    # also answers SSDP (unica
 </div>
 <p>CRP types mirror <code>packages/contracts/schema/crp-v1.schema.json</code>: unknown fields are ignored, enum values are strict, and <code>validate()</code> checks lengths, patterns, ranges and the <code>oneOf</code> rules. <code>CrpCodec</code> encodes with sorted keys so the signed bytes are deterministic. Tests read <code>packages/contracts/fixtures</code> in place.</p>
 <p>Screens: <code>Screens/HomeView.swift</code> (Ready/Nearby, empty state with causes in order, AirPlay row, Add by address, mini player), <code>MediaSourcesSheet.swift</code> (Photos, Files, Link, compatibility review), <code>NowPlayingView.swift</code> (scrubber with spinner head, ±10/30 s, previous/next, queue, subtitles, volume, Stop), <code>SettingsView.swift</code> (paired TVs, discovery facts, about). iPad uses <code>NavigationSplitView</code> (devices beside Now Playing). Design tokens are mapped in <code>Design/Theme.swift</code>: dynamic light/dark colours, Dynamic Type via <code>@ScaledMetric(relativeTo:)</code>, Liquid Glass for chrome on iOS 26 with a material fallback.</p>
+<h2 id="find-video-adr-0011">Find video (ADR 0011)</h2>
+<p>A link resolves in widening steps: a known protected platform is named first (<code>ProtectedSites</code>: &quot;YouTube plays only in its own app&quot; with <strong>Open YouTube</strong>); a media URL or <code>Content-Type</code> plays directly; otherwise <code>PageReader</code> reads the HTML without running scripts, following the shared contract in <code>packages/contracts/fixtures/pages/README.md</code> (tests run every case in <code>cases.json</code>). HLS/DASH finds are fetched once and refused if the manifest signals DRM. One find casts, several open a chooser (best first, receiver-supported first), none open <strong>Find video</strong>.</p>
+<p>Find video (<code>Castle/FindVideo/</code>) is a <code>WKWebView</code> on its own persistent <code>WKWebsiteDataStore(forIdentifier:)</code>, cleared by Settings › Find video › <strong>Clear browser data</strong>. WKWebView can&#39;t see network requests, so <code>FindVideoScript</code> (document start, all frames, page content world) wraps <code>fetch</code>, <code>XMLHttpRequest</code>, media-element <code>src</code>/<code>play</code>, <code>URL.createObjectURL(MediaSource)</code> (MSE: the manifest fetched just before) and <code>requestMediaKeySystemAccess</code>/<code>WebKitMediaKeys</code> (EME: nothing is offered), and posts candidate URLs to a <code>WKScriptMessageHandler</code>. <code>StreamCollector</code> drops segments, init chunks, captions, ads and trackers, folds a master&#39;s renditions into it and removes DRM manifests. <strong>Cast this</strong> builds <code>MediaItem.headers</code> just before sending: <code>Referer</code> = the frame&#39;s address, <code>Origin</code> when cross-origin, <code>User-Agent</code> = <code>navigator.userAgent</code>, <code>Cookie</code> from the store&#39;s cookies for the stream host; only those four names, each ≤ 4096 characters. Opened from the Link section, from Home (&quot;Find video on a web page&quot;), or by the share sheet: the extension resolves a single shared link, and when steps 1–2 find nothing the app opens it in Find video on next launch (an extension can&#39;t open its app).</p>
+<p>Headers by receiver (<code>HeaderPolicy</code>): the Castle channel sends them (CRP <code>requestHeaders</code>). For others Castle first asks the stream&#39;s server for 2 KB without headers; if it answers, headers are dropped and any TV can play it. Google Cast&#39;s Default Media Receiver can&#39;t send headers, so a stream that needs them is refused on Cast with a sentence pointing to the Castle channel. AirPlay gets cookies only, through <code>AVURLAssetHTTPCookiesKey</code> (documented); the undocumented header-dictionary option is not used, so a Referer-locked stream is refused on AirPlay with an explanation. <code>NSAllowsArbitraryLoadsInWebContent</code> lets Find video open plain-http pages; the resolver&#39;s own fetches stay ATS-protected.</p>
 <h2 id="infoplist-and-entitlements">Info.plist and entitlements</h2>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Table"><table>
 <thead>
@@ -148,6 +152,11 @@ node bin/castle-sim.mjs receiver --pin 1234 --ssdp    # also answers SSDP (unica
 <td><code>NSAppTransportSecurity</code> › <code>NSAllowsLocalNetworking</code></td>
 <td><code>true</code></td>
 <td>CRP and DLNA are plain HTTP on the LAN by design (CRP integrity is request signing)</td>
+</tr>
+<tr>
+<td><code>NSAppTransportSecurity</code> › <code>NSAllowsArbitraryLoadsInWebContent</code></td>
+<td><code>true</code></td>
+<td>Find video is a browser: people open plain-http news and studio pages in it</td>
 </tr>
 <tr>
 <td><code>NSAppTransportSecurity</code> › <code>NSAllowsArbitraryLoadsForMedia</code></td>
@@ -349,6 +358,48 @@ then <code>pod install</code> and open <code>Castle.xcworkspace</code>. Re-run <
 <td>Cast from phone A, open phone B</td>
 <td>Phone B shows &quot;Another phone is casting&quot; and does not replace it</td>
 </tr>
+<tr>
+<td>I19</td>
+<td>Any TV</td>
+<td>Link: a news article with a JW Player/hls.js video; a page with several <code>&lt;source&gt;</code>s; a youtube.com link</td>
+<td>Article casts or offers versions (best first); YouTube shows &quot;YouTube plays only in its own app&quot; with Open YouTube</td>
+</tr>
+<tr>
+<td>I20</td>
+<td>Castle channel</td>
+<td>Link: a Brightcove/Video.js page → Find video opens → press play</td>
+<td>&quot;Press play on the video&quot; until the stream appears (master, not renditions or segments); Cast this plays; the Roku request carries Referer/User-Agent (check the sim log)</td>
+</tr>
+<tr>
+<td>I21</td>
+<td>Chromecast</td>
+<td>Find video on a hotlink-protected stream</td>
+<td>Refused with the Google Cast sentence; a stream that plays without headers casts</td>
+</tr>
+<tr>
+<td>I22</td>
+<td>Apple TV</td>
+<td>Find video on a site you signed in to inside Find video (cookie-gated HLS)</td>
+<td>Plays over AirPlay with the cookies; a Referer-locked stream is refused with the AirPlay sentence. <strong>Record whether the Apple TV fetches with the cookies</strong> (unverified)</td>
+</tr>
+<tr>
+<td>I23</td>
+<td>Any</td>
+<td>Find video on a page using EME (any DRM&#39;d service)</td>
+<td>Nothing is listed; &quot;This video is copy-protected&quot;</td>
+</tr>
+<tr>
+<td>I24</td>
+<td>Safari share sheet</td>
+<td>Share a page with no static video</td>
+<td>The sheet says it opens in Find video; open Castle: Find video shows the page</td>
+</tr>
+<tr>
+<td>I25</td>
+<td>Settings</td>
+<td>Clear browser data</td>
+<td>Sites signed in to in Find video ask again; Safari is unaffected</td>
+</tr>
 </tbody></table>
 </div>
 <h2 id="known-limits">Known limits</h2>
@@ -356,14 +407,15 @@ then <code>pod install</code> and open <code>Castle.xcworkspace</code>. Re-run <
 <li><strong>Background with local files (R6).</strong> iOS suspends a backgrounded app unless it plays audio itself. During Castle-channel, Cast and DLNA sessions the phone plays nothing, so the <code>audio</code> background mode does not keep the media server alive; Castle asks for the ~30 s background-task grace and says so on Now Playing. AirPlay sessions are unaffected (the app&#39;s <code>AVPlayer</code> is playing).</li>
 <li><strong>Lock-screen controls</strong> appear reliably only for AirPlay (the app is the system&#39;s &quot;now playing&quot; app). For other receivers Castle sets Now Playing info and remote commands, which iOS may not show.</li>
 <li><strong>Live Activity</strong> (spec F4) is not built yet: it needs a widget extension target.</li>
-<li><strong>Share extension hand-off.</strong> A share extension cannot open its containing app. Items wait in the app group until the user opens Castle.</li>
+<li><strong>Share extension hand-off.</strong> A share extension cannot open its containing app. Items wait in the app group until the user opens Castle; a link that needs Find video opens there then.</li>
+<li><strong>Find video</strong> sees only what the page&#39;s main thread loads (players fetching from a Web Worker or a service worker are missed), and an extensionless media-element source with no content type is not listed. Signed stream URLs may expire if the cast starts long after they were found.</li>
 <li><strong>Sender name.</strong> Since iOS 16 <code>UIDevice.name</code> is the model (&quot;iPhone&quot;) without the user-assigned-device-name entitlement, so the TV shows &quot;iPhone wants to cast&quot;.</li>
 </ul>
 
     </article>
     <nav class="pager" aria-label="Previous and next page"><a class="card pager-card pager-prev" href="android.html" rel="prev"><span class="pager-label"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>Previous</span><span class="pager-title">Android</span></a><a class="card pager-card pager-next" href="roku.html" rel="next"><span class="pager-label">Next<svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span><span class="pager-title">Roku guide</span></a></nav>
   </div>
-  <nav class="docs-rail docs-toc" aria-label="On this page"><p class="tree-title">On this page</p><ul class="toc-list"><li><a href="#build-and-run">Build and run</a></li><li><a href="#code-map">Code map</a></li><li><a href="#infoplist-and-entitlements">Info.plist and entitlements</a></li><li><a href="#google-cast">Google Cast</a></li><li><a href="#device-test-checklist">Device test checklist</a></li><li><a href="#known-limits">Known limits</a></li></ul></nav>
+  <nav class="docs-rail docs-toc" aria-label="On this page"><p class="tree-title">On this page</p><ul class="toc-list"><li><a href="#build-and-run">Build and run</a></li><li><a href="#code-map">Code map</a></li><li><a href="#find-video-adr-0011">Find video (ADR 0011)</a></li><li><a href="#infoplist-and-entitlements">Info.plist and entitlements</a></li><li><a href="#google-cast">Google Cast</a></li><li><a href="#device-test-checklist">Device test checklist</a></li><li><a href="#known-limits">Known limits</a></li></ul></nav>
 </div>
 </main>
 <footer class="site-footer">

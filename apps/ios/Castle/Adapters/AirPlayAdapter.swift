@@ -198,7 +198,12 @@ final class AirPlayConnection: Connection {
         guard let remote = item.urlValue else { throw AdapterError.receiver(String(localized: "This item has no address.")) }
         // Files served by this phone play straight from disk; AVPlayer streams them to the route.
         let url = mediaServer.localFile(for: remote) ?? remote
-        let playerItem = AVPlayerItem(url: url)
+        // Web streams found by Find video may need the page's cookies (ADR 0011). AVURLAsset takes them
+        // through the documented AVURLAssetHTTPCookiesKey; Castle does not use the undocumented
+        // header-dictionary option, so a stream that needs Referer/Origin is refused before it gets here.
+        let cookies = AirPlayCookieHandOff.shared.cookies(forItem: item.id, url: remote)
+        let asset = cookies.isEmpty ? AVURLAsset(url: url) : AVURLAsset(url: url, options: [AVURLAssetHTTPCookiesKey: cookies])
+        let playerItem = AVPlayerItem(asset: asset)
         if let endObserver { NotificationCenter.default.removeObserver(endObserver) }
         if let failObserver { NotificationCenter.default.removeObserver(failObserver) }
         endObserver = NotificationCenter.default.addObserver(forName: AVPlayerItem.didPlayToEndTimeNotification, object: playerItem, queue: .main) { @Sendable [weak self] _ in

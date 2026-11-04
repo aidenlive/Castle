@@ -20,6 +20,9 @@ final class AppModel {
         let id = UUID()
         let title: String
         let message: String
+        /// An optional second button, e.g. "Open YouTube".
+        var actionTitle: String? = nil
+        var actionURL: URL? = nil
     }
 
     // Observed state
@@ -31,6 +34,10 @@ final class AppModel {
     private(set) var session: CastSession?
     /// Share-sheet items waiting for a receiver.
     private(set) var pendingShare: [ShareInbox.Entry] = []
+    /// Videos picked in Find video before a TV was chosen. Headers are fitted to the TV when it is.
+    private(set) var pendingFound: [MediaItem] = []
+    /// Find video opened from the share sheet or the home screen (not tied to a TV yet).
+    var findVideo: FindVideoModel?
     var pairing: PairingFlow?
     var sourcesRequest: SourcesRequest?
     var showNowPlaying = false
@@ -175,7 +182,9 @@ final class AppModel {
     }
 
     private func chooseMedia(for receiver: Receiver) {
-        if !pendingShare.isEmpty {
+        if !pendingFound.isEmpty {
+            Task { await castPendingFound(to: receiver) }
+        } else if !pendingShare.isEmpty {
             Task { await castPendingShare(to: receiver) }
         } else {
             sourcesRequest = SourcesRequest(receiver: receiver)
@@ -276,6 +285,66 @@ final class AppModel {
         }
     }
 
+    // MARK: Found media (ADR 0011)
+
+    /// Opens Find video without a TV: "Cast this" plays on the current session's TV, or waits for one.
+    func openFindVideo(_ url: URL?) {
+        findVideo = FindVideoModel(initialURL: url, receiverName: session?.phase == .active ? session?.receiver.name : nil) { [weak self] item in
+            guard let self else { return .refused(String(localized: "Castle is closing.")) }
+            return await self.castFoundAnywhere(item)
+        }
+    }
+
+    private func castFoundAnywhere(_ item: MediaItem) async -> FindVideoCastOutcome {
+        if let session, session.phase == .active {
+            let outcome = await castFound(item, to: session.receiver)
+            if outcome == .cast { findVideo = nil }
+            return outcome
+        }
+        pendingFound.append(item)
+        findVideo = nil
+        return .waitingForTV
+    }
+
+    func discardPendingFound() {
+        pendingFound = []
+    }
+
+    private func castPendingFound(to receiver: Receiver) async {
+        let items = pendingFound
+        pendingFound = []
+        for item in items {
+            if case let .refused(reason) = await castFound(item, to: receiver) {
+                notice = Notice(title: String(localized: "Can't play this on \(receiver.name)"), message: reason)
+            }
+        }
+    }
+
+    /// Sends a web item to a receiver with its headers fitted (ADR 0011): kept for receivers that send
+    /// them (Castle channel), dropped when the stream plays without them, cookies handed to AVFoundation
+    /// for AirPlay, and otherwise refused with a sentence that says what to do.
+    func castFound(_ item: MediaItem, to receiver: Receiver) async -> FindVideoCastOutcome {
+        guard let endpoint = receiver.bestEndpoint else { return .refused(String(localized: "This TV isn't available right now.")) }
+        let caps = await capabilities(for: receiver) ?? Dlna.fallbackCapabilities
+        let fitted = await fitHeaders(item, protocol: endpoint.endpointProtocol, capabilities: caps)
+        switch CompatibilityCheck.check(fitted.item, against: caps) {
+        case let .refused(_, reason):
+            if reason == .requestHeaders, let text = fitted.need.explanation(for: endpoint.endpointProtocol) { return .refused(text) }
+            return .refused(reason.localized)
+        case .playable:
+            await cast([PreparedMedia(item: fitted.item, hints: nil)], to: receiver)
+            return .cast
+        }
+    }
+
+    /// Probes and fits one item's headers for a receiver; registers AirPlay cookies.
+    func fitHeaders(_ item: MediaItem, protocol endpointProtocol: EndpointProtocol, capabilities caps: Capabilities) async -> HeaderPolicy.Outcome {
+        let support = HeaderSupport.of(endpointProtocol, capabilities: caps)
+        let fitted = await HeaderPolicy.prepare(item, support: support)
+        if let cookie = fitted.cookieHandOff { AirPlayCookieHandOff.shared.set(cookie, forItem: fitted.item.id) }
+        return fitted
+    }
+
     // MARK: Pairing management
 
     func forget(_ record: PairedReceiver) async {
@@ -299,6 +368,38 @@ final class AppModel {
         guard !entries.isEmpty else { return }
         ShareInbox.clearManifest()
         pendingShare += entries
+        Task { await triageSharedLinks(entries.filter { $0.kind == .url }) }
+    }
+
+    /// Shared links that steps 1–2 can't play are dealt with now, not when a TV is picked: a page that
+    /// needs the browser opens in Find video; a protected platform is named; DRM is refused.
+    private func triageSharedLinks(_ entries: [ShareInbox.Entry]) async {
+        for entry in entries {
+            guard let url = entry.url else { continue }
+            let resolution: LinkResolution?
+            if entry.needsBrowser == true {
+                resolution = .needsBrowser(url)
+            } else {
+                resolution = try? await UrlResolver().resolveLink(url)
+            }
+            switch resolution {
+            case let .needsBrowser(page)?:
+                guard findVideo == nil else { continue }
+                pendingShare.removeAll { $0.id == entry.id }
+                openFindVideo(page)
+            case let .protectedSite(site)?:
+                pendingShare.removeAll { $0.id == entry.id }
+                notice = Notice(title: String(localized: "\(site.name) plays only in its own app"),
+                                message: String(localized: "Open it there and use its AirPlay or Chromecast button."),
+                                actionTitle: String(localized: "Open \(site.name)"), actionURL: site.openURL)
+            case .drmProtected?:
+                pendingShare.removeAll { $0.id == entry.id }
+                notice = Notice(title: String(localized: "This video is copy-protected"),
+                                message: String(localized: "Castle doesn't cast protected media. Use the site's own app and its AirPlay or Chromecast button."))
+            case .media?, nil:
+                break
+            }
+        }
     }
 
     func discardPendingShare() {
@@ -311,6 +412,8 @@ final class AppModel {
         pendingShare = []
         var prepared: [PreparedMedia] = []
         var failures: [String] = []
+        let caps = await capabilities(for: receiver) ?? Dlna.fallbackCapabilities
+        let endpointProtocol = receiver.bestEndpoint?.endpointProtocol ?? .dlna
         do {
             let host = try await mediaHost()
             for entry in entries {
@@ -322,8 +425,10 @@ final class AppModel {
                     if let p = try? await MediaPreparer.prepare(file: local, server: mediaServer, host: host) { prepared.append(p) } else { failures.append(entry.title) }
                 case .url:
                     guard let url = entry.url else { continue }
-                    if let resolved = try? await UrlResolver().resolve(url) {
-                        prepared.append(PreparedMedia(item: resolved.mediaItem(id: MediaPreparer.newItemId()), hints: nil))
+                    let resolved = try? await UrlResolver().resolve(url, capabilities: caps)
+                    if let resolved {
+                        let fitted = await fitHeaders(resolved.mediaItem(id: MediaPreparer.newItemId()), protocol: endpointProtocol, capabilities: caps)
+                        prepared.append(PreparedMedia(item: fitted.item, hints: nil))
                     } else {
                         failures.append(entry.title)
                     }
@@ -337,7 +442,7 @@ final class AppModel {
         ShareInbox.removeFiles(for: entries)
         if !failures.isEmpty {
             notice = Notice(title: String(localized: "Some shared items can't be cast"),
-                            message: String(localized: "Castle couldn't find playable media in: \(failures.joined(separator: ", ")). For web pages, play the video in the site's own app and use its cast button."))
+                            message: String(localized: "Castle couldn't find playable media in: \(failures.joined(separator: ", ")). For a web page, open it in Find video (choose a TV, then Link › Find video) and press play."))
         }
         if !prepared.isEmpty { await cast(prepared, to: receiver) }
     }

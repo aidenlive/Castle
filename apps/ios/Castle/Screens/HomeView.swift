@@ -34,6 +34,11 @@ struct HomeView: View {
                 } label: {
                     Label("Add by address", systemImage: "plus.circle")
                 }
+                Button {
+                    model.openFindVideo(nil)
+                } label: {
+                    Label("Find video on a web page", systemImage: "safari")
+                }
             }
         }
         .listStyle(.insetGrouped)
@@ -69,6 +74,18 @@ struct HomeView: View {
 
     @ViewBuilder
     private var notices: some View {
+        if !model.pendingFound.isEmpty {
+            Section {
+                Callout(
+                    tone: .info, symbol: "play.rectangle",
+                    title: String(localized: "Video ready to cast"),
+                    message: String(localized: "Choose a TV to play it on."),
+                    actionTitle: String(localized: "Discard"),
+                    action: { model.discardPendingFound() })
+                .listRowInsets(EdgeInsets())
+                .listRowBackground(Color.clear)
+            }
+        }
         if !model.pendingShare.isEmpty {
             Section {
                 Callout(

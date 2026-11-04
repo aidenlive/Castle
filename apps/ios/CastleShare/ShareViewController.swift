@@ -35,13 +35,31 @@ final class ShareViewController: UIViewController {
         for provider in providers {
             if let entry = await Self.entry(from: provider) { entries.append(entry) }
         }
+        // One shared web link: find out now what Castle can do with it, so the sheet can say so.
+        var note: ShareState.LinkNote?
+        if entries.count == 1, entries[0].kind == .url, let url = entries[0].url {
+            let resolution = await withTimeout(.seconds(6)) { try? await UrlResolver().resolveLink(url) }
+            switch resolution {
+            case let .protectedSite(site)?:
+                state.phase = .protectedSite(site.name)
+                return
+            case .drmProtected?:
+                state.phase = .copyProtected
+                return
+            case .needsBrowser?:
+                entries[0].needsBrowser = true
+                note = .findVideo
+            case .media?, nil:
+                break
+            }
+        }
         do {
             guard !entries.isEmpty else {
                 state.phase = .nothing
                 return
             }
             try ShareInbox.append(entries)
-            state.phase = .saved(entries.count)
+            state.phase = .saved(entries.count, note)
         } catch {
             state.phase = .failed
         }
@@ -115,7 +133,8 @@ final class ShareViewController: UIViewController {
 
 @MainActor @Observable
 final class ShareState {
-    enum Phase: Equatable { case working, saved(Int), nothing, failed }
+    enum LinkNote: Equatable { case findVideo }
+    enum Phase: Equatable { case working, saved(Int, LinkNote?), nothing, failed, protectedSite(String), copyProtected }
     var phase: Phase = .working
 }
 
@@ -130,16 +149,24 @@ struct ShareView: View {
                 case .working:
                     ProgressView()
                     Text("Getting your items ready…")
-                case let .saved(count):
+                case let .saved(count, note):
                     Image(systemName: "checkmark.circle.fill")
                         .font(.largeTitle)
                         .foregroundStyle(CastleColor.primary)
                         .accessibilityHidden(true)
                     Text("^[\(count) item](inflect: true) saved for Castle").castleText(.headlineXs)
-                    Text("Open Castle and choose a TV. Your items wait at the top of the list.")
+                    Text(note == .findVideo
+                         ? String(localized: "This page has no video file Castle can read. Open Castle: the page opens in Find video. Press play there.")
+                         : String(localized: "Open Castle and choose a TV. Your items wait at the top of the list."))
                         .multilineTextAlignment(.center)
                         .castleText(.bodyMd)
                         .foregroundStyle(CastleColor.onSurface2)
+                case let .protectedSite(name):
+                    Text("\(name) plays only in its own app. Open it there and use its AirPlay or Chromecast button.")
+                        .multilineTextAlignment(.center)
+                case .copyProtected:
+                    Text("This video is copy-protected. Castle doesn't cast protected media.")
+                        .multilineTextAlignment(.center)
                 case .nothing:
                     Text("Castle can cast videos, photos, music and web links. There's nothing like that here.")
                         .multilineTextAlignment(.center)

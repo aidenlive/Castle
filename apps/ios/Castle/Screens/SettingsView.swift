@@ -6,6 +6,8 @@ struct SettingsView: View {
     @Environment(AppModel.self) private var model
     @State private var forgetting: PairedReceiver?
     @State private var confirmForget = false
+    @State private var confirmClearBrowser = false
+    @State private var browserCleared = false
 
     var body: some View {
         List {
@@ -51,6 +53,17 @@ struct SettingsView: View {
                 }
             }
 
+            Section {
+                Button("Clear browser data", role: .destructive) { confirmClearBrowser = true }
+                    .disabled(browserCleared)
+            } header: {
+                Text("Find video")
+            } footer: {
+                Text(browserCleared
+                     ? String(localized: "Cleared. Sites you signed in to in Find video will ask again.")
+                     : String(localized: "Find video keeps cookies and sign-ins in Castle's own browser storage, apart from Safari. Clearing signs you out of every site there."))
+            }
+
             Section("About") {
                 LabeledContent("Version", value: BuildConfig.version)
                 Text("Castle works only on your network. It has no account and sends nothing to any server.")
@@ -71,6 +84,16 @@ struct SettingsView: View {
             }
         } message: { _ in
             Text("You'll need the PIN or QR code to use it again.")
+        }
+        .confirmationDialog(String(localized: "Clear Find video's browser data?"), isPresented: $confirmClearBrowser, titleVisibility: .visible) {
+            Button("Clear browser data", role: .destructive) {
+                Task {
+                    await BrowserStorage.clear()
+                    browserCleared = true
+                }
+            }
+        } message: {
+            Text("Cookies, sign-ins and cached pages from Find video are removed.")
         }
     }
 }

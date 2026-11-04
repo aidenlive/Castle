@@ -18,6 +18,9 @@ enum ShareInbox {
         var url: URL?
         var title: String
         var createdAt: Date
+        /// For URLs: the extension already found that steps 1–2 play nothing here, so the app opens the
+        /// page in Find video (ADR 0011). Optional so older inboxes still decode.
+        var needsBrowser: Bool? = nil
     }
 
     static var containerURL: URL? {

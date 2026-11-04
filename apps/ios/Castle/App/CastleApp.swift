@@ -27,6 +27,7 @@ struct CastleApp: App {
 /// iPhone: one stack. iPad (regular width): the device list beside Now Playing.
 struct RootView: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.openURL) private var openURL
     @Environment(\.horizontalSizeClass) private var sizeClass
 
     var body: some View {
@@ -67,11 +68,17 @@ struct RootView: View {
         .sheet(isPresented: $model.showAddByAddress) {
             AddByAddressSheet()
         }
+        .fullScreenCover(item: $model.findVideo) { findVideo in
+            FindVideoView(model: findVideo)
+        }
         .alert(
             model.notice?.title ?? "",
             isPresented: $model.isShowingNotice,
             presenting: model.notice
-        ) { _ in
+        ) { notice in
+            if let title = notice.actionTitle, let url = notice.actionURL {
+                Button(title) { openURL(url) }
+            }
             Button("OK", role: .cancel) {}
         } message: { notice in
             Text(notice.message)

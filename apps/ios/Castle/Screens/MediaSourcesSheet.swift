@@ -14,6 +14,7 @@ struct MediaSourcesSheet: View {
     @State private var showFiles = false
     @State private var link = ""
     @FocusState private var linkFocused: Bool
+    @Environment(\.openURL) private var openURL
 
     var body: some View {
         NavigationStack {
@@ -31,10 +32,13 @@ struct MediaSourcesSheet: View {
                     }
                 case .review:
                     review
+                case let .versions(found):
+                    versions(found)
                 }
                 if let error = sources.error {
                     Section {
-                        Callout(tone: .error, symbol: "exclamationmark.triangle", title: error.title, message: error.message)
+                        Callout(tone: .error, symbol: "exclamationmark.triangle", title: error.title, message: error.message,
+                                actionTitle: error.action?.title, action: error.action.map { a in { perform(a) } })
                             .listRowInsets(EdgeInsets())
                             .listRowBackground(Color.clear)
                     }
@@ -61,6 +65,9 @@ struct MediaSourcesSheet: View {
                 Task { await sources.importPhotos(picked, model: model, receiver: receiver) }
             }
             .task { await sources.loadCapabilities(model: model, receiver: receiver) }
+            .fullScreenCover(item: $sources.findVideo) { findVideo in
+                FindVideoView(model: findVideo)
+            }
             .onChange(of: sources.didCast) { _, cast in if cast { dismiss() } }
         }
     }
@@ -92,10 +99,14 @@ struct MediaSourcesSheet: View {
                 }
                 Button("Cast link") { castLink() }
                     .disabled(URL(string: link.trimmingCharacters(in: .whitespaces))?.scheme == nil)
+                Button("Find video") {
+                    linkFocused = false
+                    sources.openFindVideo(FindVideoModel.url(fromAddress: link), model: model, receiver: receiver)
+                }
             } header: {
                 Text("Link")
             } footer: {
-                Text("A video file or stream (.mp4, .m3u8, .mpd), or a page that names one. Castle doesn't run page scripts or pass on sign-ins.")
+                Text("A video page, file or stream. If Castle can't find the video, use Find video: open the page, press play, and Castle lists what it plays.")
             }
             if let caps = sources.capabilities, !caps.kinds.contains(.image) {
                 Section {
@@ -113,6 +124,43 @@ struct MediaSourcesSheet: View {
         guard let url = URL(string: text), url.scheme != nil else { return }
         linkFocused = false
         Task { await sources.importLink(url, model: model, receiver: receiver) }
+    }
+
+    private func perform(_ action: SourcesModel.Problem.Action) {
+        switch action {
+        case let .open(_, url): openURL(url)
+        case let .findVideo(url): sources.openFindVideo(url, model: model, receiver: receiver)
+        }
+    }
+
+    // MARK: Versions
+
+    /// Several finds on one page (qualities, formats, languages): best first, the person picks.
+    private func versions(_ found: [ResolvedMedia]) -> some View {
+        Group {
+            Section {
+                ForEach(found) { media in
+                    Button {
+                        Task { await sources.castResolved(media, model: model, receiver: receiver) }
+                    } label: {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(media.displayName).castleText(.labelLg).foregroundStyle(CastleColor.onSurface)
+                            Text(media.url.host ?? "").castleText(.bodyXs).foregroundStyle(CastleColor.onSurface2).lineLimit(1)
+                        }
+                        .frame(maxWidth: .infinity, minHeight: CastleMetrics.target, alignment: .leading)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                }
+            } header: {
+                Text(found.first?.title ?? String(localized: "Choose a version"))
+            } footer: {
+                Text("The first one is the best this TV can play.")
+            }
+            Section {
+                Button("Choose something else") { sources.reset() }
+            }
+        }
     }
 
     // MARK: Review
@@ -153,6 +201,8 @@ final class SourcesModel {
         case choosing
         case preparing(done: Int, total: Int)
         case review
+        /// A page with several finds (ADR 0011): the person picks one.
+        case versions([ResolvedMedia])
     }
 
     struct RefusedItem: Identifiable {
@@ -162,8 +212,21 @@ final class SourcesModel {
     }
 
     struct Problem: Equatable {
+        enum Action: Equatable {
+            case open(title: String, URL)
+            case findVideo(URL)
+
+            var title: String {
+                switch self {
+                case let .open(title, _): title
+                case .findVideo: String(localized: "Find video")
+                }
+            }
+        }
+
         let title: String
         let message: String?
+        var action: Action? = nil
     }
 
     private(set) var phase: Phase = .choosing
@@ -172,6 +235,8 @@ final class SourcesModel {
     private(set) var refused: [RefusedItem] = []
     private(set) var didCast = false
     var error: Problem?
+    /// Find video for this TV, presented full screen.
+    var findVideo: FindVideoModel?
 
     /// Photo items only when the receiver shows images.
     var photoFilter: PHPickerFilter {
@@ -206,30 +271,80 @@ final class SourcesModel {
         }
     }
 
+    /// ADR 0011: protected platform → named; one find → cast; several → choose; none → Find video.
     func importLink(_ url: URL, model: AppModel, receiver: Receiver) async {
         error = nil
         phase = .preparing(done: 0, total: 1)
         do {
-            let resolved = try await UrlResolver().resolve(url)
-            await finish([PreparedMedia(item: resolved.mediaItem(id: MediaPreparer.newItemId()), hints: nil)], model: model, receiver: receiver)
+            let resolution = try await UrlResolver().resolveLink(url, capabilities: capabilities)
+            switch resolution {
+            case let .media(found) where found.count == 1:
+                await castResolved(found[0], model: model, receiver: receiver)
+            case let .media(found):
+                phase = .versions(found)
+            case let .needsBrowser(page):
+                phase = .choosing
+                openFindVideo(page, model: model, receiver: receiver)
+            case let .protectedSite(site):
+                phase = .choosing
+                error = Problem(title: String(localized: "\(site.name) plays only in its own app"),
+                                message: String(localized: "Open it there and use its AirPlay or Chromecast button."),
+                                action: .open(title: String(localized: "Open \(site.name)"), site.openURL))
+            case .drmProtected:
+                phase = .choosing
+                error = Problem(title: String(localized: "This video is copy-protected"),
+                                message: String(localized: "Castle doesn't cast protected media. Use the site's own app and its AirPlay or Chromecast button."))
+            }
         } catch let e as UrlResolutionError {
             phase = .choosing
             switch e {
             case .noPlayableMedia:
                 error = Problem(title: String(localized: "No video on this page"),
-                                message: String(localized: "Castle couldn't find a video file on this page. Play it in the site's own app and use its cast button."))
+                                message: String(localized: "Open it in Find video and press play."), action: .findVideo(url))
             case .signInRequired:
-                error = Problem(title: String(localized: "This video needs a sign-in"),
-                                message: String(localized: "Castle doesn't pass on sign-ins. Use the site's own app and its cast button."))
+                error = Problem(title: String(localized: "This page needs a sign-in"),
+                                message: String(localized: "Open it in Find video, sign in there and press play. Castle never gets around a sign-in."),
+                                action: .findVideo(url))
             case .notHTTP:
                 error = Problem(title: String(localized: "That isn't a web link"), message: String(localized: "Links start with https://"))
             case .unreachable:
                 error = Problem(title: String(localized: "Couldn't open that link"),
                                 message: String(localized: "Check the address and this phone's internet connection. Castle reads https pages; plain http pages can't be read."))
+            case let .protectedSite(site):
+                error = Problem(title: String(localized: "\(site.name) plays only in its own app"), message: nil,
+                                action: .open(title: String(localized: "Open \(site.name)"), site.openURL))
+            case .drmProtected:
+                error = Problem(title: String(localized: "This video is copy-protected"), message: nil)
             }
         } catch {
             phase = .choosing
             self.error = Problem(title: String(localized: "Couldn't open that link"), message: error.localizedDescription)
+        }
+    }
+
+    /// One found item, headers fitted to this TV just before sending.
+    func castResolved(_ media: ResolvedMedia, model: AppModel, receiver: Receiver) async {
+        error = nil
+        let previous = phase
+        phase = .preparing(done: 0, total: 1)
+        let outcome = await model.castFound(media.mediaItem(id: MediaPreparer.newItemId()), to: receiver)
+        switch outcome {
+        case .cast:
+            didCast = true
+        case .waitingForTV:
+            phase = previous
+        case let .refused(reason):
+            phase = previous == .preparing(done: 0, total: 1) ? .choosing : previous
+            error = Problem(title: String(localized: "Can't play this on \(receiver.name)"), message: reason)
+        }
+    }
+
+    func openFindVideo(_ url: URL?, model: AppModel, receiver: Receiver) {
+        error = nil
+        findVideo = FindVideoModel(initialURL: url, receiverName: receiver.name) { [weak self] item in
+            let outcome = await model.castFound(item, to: receiver)
+            if outcome == .cast { self?.didCast = true }
+            return outcome
         }
     }
 

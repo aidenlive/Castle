@@ -245,49 +245,68 @@ struct DlnaTests {
 
 @Suite("URL resolver")
 struct UrlResolverTests {
-    @Test("direct media URLs need no fetch")
+    @Test("direct files need no fetch; direct manifests are read for DRM only")
     func direct() async throws {
-        let t = FakeTransport { _ in Issue.record("should not fetch"); return (500, "", [:]) }
+        let t = FakeTransport { req in
+            guard req.url?.pathExtension == "m3u8" else { Issue.record("should not fetch \(req.url?.absoluteString ?? "")"); return (500, "", [:]) }
+            return (200, "#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=1,RESOLUTION=1280x720\n720.m3u8\n", [:])
+        }
         let r = UrlResolver(transport: t)
         let hls = try await r.resolve(URL(string: "https://media.example.org/talk/master.m3u8")!)
         #expect(hls.classification.format == .hls)
+        #expect(hls.height == 720)
         let mp4 = try await r.resolve(URL(string: "http://example.org/v/Clip%20One.mp4?x=1")!)
         #expect(mp4.classification.container == .mp4)
         #expect(mp4.title == "Clip One")
         let item = mp4.mediaItem(id: "w1")
         #expect(item.origin == .web)
+        #expect(item.headers == nil)
         #expect((try? item.validate()) != nil)
+        #expect(t.requests.allSatisfy { $0.httpMethod == "GET" && $0.url?.pathExtension == "m3u8" })
     }
 
     @Test("content type decides when the path does not")
     func contentType() async throws {
-        let t = FakeTransport { _ in (200, "", ["Content-Type": "application/x-mpegURL; charset=utf-8"]) }
+        let t = FakeTransport { req in
+            (200, req.httpMethod == "GET" ? "#EXTM3U\n#EXTINF:6,\na.ts\n#EXT-X-ENDLIST\n" : "", ["Content-Type": "application/x-mpegURL; charset=utf-8"])
+        }
         let m = try await UrlResolver(transport: t).resolve(URL(string: "https://cdn.example.org/play?id=9")!)
         #expect(m.classification.format == .hls)
+        #expect(m.isLive == false)
     }
 
-    @Test("a page with og:video resolves to the video")
+    @Test("a page with og:video and an inline config offers both, og:video first")
     func openGraph() async throws {
         let html = """
         <html><head><title>Ignored &amp; title</title>
         <meta property="og:title" content="Beach, July">
         <meta content="https://cdn.example.org/beach.mp4" property="og:video:secure_url" />
         <meta property='og:image' content='/poster.jpg'>
-        </head><body><script>window.player = {src: "https://evil/hidden.mp4"}</script></body></html>
+        </head><body><script>window.player = {src: "https://cdn.example.org/hidden.mp4"}</script></body></html>
         """
         let t = FakeTransport { req in (200, req.httpMethod == "HEAD" ? "" : html, ["Content-Type": "text/html; charset=utf-8"]) }
-        let m = try await UrlResolver(transport: t).resolve(URL(string: "https://example.org/watch/1")!)
-        #expect(m.url.absoluteString == "https://cdn.example.org/beach.mp4")
-        #expect(m.title == "Beach, July")
-        #expect(m.artworkUrl?.absoluteString == "https://example.org/poster.jpg")
+        let result = try await UrlResolver(transport: t).resolveLink(URL(string: "https://example.org/watch/1")!)
+        guard case let .media(found) = result else { Issue.record("\(result)"); return }
+        #expect(found.map(\.url.lastPathComponent) == ["beach.mp4", "hidden.mp4"])
+        #expect(found[0].title == "Beach, July")
+        #expect(found[0].artworkUrl?.absoluteString == "https://example.org/poster.jpg")
+        #expect(found[0].headers == ["Referer": "https://example.org/watch/1"])
     }
 
-    @Test("a page without og:video is refused with noPlayableMedia, scripts are not read")
-    func noMedia() async {
-        let html = "<html><head><title>Clip</title></head><body><video src=\"/a.mp4\"></video><script>var u='x.mp4'</script></body></html>"
-        let t = FakeTransport { _ in (200, html, ["Content-Type": "text/html"]) }
+    @Test("a <video> tag is read; a page with nothing playable needs Find video")
+    func videoTagAndNothing() async throws {
+        let withTag = "<html><head><title>Clip</title></head><body><video src=\"/a.mp4\"></video></body></html>"
+        let t1 = FakeTransport { _ in (200, withTag, ["Content-Type": "text/html"]) }
+        let m = try await UrlResolver(transport: t1).resolve(URL(string: "https://example.org/p")!)
+        #expect(m.url.absoluteString == "https://example.org/a.mp4")
+        #expect(m.title == "Clip")
+
+        let nothing = "<html><body><div id=player></div><script src=/bundle.js></script></body></html>"
+        let t2 = FakeTransport { _ in (200, nothing, ["Content-Type": "text/html"]) }
+        let page = URL(string: "https://example.org/p")!
+        #expect(try await UrlResolver(transport: t2).resolveLink(page) == .needsBrowser(page))
         await #expect(throws: UrlResolutionError.noPlayableMedia) {
-            _ = try await UrlResolver(transport: t).resolve(URL(string: "https://example.org/p")!)
+            _ = try await UrlResolver(transport: t2).resolve(page)
         }
     }
 
@@ -306,5 +325,13 @@ struct UrlResolverTests {
         await #expect(throws: UrlResolutionError.signInRequired) {
             _ = try await UrlResolver(transport: t).resolve(URL(string: "https://example.org/private")!)
         }
+    }
+
+    @Test("short links to a protected platform are named before any fetch")
+    func shortLinkToProtected() async throws {
+        let t = FakeTransport { _ in (200, "", ["Content-Type": "text/html"]) }
+        let result = try await UrlResolver(transport: t).resolveLink(URL(string: "https://youtu.be/AbC")!)
+        #expect(result == .protectedSite(ProtectedSite(name: "YouTube", openURL: URL(string: "https://youtu.be/AbC")!)))
+        #expect(t.requests.isEmpty)
     }
 }

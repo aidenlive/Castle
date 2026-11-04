@@ -57,12 +57,20 @@ The six sender modules from the architecture, with their iOS homes. Everything i
 | Adapters | `CRP/CrpClient.swift`, `Adapters/CrpAdapter.swift` (long-poll status), `RokuEcp.swift` (device-info, launch, Limited-mode detection), `Dlna.swift` + `DlnaAdapter.swift` (description, SOAP, DIDL-Lite, polling), `ReceiverAdapter.swift` (the interface) | `Adapters/AirPlayAdapter.swift` (`AVPlayer`, route monitor, `AVRoutePickerView`), `Adapters/CastAdapter.swift` (Google Cast behind `#if canImport(GoogleCast)`) |
 | Pairing | `Pairing/PairingStore.swift` (Keychain store), `PairingLink.swift` (`castle://pair`) | `Pairing/PairingFlow.swift`, `PairingSheet.swift` (4 PIN cells) |
 | Session | `Session/AppQueue.swift` (sender-held queue, CRP rules) | `Session/CastSession.swift`, `NowPlayingCenter.swift` |
-| Media | `Media/MediaTypes.swift`, `CompatibilityCheck.swift` (reasons in words), `UrlResolver.swift` (`og:video`, no scripts) | `Media/MediaImport.swift` (PhotosPicker `Transferable`, Files, AVFoundation inspection) |
+| Media | `Media/MediaTypes.swift`, `CompatibilityCheck.swift` (reasons in words), `UrlResolver.swift` (ADR 0011 steps 1–2), `PageReader.swift` (page reading, ranking), `ProtectedSites.swift`, `ManifestInspector.swift` (DRM, master/rendition), `StreamSniffer.swift` (`StreamSniffer`, `StreamCollector`), `StreamHeaders.swift` (header capture, need probe, per-receiver policy) | `Media/MediaImport.swift` (PhotosPicker `Transferable`, Files, AVFoundation inspection), `FindVideo/` (in-app browser, ADR 0011 step 3) |
 | Serve | `Serve/MediaServer.swift` (`NWListener`, GET/HEAD, single Range 206/416, CORS `*`, 128-bit tokens), `HTTPMessage.swift` | started on first local item, stopped with the session |
 
 CRP types mirror `packages/contracts/schema/crp-v1.schema.json`: unknown fields are ignored, enum values are strict, and `validate()` checks lengths, patterns, ranges and the `oneOf` rules. `CrpCodec` encodes with sorted keys so the signed bytes are deterministic. Tests read `packages/contracts/fixtures` in place.
 
 Screens: `Screens/HomeView.swift` (Ready/Nearby, empty state with causes in order, AirPlay row, Add by address, mini player), `MediaSourcesSheet.swift` (Photos, Files, Link, compatibility review), `NowPlayingView.swift` (scrubber with spinner head, ±10/30 s, previous/next, queue, subtitles, volume, Stop), `SettingsView.swift` (paired TVs, discovery facts, about). iPad uses `NavigationSplitView` (devices beside Now Playing). Design tokens are mapped in `Design/Theme.swift`: dynamic light/dark colours, Dynamic Type via `@ScaledMetric(relativeTo:)`, Liquid Glass for chrome on iOS 26 with a material fallback.
+
+## Find video (ADR 0011)
+
+A link resolves in widening steps: a known protected platform is named first (`ProtectedSites`: "YouTube plays only in its own app" with **Open YouTube**); a media URL or `Content-Type` plays directly; otherwise `PageReader` reads the HTML without running scripts, following the shared contract in `packages/contracts/fixtures/pages/README.md` (tests run every case in `cases.json`). HLS/DASH finds are fetched once and refused if the manifest signals DRM. One find casts, several open a chooser (best first, receiver-supported first), none open **Find video**.
+
+Find video (`Castle/FindVideo/`) is a `WKWebView` on its own persistent `WKWebsiteDataStore(forIdentifier:)`, cleared by Settings › Find video › **Clear browser data**. WKWebView can't see network requests, so `FindVideoScript` (document start, all frames, page content world) wraps `fetch`, `XMLHttpRequest`, media-element `src`/`play`, `URL.createObjectURL(MediaSource)` (MSE: the manifest fetched just before) and `requestMediaKeySystemAccess`/`WebKitMediaKeys` (EME: nothing is offered), and posts candidate URLs to a `WKScriptMessageHandler`. `StreamCollector` drops segments, init chunks, captions, ads and trackers, folds a master's renditions into it and removes DRM manifests. **Cast this** builds `MediaItem.headers` just before sending: `Referer` = the frame's address, `Origin` when cross-origin, `User-Agent` = `navigator.userAgent`, `Cookie` from the store's cookies for the stream host; only those four names, each ≤ 4096 characters. Opened from the Link section, from Home ("Find video on a web page"), or by the share sheet: the extension resolves a single shared link, and when steps 1–2 find nothing the app opens it in Find video on next launch (an extension can't open its app).
+
+Headers by receiver (`HeaderPolicy`): the Castle channel sends them (CRP `requestHeaders`). For others Castle first asks the stream's server for 2 KB without headers; if it answers, headers are dropped and any TV can play it. Google Cast's Default Media Receiver can't send headers, so a stream that needs them is refused on Cast with a sentence pointing to the Castle channel. AirPlay gets cookies only, through `AVURLAssetHTTPCookiesKey` (documented); the undocumented header-dictionary option is not used, so a Referer-locked stream is refused on AirPlay with an explanation. `NSAllowsArbitraryLoadsInWebContent` lets Find video open plain-http pages; the resolver's own fetches stay ATS-protected.
 
 ## Info.plist and entitlements
 
@@ -71,6 +79,7 @@ Screens: `Screens/HomeView.swift` (Ready/Nearby, empty state with causes in orde
 | `NSLocalNetworkUsageDescription` | "Castle looks for TVs and speakers on your Wi-Fi and sends them the videos, photos and music you choose." | Every LAN feature: Bonjour, the sweep, unicast SSDP, CRP, DLNA, the media server |
 | `NSBonjourServices` | `_castle._tcp`, `_googlecast._tcp`, `_CC1AD845._googlecast._tcp` (via `CASTLE_CAST_APP_ID`) | iOS only lets an app browse the service types it declares. The app-id form is what the Cast SDK browses for |
 | `NSAppTransportSecurity` › `NSAllowsLocalNetworking` | `true` | CRP and DLNA are plain HTTP on the LAN by design (CRP integrity is request signing) |
+| `NSAppTransportSecurity` › `NSAllowsArbitraryLoadsInWebContent` | `true` | Find video is a browser: people open plain-http news and studio pages in it |
 | `NSAppTransportSecurity` › `NSAllowsArbitraryLoadsForMedia` | `true` | `AVPlayer` (AirPlay path) may play `http` media URLs a user pastes. Page fetches by the URL resolver stay ATS-protected: plain-`http` pages that are not direct media are refused with a reason |
 | `CFBundleURLTypes` | `castle` | `castle://pair?r=…&h=…&p=…&c=…&n=…` from the TV's QR code, opened by the system Camera. No in-app scanner, so no camera permission |
 | `UIBackgroundModes` | `audio` | Keeps AirPlay playback (the app's own `AVPlayer`) running when locked |
@@ -146,11 +155,19 @@ Run on hardware; simulators cannot do AirPlay, Cast or multicast. Shared matrix 
 | I16 | Share sheet from Photos and from Safari | "Cast with Castle" | Extension says the items are saved; open Castle: "Shared items ready" callout; tap a TV: items play |
 | I17 | VoiceOver | Navigate the list, pair, scrub | Every control labelled; scrubber is adjustable and speaks "1 minute, 5 seconds of 22 minutes" |
 | I18 | Two phones on one Roku | Cast from phone A, open phone B | Phone B shows "Another phone is casting" and does not replace it |
+| I19 | Any TV | Link: a news article with a JW Player/hls.js video; a page with several `<source>`s; a youtube.com link | Article casts or offers versions (best first); YouTube shows "YouTube plays only in its own app" with Open YouTube |
+| I20 | Castle channel | Link: a Brightcove/Video.js page → Find video opens → press play | "Press play on the video" until the stream appears (master, not renditions or segments); Cast this plays; the Roku request carries Referer/User-Agent (check the sim log) |
+| I21 | Chromecast | Find video on a hotlink-protected stream | Refused with the Google Cast sentence; a stream that plays without headers casts |
+| I22 | Apple TV | Find video on a site you signed in to inside Find video (cookie-gated HLS) | Plays over AirPlay with the cookies; a Referer-locked stream is refused with the AirPlay sentence. **Record whether the Apple TV fetches with the cookies** (unverified) |
+| I23 | Any | Find video on a page using EME (any DRM'd service) | Nothing is listed; "This video is copy-protected" |
+| I24 | Safari share sheet | Share a page with no static video | The sheet says it opens in Find video; open Castle: Find video shows the page |
+| I25 | Settings | Clear browser data | Sites signed in to in Find video ask again; Safari is unaffected |
 
 ## Known limits
 
 - **Background with local files (R6).** iOS suspends a backgrounded app unless it plays audio itself. During Castle-channel, Cast and DLNA sessions the phone plays nothing, so the `audio` background mode does not keep the media server alive; Castle asks for the ~30 s background-task grace and says so on Now Playing. AirPlay sessions are unaffected (the app's `AVPlayer` is playing).
 - **Lock-screen controls** appear reliably only for AirPlay (the app is the system's "now playing" app). For other receivers Castle sets Now Playing info and remote commands, which iOS may not show.
 - **Live Activity** (spec F4) is not built yet: it needs a widget extension target.
-- **Share extension hand-off.** A share extension cannot open its containing app. Items wait in the app group until the user opens Castle.
+- **Share extension hand-off.** A share extension cannot open its containing app. Items wait in the app group until the user opens Castle; a link that needs Find video opens there then.
+- **Find video** sees only what the page's main thread loads (players fetching from a Web Worker or a service worker are missed), and an extensionless media-element source with no content type is not listed. Signed stream URLs may expire if the cast starts long after they were found.
 - **Sender name.** Since iOS 16 `UIDevice.name` is the model ("iPhone") without the user-assigned-device-name entitlement, so the TV shows "iPhone wants to cast".

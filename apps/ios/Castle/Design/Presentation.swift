@@ -183,3 +183,64 @@ struct ReceiverIcon: View {
             .accessibilityHidden(true)
     }
 }
+
+// MARK: Found media (ADR 0011)
+
+enum MediaLabel {
+    /// "HLS · adaptive", "MP4 · 1080p", "MP3 audio", with the page's own label when it has one.
+    static func text(format: MediaFormat, container: MediaContainer?, kind: MediaKind, height: Int?, adaptive: Bool, label: String? = nil) -> String {
+        let base: String
+        switch format {
+        case .hls, .dash:
+            let name = IncompatibilityReason.displayName(format)
+            if let height, !adaptive { base = String(localized: "\(name) · \(height)p") }
+            else { base = String(localized: "\(name) · adaptive") }
+        case .progressive:
+            let name = container.map { IncompatibilityReason.displayName($0) } ?? String(localized: "File")
+            if kind == .audio { base = String(localized: "\(name) audio") }
+            else if let height { base = String(localized: "\(name) · \(height)p") }
+            else { base = name }
+        }
+        guard let label, !label.isEmpty, label.lowercased() != height.map({ "\($0)p" }) else { return base }
+        return "\(base) · \(label)"
+    }
+}
+
+extension SniffedStream {
+    var displayName: String {
+        MediaLabel.text(format: classification.format, container: classification.container, kind: classification.kind,
+                        height: height, adaptive: role == .hlsMaster || role == .dash)
+    }
+}
+
+extension ResolvedMedia {
+    var displayName: String {
+        MediaLabel.text(format: classification.format, container: classification.container, kind: classification.kind,
+                        height: height, adaptive: classification.format != .progressive, label: label)
+    }
+}
+
+extension HeaderNeed {
+    /// Why a stream that needs the page's headers can't go to this kind of receiver (mirrors
+    /// `HeaderPolicy.explanation`). Google Cast's Default Media Receiver can't send headers at all;
+    /// AirPlay carries cookies but not the Referer.
+    func explanation(for endpointProtocol: EndpointProtocol) -> String? {
+        switch (endpointProtocol, self) {
+        case (.cast, .all), (.cast, .cookiesOnly):
+            String(localized: "Google Cast can't send the sign-in and page details this video needs. Cast it to a Roku with the Castle channel instead.")
+        case (.airplay, .all):
+            String(localized: "This video only plays when the TV says which page it came from, and AirPlay can't. Cast it to a Roku with the Castle channel instead.")
+        case (.dlna, .all), (.dlna, .cookiesOnly):
+            String(localized: "This TV can't send the sign-in and page details this video needs. Cast it to a Roku with the Castle channel instead.")
+        default:
+            nil
+        }
+    }
+}
+
+extension ProtectedSite {
+    /// "<Site> plays only in its own app. Open it there and use its AirPlay or Chromecast button."
+    var localizedMessage: String {
+        String(localized: "\(name) plays only in its own app. Open it there and use its AirPlay or Chromecast button.")
+    }
+}
