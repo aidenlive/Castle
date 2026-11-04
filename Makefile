@@ -44,7 +44,8 @@ site:                       ## Build public/ and index.html from docs/
 site-serve:                 ## Serve the site on :8080
 	node tools/site/serve.mjs
 
-roku:                       ## Package the Roku channel
+roku:                       ## Package the Roku channel (installs its tools on first run)
+	@if [ ! -d apps/roku/node_modules ]; then cd apps/roku && npm ci --no-audit --no-fund; fi
 	cd apps/roku && npm run package
 
 android:                    ## Debug APK (needs the Android SDK)

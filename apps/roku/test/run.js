@@ -161,7 +161,7 @@ else {
 }
 
 // ---- Schema: status and info JSON the channel builds ----------------------------------
-const Ajv2020 = require(path.join(repo, 'packages', 'contracts', 'node_modules', 'ajv', 'dist', '2020.js'));
+const Ajv2020 = require('ajv/dist/2020');
 const schema = JSON.parse(fs.readFileSync(path.join(repo, 'packages', 'contracts', 'schema', 'crp-v1.schema.json'), 'utf8'));
 const ajv = new Ajv2020({ allErrors: true, strict: false });
 ajv.addSchema(schema);
