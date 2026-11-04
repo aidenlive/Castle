@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Pottery Basics, Lesson 3</title>
+</head>
+<body>
+  <h1>Pottery Basics, Lesson 3: Centering</h1>
+  <div id="lesson"></div>
+  <script type="text/javascript">
+    var lessonPlayer = jwplayer('lesson');
+    lessonPlayer.setup({
+      playlist: [{
+        title: 'Centering',
+        image: '/img/lesson3.jpg',
+        sources: [
+          { file: 'https://media.claycraft.example/lessons/3/lesson3_360p.mp4', label: '360p' },
+          { file: 'https://media.claycraft.example/lessons/3/hls/index.m3u8', type: 'hls' },
+          { file: 'https://media.claycraft.example/lessons/3/lesson3_720p.mp4', label: '720p', "default": true }
+        ]
+      }]
+    });
+  </script>
+</body>
+</html>

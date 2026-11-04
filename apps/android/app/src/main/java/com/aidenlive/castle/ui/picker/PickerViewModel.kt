@@ -8,6 +8,9 @@ import com.aidenlive.castle.R
 import com.aidenlive.castle.core.crp.MediaItem
 import com.aidenlive.castle.core.media.Compatibility
 import com.aidenlive.castle.core.media.CompatibilityCheck
+import com.aidenlive.castle.core.media.MediaDraft
+import com.aidenlive.castle.core.media.MediaRanking
+import com.aidenlive.castle.core.media.UrlResolver
 import com.aidenlive.castle.data.adapters.AdapterException
 import com.aidenlive.castle.data.discovery.DiscoveryRepository
 import com.aidenlive.castle.data.media.MediaResolver
@@ -19,6 +22,8 @@ import com.aidenlive.castle.data.session.SessionError
 import com.aidenlive.castle.data.settings.SettingsRepository
 import com.aidenlive.castle.ui.PendingShare
 import com.aidenlive.castle.ui.common.UiText
+import com.aidenlive.castle.ui.common.streamDetail
+import com.aidenlive.castle.ui.common.streamLabel
 import com.aidenlive.castle.ui.common.toUiText
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -28,6 +33,10 @@ import kotlinx.coroutines.launch
 
 @Immutable
 data class LeftOut(val title: String, val reason: UiText)
+
+/** One find on a page, offered when there are several (ADR 0011 step 2). */
+@Immutable
+data class StreamChoice(val label: UiText, val detail: String, val playsHere: Boolean)
 
 @Immutable
 sealed interface PickerUi {
@@ -41,6 +50,15 @@ sealed interface PickerUi {
     data class Busy(override val name: String, val playable: List<MediaItem>) : PickerUi
     data class Failed(override val name: String, val text: UiText, val leftOut: List<LeftOut> = emptyList()) : PickerUi
     data class Started(override val name: String) : PickerUi
+
+    /** Several videos on the page: best first, the ones this TV can't play last and marked. */
+    data class Choices(override val name: String, val choices: List<StreamChoice>) : PickerUi
+
+    /** Nothing found without running the page: offer Find video. [autoOpen] for shared links. */
+    data class NeedsBrowser(override val name: String, val pageUrl: String, val autoOpen: Boolean) : PickerUi
+
+    /** A site that plays only in its own app (ADR 0011): name it and offer to open it there. */
+    data class ProtectedSite(override val name: String, val siteName: String, val url: String, val message: String) : PickerUi
 }
 
 /** Media module front end: resolve, check against the receiver, then load (spec F3). */
@@ -62,15 +80,32 @@ class PickerViewModel(
         process { resolver.fromUris(uris, settings.settings.first().photoSeconds) }
     }
 
-    fun onLink(text: String) {
+    private var choices: List<MediaDraft> = emptyList()
+
+    /** True while the link being resolved came from the share sheet: Find video then opens by itself. */
+    private var linkFromShare = false
+
+    fun onLink(text: String) = onLink(text, fromShare = false)
+
+    private fun onLink(text: String, fromShare: Boolean) {
         if (text.isBlank()) return
+        linkFromShare = fromShare
         process { listOf(resolver.fromLink(text)) }
     }
 
     fun sendShared(pending: PendingShare) = when (pending) {
         is PendingShare.Files -> onPicked(pending.uris)
-        is PendingShare.Link -> onLink(pending.url)
+        is PendingShare.Link -> onLink(pending.url, fromShare = true)
     }
+
+    /** The person picked [index] of [PickerUi.Choices]: check it just before sending (signed URLs). */
+    fun onChoose(index: Int) {
+        val draft = choices.getOrNull(index) ?: return
+        process { listOf(resolver.prepare(draft)) }
+    }
+
+    /** The web address in [text] for Find video, or null when there is none. */
+    fun findVideoUrl(text: String): String? = UrlResolver.extractUrl(text) ?: UrlResolver.extractUrl("https://" + text.trim())
 
     fun playRest() {
         val s = _state.value as? PickerUi.Review ?: return
@@ -100,12 +135,31 @@ class PickerViewModel(
             }
             _state.value = PickerUi.Preparing(name, connecting = false)
             val resolved = resolve()
+            // A link's page can answer with a choice, Find video, or a named site instead of media.
+            when (val single = resolved.singleOrNull()) {
+                is Resolved.Choices -> {
+                    choices = MediaRanking.preferSupported(single.finds, caps)
+                    _state.value = PickerUi.Choices(name, choices.map { StreamChoice(streamLabel(it), streamDetail(it.url), MediaRanking.supports(it, caps)) })
+                    return@launch
+                }
+                is Resolved.NeedsBrowser -> {
+                    _state.value = PickerUi.NeedsBrowser(name, single.pageUrl, autoOpen = linkFromShare)
+                    return@launch
+                }
+                is Resolved.ProtectedSite -> {
+                    _state.value = PickerUi.ProtectedSite(name, single.siteName, single.url, single.message)
+                    return@launch
+                }
+                else -> Unit
+            }
             val playable = ArrayList<MediaItem>()
             val leftOut = ArrayList<LeftOut>()
             var subtitleWarning = false
             for (r in resolved) {
                 when (r) {
                     is Resolved.Refused -> leftOut += LeftOut(r.title, refusal(r))
+                    // Only links resolve to these, and a link is resolved on its own (handled above).
+                    is Resolved.Choices, is Resolved.NeedsBrowser, is Resolved.ProtectedSite -> Unit
                     is Resolved.Ok -> when (val c = CompatibilityCheck.check(r.item, caps, r.probe)) {
                         Compatibility.Compatible -> playable += r.item
                         is Compatibility.Warn -> { playable += r.item; subtitleWarning = true }

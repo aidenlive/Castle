@@ -36,6 +36,8 @@ import androidx.window.core.layout.WindowWidthSizeClass
 import com.aidenlive.castle.R
 import com.aidenlive.castle.data.session.SessionState
 import com.aidenlive.castle.ui.common.resolve
+import com.aidenlive.castle.ui.findvideo.FindVideoRoute
+import com.aidenlive.castle.ui.findvideo.FindVideoViewModel
 import com.aidenlive.castle.ui.home.AddAddressSheet
 import com.aidenlive.castle.ui.home.HomeRoute
 import com.aidenlive.castle.ui.home.HomeViewModel
@@ -64,7 +66,7 @@ fun CastleApp(appVm: AppViewModel) {
     val nav by appVm.nav.collectAsStateWithLifecycle()
     val homeVm = castleViewModel { HomeViewModel(it.discovery, it.network, it.localNetworkAccess, it.session) }
     val npVm = castleViewModel { NowPlayingViewModel(it.session, it.artwork) }
-    val settingsVm = castleViewModel { SettingsViewModel(it.pairingStore, it.pairing, it.settings) }
+    val settingsVm = castleViewModel { SettingsViewModel(it.pairingStore, it.pairing, it.settings, it.browserData) }
     val session = castleViewModel { SessionHolder(it.session.state) }
     val sessionState by session.state.collectAsStateWithLifecycle()
 
@@ -121,6 +123,14 @@ fun CastleApp(appVm: AppViewModel) {
             modifier = m,
         )
     }
+    val findVideo: @Composable (Modifier) -> Unit = { m ->
+        nav.findVideo?.let { req ->
+            val vm = castleViewModel(key = "find-${req.nonce}") {
+                FindVideoViewModel(req.receiverId, req.pageUrl, req.enqueue, it.discovery, it.mediaResolver, it.session)
+            }
+            FindVideoRoute(vm, onClose = { appVm.back() }, onStarted = appVm::onCastStarted, modifier = m)
+        }
+    }
     val topModifier = Modifier.graphicsLayer {
         val s = 1f - 0.08f * backProgress
         scaleX = s
@@ -135,6 +145,7 @@ fun CastleApp(appVm: AppViewModel) {
                 Box(Modifier.weight(1f).fillMaxHeight()) {
                     when {
                         nav.screen == Screen.SETTINGS -> SettingsRoute(settingsVm) { appVm.back() }
+                        nav.screen == Screen.FIND_VIDEO -> findVideo(Modifier.fillMaxSize())
                         sessionState is SessionState.Active -> nowPlaying(Modifier.fillMaxSize(), false)
                         else -> DetailPlaceholder()
                     }
@@ -145,6 +156,7 @@ fun CastleApp(appVm: AppViewModel) {
                 Screen.HOME -> home(Modifier.fillMaxSize())
                 Screen.NOW_PLAYING -> nowPlaying(topModifier.fillMaxSize(), true)
                 Screen.SETTINGS -> Box(topModifier.fillMaxSize()) { SettingsRoute(settingsVm) { appVm.back() } }
+                Screen.FIND_VIDEO -> findVideo(topModifier.fillMaxSize())
             }
         }
         SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(CastleSpace.s4))
@@ -168,7 +180,12 @@ fun CastleApp(appVm: AppViewModel) {
                     val vm = castleViewModel(key = "picker-${sheet.nonce}") {
                         PickerViewModel(sheet.receiverId, sheet.enqueue, it.discovery, it.mediaResolver, it.session, it.settings)
                     }
-                    PickerSheet(vm, if (sheet.enqueue) null else nav.pending, onStarted = appVm::onCastStarted, onCancel = appVm::dismissSheet)
+                    PickerSheet(
+                        vm, if (sheet.enqueue) null else nav.pending,
+                        onStarted = appVm::onCastStarted,
+                        onCancel = appVm::dismissSheet,
+                        onFindVideo = { url -> appVm.openFindVideo(sheet.receiverId, url, sheet.enqueue) },
+                    )
                 }
                 Sheet.Queue -> QueueSheet(npVm)
                 Sheet.Subtitles -> SubtitlesSheet(npVm, onDone = appVm::dismissSheet)

@@ -11,10 +11,13 @@ import com.aidenlive.castle.core.crp.Kind
 import com.aidenlive.castle.core.crp.MediaItem
 import com.aidenlive.castle.core.crp.Origin
 import com.aidenlive.castle.core.media.ManifestInspector
+import com.aidenlive.castle.core.media.MediaDraft
 import com.aidenlive.castle.core.media.MediaProbe
 import com.aidenlive.castle.core.media.MimeTypes
 import com.aidenlive.castle.core.media.Resolution
+import com.aidenlive.castle.core.media.StreamHeaders
 import com.aidenlive.castle.core.media.UrlResolver
+import com.aidenlive.castle.core.serve.HttpProbe
 import com.aidenlive.castle.data.serve.LocalMediaHost
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -28,6 +31,15 @@ import java.security.SecureRandom
 sealed interface Resolved {
     data class Ok(val item: MediaItem, val probe: MediaProbe?) : Resolved
     data class Refused(val title: String, val reason: RefusalReason, val message: String? = null) : Resolved
+
+    /** Several finds on one page (ADR 0011 step 2), best first: the person chooses one. */
+    data class Choices(val pageUrl: String, val finds: List<MediaDraft>) : Resolved
+
+    /** Nothing found without running the page: offer Find video for [pageUrl]. */
+    data class NeedsBrowser(val pageUrl: String) : Resolved
+
+    /** A site that plays only in its own app: name it and offer to open [url] there. */
+    data class ProtectedSite(val siteName: String, val url: String, val message: String) : Resolved
 }
 
 enum class RefusalReason { UNSUPPORTED_FILE, UNREADABLE, NO_WIFI, NOT_A_LINK, NO_MEDIA_ON_PAGE, PROTECTED, UNREACHABLE_LINK }
@@ -35,7 +47,8 @@ enum class RefusalReason { UNSUPPORTED_FILE, UNREADABLE, NO_WIFI, NOT_A_LINK, NO
 /**
  * Media module (architecture.md): turns photos, files, share-sheet items and URLs into
  * CRP [MediaItem]s. Local files are served by [LocalMediaHost]; web URLs are passed to the
- * receiver as they are, after resolving page metadata (never scripts).
+ * receiver as they are, after reading the page without running it (ADR 0011 steps 1–2).
+ * Step 3, Find video, lives in ui/findvideo.
  */
 class MediaResolver(private val context: Context, private val host: LocalMediaHost) {
     private val random = SecureRandom()
@@ -175,16 +188,12 @@ class MediaResolver(private val context: Context, private val host: LocalMediaHo
             } catch (e: IOException) {
                 return@withContext Resolved.Refused(url, RefusalReason.UNREACHABLE_LINK, e.message)
             }
-        } else if (res is Resolution.Playable && res.draft.format != Format.PROGRESSIVE) {
-            // Manifest by extension: read its start to refuse DRM-protected streams (feasibility R7).
-            val manifest = runCatching { fetchPrefix(res.draft.url) }.getOrNull()
-            val text = manifest?.textPrefix
-            if (text != null && (ManifestInspector.hlsIsProtected(text) || ManifestInspector.dashIsProtected(text))) {
-                return@withContext Resolved.Refused(res.draft.title, RefusalReason.PROTECTED, UrlResolver.PROTECTED_MESSAGE)
-            }
         }
         when (val r = res) {
-            is Resolution.Playable -> Resolved.Ok(r.draft.toMediaItem(newId("w-")), null)
+            is Resolution.Playable -> prepare(r.draft)
+            is Resolution.Found -> if (r.finds.size == 1) prepare(r.finds.single()) else Resolved.Choices(r.pageUrl, r.finds)
+            is Resolution.NeedsBrowser -> Resolved.NeedsBrowser(r.pageUrl)
+            is Resolution.ProtectedSite -> Resolved.ProtectedSite(r.site.name, r.url, r.message)
             is Resolution.NotPlayable -> Resolved.Refused(
                 url,
                 when (r.reason) {
@@ -195,7 +204,51 @@ class MediaResolver(private val context: Context, private val host: LocalMediaHo
                 },
                 r.message,
             )
-            is Resolution.NeedsFetch -> Resolved.Refused(url, RefusalReason.NO_MEDIA_ON_PAGE, UrlResolver.NO_MEDIA_MESSAGE)
+            is Resolution.NeedsFetch -> Resolved.NeedsBrowser(url)
+        }
+    }
+
+    /**
+     * The last check before a web find is sent, run just before sending so signed URLs are
+     * fresh: a manifest is read (with the stream's headers) to refuse DRM (feasibility R7).
+     */
+    suspend fun prepare(draft: MediaDraft): Resolved = withContext(Dispatchers.IO) {
+        if (draft.format != Format.PROGRESSIVE) {
+            val headers = StreamHeaders.allowed(draft.headers)
+            val text = if (headers.isEmpty()) runCatching { fetchPrefix(draft.url).textPrefix }.getOrNull() else HttpProbe.text(draft.url, headers)
+            if (text != null && ManifestInspector.isProtected(text)) {
+                return@withContext Resolved.Refused(draft.title, RefusalReason.PROTECTED, UrlResolver.PROTECTED_MESSAGE)
+            }
+        }
+        Resolved.Ok(draft.toMediaItem(newId("w-")), null)
+    }
+
+    /** First part of a manifest, for Find video's DRM and master/variant checks. */
+    suspend fun manifestText(url: String, headers: Map<String, String>): String? = withContext(Dispatchers.IO) {
+        HttpProbe.text(url, StreamHeaders.allowed(headers), max = MAX_PREFIX)
+    }
+
+    /**
+     * Whether [item] plays only with its headers: one byte is asked for without them and with
+     * them (ADR 0011: Cast's Default Media Receiver can't send headers, so a stream that
+     * doesn't need them goes without).
+     */
+    suspend fun needsHeaders(item: MediaItem): Boolean = withContext(Dispatchers.IO) {
+        if (item.headers.isEmpty()) return@withContext false
+        val without = HttpProbe.status(item.url, mapOf("User-Agent" to USER_AGENT))
+        val with = HttpProbe.status(item.url, item.headers)
+        StreamHeaders.needsHeaders(without, with)
+    }
+
+    /** The Content-Type a media element's source answers with, for streams named without an extension. */
+    suspend fun contentTypeOf(url: String, headers: Map<String, String>): String? = withContext(Dispatchers.IO) {
+        try {
+            val conn = HttpProbe.connect(url, StreamHeaders.allowed(headers), "bytes=0-0", 8_000)
+            try { if (conn.responseCode in 200..299) conn.contentType else null } finally { conn.disconnect() }
+        } catch (_: IOException) {
+            null
+        } catch (_: IllegalArgumentException) {
+            null
         }
     }
 
@@ -210,7 +263,7 @@ class MediaResolver(private val context: Context, private val host: LocalMediaHo
                 conn.instanceFollowRedirects = false
                 conn.connectTimeout = 5_000
                 conn.readTimeout = 8_000
-                conn.setRequestProperty("User-Agent", "Castle/0.1.0 (Android)")
+                conn.setRequestProperty("User-Agent", USER_AGENT)
                 conn.setRequestProperty("Accept", "text/html,application/xhtml+xml,application/vnd.apple.mpegurl,application/dash+xml,*/*;q=0.5")
                 val code = conn.responseCode
                 if (code in 300..399) {
@@ -245,5 +298,6 @@ class MediaResolver(private val context: Context, private val host: LocalMediaHo
 
     private companion object {
         const val MAX_PREFIX = 512 * 1024
+        const val USER_AGENT = "Castle/0.1.0 (Android)"
     }
 }

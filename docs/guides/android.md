@@ -56,18 +56,28 @@ Module names follow the architecture's sender core. Package root `com.aidenlive.
 | **Adapters** | `core.roku.RokuEcp`, `core.dlna` (description, SOAP, DIDL-Lite, quirk table) | `data.adapters`: `CrpAdapter`, `CastAdapter`, `DlnaAdapter`, `RokuEcpLauncher` behind `ReceiverAdapter` / `Connection` |
 | **Pairing** | `core.crp.PairingLink` | `data.pairing`: `PairingStore` (DataStore + Keystore AES-GCM), `PairingRepository` |
 | **Session** | `core.session.AppQueue` | `data.session.CastSession` |
-| **Media** | `core.media`: `UrlResolver`, `ManifestInspector`, `CompatibilityCheck`, `MimeTypes` | `data.media`: `MediaResolver` (Photo Picker / SAF / share URIs, MediaExtractor probe, URL fetch), `ArtworkLoader` |
-| **Serve** | `core.serve.MediaServer` | `data.serve`: `LocalMediaHost`, `CastleSessionService` (foreground service, MediaSession, notification, Wi-Fi and wake locks) |
+| **Media** | `core.media`: `UrlResolver`, `PageReader`, `MediaRanking`, `ProtectedSites`, `StreamSniffer` + `SniffedStreams`, `StreamHeaders`, `ManifestInspector`, `CompatibilityCheck`, `MimeTypes` | `data.media`: `MediaResolver` (Photo Picker / SAF / share URIs, MediaExtractor probe, URL fetch), `HeaderPlan`, `ArtworkLoader`; `data.browser.BrowserData`; `ui.findvideo` |
+| **Serve** | `core.serve.MediaServer`, `core.serve.HttpRelaySource` | `data.serve`: `LocalMediaHost` (local files, header relay for DLNA), `CastleSessionService` (foreground service, MediaSession, notification, Wi-Fi and wake locks) |
 
 UI (`ui.*`): one activity (`MainActivity`), state-driven navigation in `AppViewModel`, screens Home, Now Playing, Settings, and sheets for pairing, media picking, add-by-address, queue and subtitles. Every screen has a ViewModel exposing one immutable `StateFlow`, collected with `collectAsStateWithLifecycle`. `ui.theme.Theme` maps the generated `CastleTokens.kt` onto Material 3 (light and dark, dynamic colour off). Compact width shows one screen; medium and expanded widths show the device list beside Now Playing or Settings.
 
 Dependencies are wired by hand in `AppContainer` (no DI framework).
 
+### Finding video in web pages (ADR 0011)
+
+[ADR 0011](../decisions/0011-find-every-playable-video.md) in three steps, stopping at the first that finds media. Known protected hosts (`core.media.ProtectedSites`: YouTube, Vimeo, Netflix, Disney+, Max, Hulu, Prime Video, Apple TV, Peacock, Paramount+) are decided first: "<Site> plays only in its own app…" with **Open <Site>** (an `ACTION_VIEW` of the link, so the site's app takes it when installed).
+
+1. **Direct media**: extension or `Content-Type` (`UrlResolver.fromUrl` / `fromResponse`).
+2. **Page reading** (`PageReader`, no scripts): media tags, JSON-LD, `og:`/`twitter:` metas, `<link rel="alternate">`, inline player configs and `data-*` JSON, `loadSource(…)`. Finds are deduplicated and ranked (`MediaRanking`: HLS, DASH, tallest MP4, other video, audio), then the receiver's supported types move first. Several finds open a chooser in the picker sheet. The rules and the cross-platform cases live in `packages/contracts/fixtures/pages/` (`cases.json`, `README.md`); `PageFixturesTest` runs every case.
+3. **Find video** (`ui.findvideo`): a `WebView` (JavaScript, DOM storage, third-party cookies on). `shouldInterceptRequest` reports every request without altering it; an injected script (`CastleFind` bridge) reports `<video>`/`<audio>` sources, `blob:` MediaSource use and `requestMediaKeySystemAccess` (EME). `StreamSniffer` drops segments, byte-range chunks, ads and trackers; `SniffedStreams` keeps masters over the variants they list (the app reads each manifest, which also catches DRM). An EME request, a DRM licence POST or a DRM manifest marks the page protected and nothing is offered. Opened from the link field (**Find video**), from the picker when steps 1–2 find nothing, and automatically for a shared link that finds nothing.
+
+Headers: a sniffed stream carries `Referer`, `Origin`, `User-Agent` and `Cookie` (from `CookieManager`) only (`StreamHeaders`, the CRP allowlist). On send, `HeaderPlan` decides: CRP receivers get them; for others the app requests the first byte with and without them and drops them when they aren't needed; a DLNA TV gets a progressive file that needs them through the phone's relay (`HttpRelaySource` on the local media server); Google Cast's Default Media Receiver can't send headers, so the person is told to choose another TV. Every web find is re-checked just before sending (`MediaResolver.prepare`: manifest DRM, signed URLs fresh). Settings → **Clear browser data** removes Find video's cookies, storage and cache.
+
 ## Permissions
 
 | Permission | Why |
 |---|---|
-| `INTERNET` | CRP, ECP, DLNA SOAP, page metadata for shared links, the local media server |
+| `INTERNET` | CRP, ECP, DLNA SOAP, page reading for shared links, the Find video browser, the local media server |
 | `ACCESS_NETWORK_STATE` | Follow the Wi-Fi network; bind to it when it has no internet so the LAN stays reachable |
 | `ACCESS_WIFI_STATE` | Wi-Fi IPv4 address for the sweep and the media server's bind address |
 | `CHANGE_WIFI_MULTICAST_STATE` | `MulticastLock` while SSDP runs, or Wi-Fi drivers drop multicast replies |
@@ -95,7 +105,13 @@ Record each run in `.station/STATUS.md` and the matrix in [hardware testing](har
 | DLNA TV (Samsung, LG or Sony) | Found by SSDP; local MP4 and photo slideshow advance; seek; volume; a model that refuses a format shows the receiver's error. Add tested models to `DlnaQuirks` only after testing |
 | Apple TV | Listed as "AirPlay only" with the explanation sheet |
 | Compatibility | An MKV or HEVC 10-bit file is listed as left out with its reason, never silently dropped |
-| Share sheet | Share a video from Photos, several images from Files, and a page URL from Chrome; a page without a video shows the spec sentence |
+| Share sheet | Share a video from Photos, several images from Files, and a page URL from Chrome; a page Castle can't read opens Find video by itself |
+| Page reading | A news page with JW Player or Video.js casts from the link field without Find video; a page with an MP4 and an HLS find shows the chooser with HLS first; a Cast receiver lists WebM last and marked |
+| Protected sites | A YouTube, Vimeo and Netflix link shows "<Site> plays only in its own app…"; **Open <Site>** opens the installed app (or the browser) |
+| Find video | A Brightcove or hls.js page: the panel says "Press play on the video", then lists the stream after play; **Cast this** plays on a Roku, a Chromecast and a DLNA TV; segments and pre-roll ads are not listed; back navigates inside the page before leaving |
+| Find video, DRM | A page using Widevine (EME) shows the protected message and lists nothing; a FairPlay/Widevine manifest is refused |
+| Find video, headers | A stream that needs its Referer/cookies plays on Roku (CRP headers) and on DLNA through the phone's relay; on Chromecast the "choose another TV" message shows; a stream that plays without headers casts to Chromecast |
+| Find video, data | Sign in on a page in Find video, then Settings → Clear browser data: the next visit is signed out; nothing appears in Chrome's history |
 | Foreground service | Local video keeps playing with the screen off for 30 minutes; notification controls work from the lock screen; Stop removes the notification |
 | Doze | `adb shell dumpsys deviceidle force-idle` during local playback: the media server keeps serving (wake and Wi-Fi locks held) |
 | Multicast lock | SSDP replies arrive with the screen on; lock released when the home screen is left (`adb shell dumpsys wifi | grep -i multicast`) |

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<dash:MPD xmlns:dash="urn:mpeg:dash:schema:mpd:2011" xmlns:mspr="urn:microsoft:playready" type="static" mediaPresentationDuration="PT10M">
+  <dash:Period>
+    <dash:AdaptationSet mimeType="video/mp4">
+      <dash:ContentProtection schemeIdUri="urn:uuid:9a04f079-9840-4286-ab92-e65be0885f95" value="MSPR 2.0">
+        <mspr:pro>BAMAAAEAAQD6AjwAVwBSAE0ASABFAEEARABFAFIA</mspr:pro>
+      </dash:ContentProtection>
+      <dash:Representation id="1" bandwidth="2000000" width="1280" height="720"/>
+    </dash:AdaptationSet>
+  </dash:Period>
+</dash:MPD>

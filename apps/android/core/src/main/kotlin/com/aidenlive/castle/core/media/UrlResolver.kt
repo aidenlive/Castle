@@ -16,16 +16,35 @@ data class MediaDraft(
     val mimeType: String?,
     val title: String,
     val artworkUrl: String? = null,
+    /** Picture height when the page or URL says it (`720p`); used to rank and label choices. */
+    val height: Int? = null,
+    /** Request headers the receiver must send (ADR 0011); only [MediaItem.ALLOWED_HEADERS]. */
+    val headers: Map<String, String> = emptyMap(),
 ) {
     fun toMediaItem(id: String, origin: Origin = Origin.WEB) = MediaItem(
         id = id, url = url, kind = kind, format = format, container = container,
         mimeType = mimeType?.takeIf { it.length <= 127 }, title = title.take(200).ifBlank { "Video" },
         artworkUrl = artworkUrl?.takeIf { it.length <= 2048 }, origin = origin,
+        headers = StreamHeaders.allowed(headers),
     )
 }
 
 sealed interface Resolution {
+    /** Step 1: the URL itself is a playable file or manifest. */
     data class Playable(val draft: MediaDraft) : Resolution
+
+    /** Step 2: media read from the page, ranked best first (never empty). Several are offered as a choice. */
+    data class Found(val pageUrl: String, val finds: List<MediaDraft>) : Resolution {
+        init { require(finds.isNotEmpty()) }
+    }
+
+    /** Steps 1–2 found nothing: offer Find video (step 3) for [pageUrl]. */
+    data class NeedsBrowser(val pageUrl: String, val message: String = UrlResolver.NEEDS_BROWSER_MESSAGE) : Resolution
+
+    /** The host only plays video in its own app (ADR 0011). [url] is what "Open <Site>" launches. */
+    data class ProtectedSite(val site: ProtectedSites.Site, val url: String) : Resolution {
+        val message: String get() = ProtectedSites.message(site)
+    }
 
     /** Nothing in the URL says what it is: fetch it and call [UrlResolver.fromResponse]. */
     data class NeedsFetch(val url: String) : Resolution
@@ -36,12 +55,14 @@ sealed interface Resolution {
 }
 
 /**
- * Turns a URL (typed, pasted, or shared) into something a receiver can play. It reads the
- * URL, the response Content-Type, and `og:video` metadata. It never runs page scripts and
- * never scrapes players (spec, Media sources).
+ * Turns a URL (typed, pasted, or shared) into something a receiver can play, in the widening
+ * steps of ADR 0011: the URL or its Content-Type (step 1), then the page's markup without
+ * running it (step 2, [PageReader]). Step 3 (Find video) is the app's in-app browser, fed by
+ * [StreamSniffer]. Known protected sites are named before anything is fetched.
  */
 object UrlResolver {
     const val NO_MEDIA_MESSAGE = "Castle couldn't find a video file on this page. Play it in the site's own app and use its cast button."
+    const val NEEDS_BROWSER_MESSAGE = "Castle couldn't find the video in this page by itself. Use Find video, then press play on the video."
     const val PROTECTED_MESSAGE = "This video is protected and can only play in its own app."
 
     private val URL_IN_TEXT = Regex("https?://[^\\s<>\"'`]+", RegexOption.IGNORE_CASE)
@@ -62,13 +83,14 @@ object UrlResolver {
     /** Decide from the URL alone. */
     fun fromUrl(url: String): Resolution {
         if (!isHttpUrl(url)) return Resolution.NotPlayable(Resolution.Reason.NOT_A_URL, "That isn't a web address Castle can open.")
+        ProtectedSites.match(url)?.let { return Resolution.ProtectedSite(it, url) }
         val ext = MimeTypes.extensionOf(URI(url).rawPath ?: "")
         val title = titleFromUrl(url)
         return when (ext) {
             "m3u8" -> Resolution.Playable(MediaDraft(url, Kind.VIDEO, Format.HLS, null, "application/x-mpegURL", title))
             "mpd" -> Resolution.Playable(MediaDraft(url, Kind.VIDEO, Format.DASH, null, MimeTypes.DASH, title))
             else -> MimeTypes.kindAndContainerForExtension(ext)?.let { (kind, container) ->
-                Resolution.Playable(MediaDraft(url, kind, Format.PROGRESSIVE, container, null, title))
+                Resolution.Playable(MediaDraft(url, kind, Format.PROGRESSIVE, container, null, title, height = MediaRanking.heightFromUrl(url)))
             } ?: Resolution.NeedsFetch(url)
         }
     }
@@ -78,6 +100,7 @@ object UrlResolver {
      * first part of the body as text, needed for HTML pages and stream manifests.
      */
     fun fromResponse(finalUrl: String, contentType: String?, bodyPrefix: String?): Resolution {
+        ProtectedSites.match(finalUrl)?.let { return Resolution.ProtectedSite(it, finalUrl) }
         val mime = MimeTypes.normalize(contentType)
         val title = titleFromUrl(finalUrl)
         when {
@@ -90,11 +113,11 @@ object UrlResolver {
                 return Resolution.Playable(MediaDraft(finalUrl, Kind.VIDEO, Format.DASH, null, MimeTypes.DASH, title))
             }
             mime == "text/html" || mime == "application/xhtml+xml" -> {
-                return if (bodyPrefix == null) Resolution.NotPlayable(Resolution.Reason.NO_MEDIA_ON_PAGE, NO_MEDIA_MESSAGE) else fromHtml(finalUrl, bodyPrefix)
+                return if (bodyPrefix == null) Resolution.NeedsBrowser(finalUrl) else fromHtml(finalUrl, bodyPrefix)
             }
         }
         MimeTypes.kindAndContainerForMime(mime)?.let { (kind, container) ->
-            return Resolution.Playable(MediaDraft(finalUrl, kind, Format.PROGRESSIVE, container, mime, title))
+            return Resolution.Playable(MediaDraft(finalUrl, kind, Format.PROGRESSIVE, container, mime, title, height = MediaRanking.heightFromUrl(finalUrl)))
         }
         // A generic type (octet-stream, or none): fall back to the extension.
         val byUrl = fromUrl(finalUrl)
@@ -102,34 +125,19 @@ object UrlResolver {
         return Resolution.NotPlayable(Resolution.Reason.UNSUPPORTED_TYPE, "Castle can't cast this kind of file.")
     }
 
-    /** Reads `og:video` (and its `:url`, `:secure_url`, `:type`) plus `og:title` and `og:image`. */
+    /**
+     * Step 2: every media find in the page (tags, JSON-LD, og/twitter, link alternate, inline
+     * player configs), ranked; [Resolution.NeedsBrowser] when there are none.
+     */
     fun fromHtml(pageUrl: String, html: String): Resolution {
+        ProtectedSites.match(pageUrl)?.let { return Resolution.ProtectedSite(it, pageUrl) }
         val metas = HtmlMeta.parse(html)
         val pageTitle = metas.firstOrNull { it.first == "og:title" }?.second
             ?: Regex("<title[^>]*>([^<]{1,300})</title>", RegexOption.IGNORE_CASE).find(html)?.groupValues?.get(1)?.let { HtmlMeta.decodeEntities(it).trim() }
         val image = metas.firstOrNull { it.first == "og:image" || it.first == "og:image:secure_url" }?.second?.let { resolveAgainst(pageUrl, it) }
-
-        data class Candidate(var url: String? = null, var secureUrl: String? = null, var type: String? = null)
-        val candidates = ArrayList<Candidate>()
-        for ((key, value) in metas) {
-            when (key) {
-                "og:video", "og:video:url" -> candidates += Candidate(url = value)
-                "og:video:secure_url" -> (candidates.lastOrNull()?.takeIf { it.secureUrl == null } ?: Candidate().also { candidates += it }).secureUrl = value
-                "og:video:type" -> candidates.lastOrNull()?.let { if (it.type == null) it.type = value }
-            }
-        }
-        for (c in candidates) {
-            val raw = c.secureUrl ?: c.url ?: continue
-            val url = resolveAgainst(pageUrl, raw) ?: continue
-            val type = MimeTypes.normalize(c.type)
-            // Embedded players (text/html, flash) are pages, not media files.
-            if (type == "text/html" || type == "application/x-shockwave-flash") continue
-            val res = if (type != null && (MimeTypes.formatForMime(type) != null)) fromResponse(url, type, null) else fromUrl(url)
-            if (res is Resolution.Playable) {
-                return Resolution.Playable(res.draft.copy(title = pageTitle?.takeIf { it.isNotBlank() } ?: res.draft.title, artworkUrl = image))
-            }
-        }
-        return Resolution.NotPlayable(Resolution.Reason.NO_MEDIA_ON_PAGE, NO_MEDIA_MESSAGE)
+        val finds = PageReader.read(pageUrl, html, pageTitle.orEmpty())
+        if (finds.isEmpty()) return Resolution.NeedsBrowser(pageUrl)
+        return Resolution.Found(pageUrl, finds.map { it.copy(artworkUrl = image) })
     }
 
     private fun protected() = Resolution.NotPlayable(Resolution.Reason.PROTECTED, PROTECTED_MESSAGE)
@@ -201,4 +209,7 @@ object ManifestInspector {
     }
 
     fun dashIsProtected(text: String): Boolean = Regex("<(\\w+:)?ContentProtection\\b").containsMatchIn(text)
+
+    /** DRM in either kind of manifest, judged from its text (fixtures/pages/README.md, rule 7). */
+    fun isProtected(text: String): Boolean = if (text.trimStart().startsWith("#EXTM3U")) hlsIsProtected(text) else dashIsProtected(text) || hlsIsProtected(text)
 }

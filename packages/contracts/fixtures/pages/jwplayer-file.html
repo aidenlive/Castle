@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Storm Watch: Live Radar Briefing</title>
+  <script src="https://cdn.jwplayer-like.example/libraries/AbCdEf12.js"></script>
+</head>
+<body>
+  <h1>Storm Watch</h1>
+  <div id="radar-player"></div>
+  <script>
+    jwplayer("radar-player").setup({
+      file: "https://video.coastnews.example/storm/0412/master.m3u8",
+      image: "https://video.coastnews.example/storm/0412/poster.jpg",
+      width: "100%",
+      aspectratio: "16:9",
+      tracks: [{ file: "https://video.coastnews.example/storm/0412/captions.vtt", kind: "captions" }],
+      advertising: { client: "vast", tag: "https://ads.adserver-like.example/vast?slot=pre" }
+    });
+  </script>
+</body>
+</html>

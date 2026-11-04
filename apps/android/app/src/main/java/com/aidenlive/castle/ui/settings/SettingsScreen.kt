@@ -42,12 +42,14 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import com.aidenlive.castle.BuildConfig
 import com.aidenlive.castle.R
+import com.aidenlive.castle.data.browser.BrowserData
 import com.aidenlive.castle.data.pairing.PairedReceiver
 import com.aidenlive.castle.data.pairing.PairingRepository
 import com.aidenlive.castle.data.pairing.PairingStore
 import com.aidenlive.castle.data.settings.SettingsRepository
 import com.aidenlive.castle.ui.common.SectionLabel
 import com.aidenlive.castle.ui.theme.CastleSpace
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -60,12 +62,30 @@ data class SettingsUi(
     val senderName: String = "",
     val photoSeconds: Int = SettingsRepository.DEFAULT_PHOTO_SECONDS,
     val version: String = BuildConfig.VERSION_NAME,
+    /** Find video's cookies and site data were just cleared. */
+    val browserCleared: Boolean = false,
 )
 
-class SettingsViewModel(store: PairingStore, private val pairing: PairingRepository, private val settings: SettingsRepository) : ViewModel() {
-    val state: StateFlow<SettingsUi> = combine(store.paired, settings.settings) { p, s ->
-        SettingsUi(paired = p, senderName = s.senderName, photoSeconds = s.photoSeconds)
+class SettingsViewModel(
+    store: PairingStore,
+    private val pairing: PairingRepository,
+    private val settings: SettingsRepository,
+    private val browserData: BrowserData? = null,
+) : ViewModel() {
+    private val browserCleared = MutableStateFlow(false)
+
+    val state: StateFlow<SettingsUi> = combine(store.paired, settings.settings, browserCleared) { p, s, cleared ->
+        SettingsUi(paired = p, senderName = s.senderName, photoSeconds = s.photoSeconds, browserCleared = cleared)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsUi())
+
+    /** Settings → "Clear browser data": Find video's cookies, storage and cache (ADR 0011). */
+    fun clearBrowserData() {
+        val data = browserData ?: return
+        viewModelScope.launch {
+            data.clear()
+            browserCleared.value = true
+        }
+    }
 
     fun forget(r: PairedReceiver) {
         viewModelScope.launch { pairing.forget(r) }
@@ -83,7 +103,7 @@ class SettingsViewModel(store: PairingStore, private val pairing: PairingReposit
 @Composable
 fun SettingsRoute(vm: SettingsViewModel, onBack: () -> Unit) {
     val state by vm.state.collectAsStateWithLifecycle()
-    SettingsScreen(state, onBack, vm::forget, vm::setName, vm::setPhotoSeconds)
+    SettingsScreen(state, onBack, vm::forget, vm::setName, vm::setPhotoSeconds, vm::clearBrowserData)
 }
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
@@ -94,6 +114,7 @@ fun SettingsScreen(
     onForget: (PairedReceiver) -> Unit,
     onName: (String) -> Unit,
     onPhotoSeconds: (Int) -> Unit,
+    onClearBrowserData: () -> Unit = {},
 ) {
     Scaffold(
         topBar = {
@@ -151,6 +172,17 @@ fun SettingsScreen(
                         label = { Text(stringResource(R.string.settings_photo_seconds, s)) },
                         modifier = Modifier.heightIn(min = 48.dp),
                     )
+                }
+            }
+
+            SectionLabel(stringResource(R.string.settings_browser))
+            Column(Modifier.padding(horizontal = CastleSpace.s5), verticalArrangement = Arrangement.spacedBy(CastleSpace.s2)) {
+                Text(
+                    stringResource(R.string.settings_browser_body), style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                OutlinedButton(onClick = onClearBrowserData, enabled = !state.browserCleared, modifier = Modifier.heightIn(min = 48.dp)) {
+                    Text(stringResource(if (state.browserCleared) R.string.settings_browser_cleared else R.string.settings_clear_browser))
                 }
             }
 

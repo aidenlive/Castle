@@ -1,0 +1,215 @@
+{
+  "version": 1,
+  "description": "Cross-platform contract for ADR 0011 steps 1-2 (page reading) and manifest DRM detection. Rules: README.md in this folder.",
+  "pages": [
+    {
+      "name": "plain-video",
+      "file": "plain-video.html",
+      "url": "https://www.tidewater.example/films/harbor-at-dawn",
+      "expect": { "media": [
+        { "url": "https://cdn.tidewater.example/clips/harbor-at-dawn.mp4", "format": "progressive", "container": "mp4", "kind": "video" }
+      ] }
+    },
+    {
+      "name": "multiple-sources",
+      "file": "multiple-sources.html",
+      "url": "https://www.trailnotes.example/videos/lake-loop",
+      "expect": { "media": [
+        { "url": "https://www.trailnotes.example/media/lake-loop-1080.mp4?v=3&cdn=b", "format": "progressive", "container": "mp4", "kind": "video" },
+        { "url": "https://www.trailnotes.example/media/lake-loop-sd.mp4", "format": "progressive", "container": "mp4", "kind": "video" },
+        { "url": "https://www.trailnotes.example/media/lake-loop.webm", "format": "progressive", "container": "webm", "kind": "video" }
+      ] }
+    },
+    {
+      "name": "relative-urls-with-base-href",
+      "file": "relative-base.html",
+      "url": "https://www.quietroom.example/sessions/4",
+      "expect": { "media": [
+        { "url": "https://media.quietroom.example/library/sessions/four/master.m3u8", "format": "hls", "kind": "video" },
+        { "url": "https://media.quietroom.example/archive/session-four-720.mp4", "format": "progressive", "container": "mp4", "kind": "video" }
+      ] }
+    },
+    {
+      "name": "jsonld-videoobject-contenturl",
+      "file": "jsonld-contenturl.html",
+      "url": "https://lectures.example.org/bridges",
+      "expect": { "media": [
+        { "url": "https://files.lectures.example.org/video/bridges-1080.mp4", "format": "progressive", "container": "mp4", "kind": "video" }
+      ] }
+    },
+    {
+      "name": "jsonld-embedurl-is-a-player-page",
+      "file": "jsonld-embed-player.html",
+      "url": "https://news.riverbend.example/2026/10/council-recap",
+      "expect": { "needsBrowser": true }
+    },
+    {
+      "name": "og-video-secure-url",
+      "file": "og-video-secure.html",
+      "url": "https://www.windward.example/kites",
+      "expect": { "media": [
+        { "url": "https://static.windward.example/kites/highlights.mp4", "format": "progressive", "container": "mp4", "kind": "video" }
+      ] }
+    },
+    {
+      "name": "og-video-is-a-player-page",
+      "file": "og-video-player.html",
+      "url": "https://www.dailyledger.example/video/77231/morning-bulletin",
+      "expect": { "needsBrowser": true }
+    },
+    {
+      "name": "twitter-player-stream",
+      "file": "twitter-player-stream.html",
+      "url": "https://www.emberworks.example/videos/glass-90",
+      "expect": { "media": [
+        { "url": "https://media.emberworks.example/v/glass-90/clip_720.mp4", "format": "progressive", "container": "mp4", "kind": "video" }
+      ] }
+    },
+    {
+      "name": "link-rel-alternate-hls",
+      "file": "link-alternate.html",
+      "url": "https://valleyradio.example/live",
+      "expect": { "media": [
+        { "url": "https://valleyradio.example/live/channel-2/master.m3u8", "format": "hls", "kind": "video" }
+      ] }
+    },
+    {
+      "name": "jwplayer-setup-file",
+      "file": "jwplayer-file.html",
+      "url": "https://www.coastnews.example/weather/storm-watch",
+      "expect": { "media": [
+        { "url": "https://video.coastnews.example/storm/0412/master.m3u8", "format": "hls", "kind": "video" }
+      ] }
+    },
+    {
+      "name": "jwplayer-playlist-sources",
+      "file": "jwplayer-playlist.html",
+      "url": "https://www.claycraft.example/lessons/3",
+      "expect": { "media": [
+        { "url": "https://media.claycraft.example/lessons/3/hls/index.m3u8", "format": "hls", "kind": "video" },
+        { "url": "https://media.claycraft.example/lessons/3/lesson3_720p.mp4", "format": "progressive", "container": "mp4", "kind": "video" },
+        { "url": "https://media.claycraft.example/lessons/3/lesson3_360p.mp4", "format": "progressive", "container": "mp4", "kind": "video" }
+      ] }
+    },
+    {
+      "name": "videojs-data-setup",
+      "file": "videojs-data-setup.html",
+      "url": "https://www.lanternwalk.example/tour",
+      "expect": { "media": [
+        { "url": "https://stream.lanternwalk.example/tour/hls/playlist.m3u8", "format": "hls", "kind": "video" },
+        { "url": "https://stream.lanternwalk.example/tour/dash/manifest.mpd", "format": "dash", "kind": "video" }
+      ] }
+    },
+    {
+      "name": "brightcove-style-no-media-url",
+      "file": "brightcove-style.html",
+      "url": "https://www.marketdesk.example/video/quarterly-outlook",
+      "expect": { "needsBrowser": true }
+    },
+    {
+      "name": "hlsjs-loadsource",
+      "file": "hlsjs-loadsource.html",
+      "url": "https://www.millbrook.example/townhall",
+      "expect": { "media": [
+        { "url": "https://live.millbrook.example/townhall/master.m3u8?ch=1", "format": "hls", "kind": "video" }
+      ] }
+    },
+    {
+      "name": "inline-json-config",
+      "file": "inline-json-config.html",
+      "url": "https://www.greenline.example/episodes/2",
+      "expect": { "media": [
+        { "url": "https://vod.greenline.example/ep2/hls/master.m3u8", "format": "hls", "kind": "video" },
+        { "url": "https://vod.greenline.example/ep2/dash/stream.mpd", "format": "dash", "kind": "video" }
+      ] }
+    },
+    {
+      "name": "escaped-urls-in-json",
+      "file": "escaped-json-urls.html",
+      "url": "https://www.dunerace.example/onboard/stage-4",
+      "expect": { "media": [
+        { "url": "https://cdn.dunerace.example/onboard/stage4/master.m3u8", "format": "hls", "kind": "video" },
+        { "url": "https://cdn.dunerace.example/onboard/stage4/stage4_1080.mp4?sig=a1b2&exp=99", "format": "progressive", "container": "mp4", "kind": "video" }
+      ] }
+    },
+    {
+      "name": "audio-podcast",
+      "file": "audio-podcast.html",
+      "url": "https://slowroads.example/episodes/42",
+      "expect": { "media": [
+        { "url": "https://audio.slowroads.example/episodes/042-long-way-round.mp3", "format": "progressive", "container": "mp3", "kind": "audio" },
+        { "url": "https://audio.slowroads.example/episodes/042-long-way-round.m4a", "format": "progressive", "container": "mp4", "kind": "audio" }
+      ] }
+    },
+    {
+      "name": "drm-page-finds-the-manifest",
+      "file": "drm-page.html",
+      "url": "https://www.premierestream.example/watch/lighthouse",
+      "note": "Page reading finds the manifest; the DRM refusal happens when the manifest is fetched (manifests/fairplay-master.m3u8).",
+      "expect": { "media": [
+        { "url": "https://secure.premierestream.example/titles/lighthouse/master.m3u8", "format": "hls", "kind": "video" }
+      ] }
+    },
+    {
+      "name": "same-url-from-every-source-is-one-find",
+      "file": "dedupe.html",
+      "url": "https://www.hivehouse.example/videos/day-one",
+      "expect": { "media": [
+        { "url": "https://cdn.hivehouse.example/v/day-one.mp4", "format": "progressive", "container": "mp4", "kind": "video" }
+      ] }
+    },
+    {
+      "name": "blob-src-only",
+      "file": "mse-blob.html",
+      "url": "https://www.ferrylog.example/crossing",
+      "expect": { "needsBrowser": true }
+    },
+    {
+      "name": "youtube-host",
+      "file": "youtube-like.html",
+      "url": "https://www.youtube.com/watch?v=AbCdEf12345",
+      "expect": { "protectedSite": "YouTube" }
+    },
+    {
+      "name": "vimeo-host",
+      "file": "vimeo-like.html",
+      "url": "https://vimeo.com/123456789",
+      "expect": { "protectedSite": "Vimeo" }
+    },
+    {
+      "name": "netflix-host",
+      "file": "netflix-like.html",
+      "url": "https://www.netflix.com/title/81000001",
+      "expect": { "protectedSite": "Netflix" }
+    }
+  ],
+  "manifests": [
+    { "name": "hls-clear-master", "file": "manifests/clear-master.m3u8", "expect": { "drm": false } },
+    { "name": "hls-aes128-is-not-drm", "file": "manifests/aes128-media.m3u8", "expect": { "drm": false } },
+    { "name": "hls-fairplay-session-key", "file": "manifests/fairplay-master.m3u8", "expect": { "drm": true } },
+    { "name": "hls-sample-aes-media", "file": "manifests/sample-aes-media.m3u8", "expect": { "drm": true } },
+    { "name": "hls-widevine-keyformat", "file": "manifests/widevine-hls.m3u8", "expect": { "drm": true } },
+    { "name": "dash-clear", "file": "manifests/clear.mpd", "expect": { "drm": false } },
+    { "name": "dash-widevine-contentprotection", "file": "manifests/widevine.mpd", "expect": { "drm": true } },
+    { "name": "dash-playready-prefixed", "file": "manifests/playready-prefixed.mpd", "expect": { "drm": true } }
+  ],
+  "protectedHosts": [
+    { "url": "https://youtu.be/AbCdEf12345", "site": "YouTube" },
+    { "url": "https://m.youtube.com/watch?v=AbCdEf12345", "site": "YouTube" },
+    { "url": "https://player.vimeo.com/video/123456789", "site": "Vimeo" },
+    { "url": "https://www.disneyplus.com/video/abc", "site": "Disney+" },
+    { "url": "https://play.max.com/video/watch/abc", "site": "Max" },
+    { "url": "https://www.hulu.com/watch/abc", "site": "Hulu" },
+    { "url": "https://www.primevideo.com/detail/abc", "site": "Prime Video" },
+    { "url": "https://www.amazon.com/video/detail/abc", "site": "Prime Video" },
+    { "url": "https://www.amazon.com/gp/video/detail/abc", "site": "Prime Video" },
+    { "url": "https://tv.apple.com/us/show/abc", "site": "Apple TV" },
+    { "url": "https://www.peacocktv.com/watch/abc", "site": "Peacock" },
+    { "url": "https://www.paramountplus.com/shows/abc", "site": "Paramount+" },
+    { "url": "https://www.amazon.com/dp/B000000000", "site": null },
+    { "url": "https://www.apple.com/tv/", "site": null },
+    { "url": "https://notyoutube.com/watch?v=1", "site": null },
+    { "url": "https://vimeo.com.evil.example/123", "site": null },
+    { "url": "https://maxwell.example/video.mp4", "site": null }
+  ]
+}

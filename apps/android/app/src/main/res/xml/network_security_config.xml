@@ -5,8 +5,9 @@
   comes from HMAC request signing, crp-v1.md #1 and #4), Roku ECP is http on :8060, DLNA
   renderers are http SOAP, and the phone's own media server is http on the LAN (ADR 0010).
   Their addresses are arbitrary private IPs, so a per-domain allow-list is not possible.
-  Web media URLs the user casts are fetched by the receiver, not by this app; the app only
-  reads page metadata, preferring https when the user gives it.
+  Web media URLs the user casts are fetched by the receiver, not by this app; the app reads
+  pages and manifests (ADR 0011), shows pages in Find video, and relays a file for a DLNA TV
+  only when the site requires headers the TV can't send.
 -->
 <network-security-config>
     <base-config cleartextTrafficPermitted="true">

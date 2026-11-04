@@ -23,7 +23,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-enum class Screen { HOME, NOW_PLAYING, SETTINGS }
+enum class Screen { HOME, NOW_PLAYING, SETTINGS, FIND_VIDEO }
 
 /** One bottom sheet at a time. */
 @Immutable
@@ -37,6 +37,10 @@ sealed interface Sheet {
     data object Airplay : Sheet
 }
 
+/** Find video (ADR 0011 step 3) for [pageUrl], sending to [receiverId]. [nonce] gives each opening its own ViewModel. */
+@Immutable
+data class FindVideoRequest(val receiverId: String, val pageUrl: String, val enqueue: Boolean = false, val nonce: Long = System.nanoTime())
+
 /** Shared items waiting for the user to choose a TV. */
 @Immutable
 sealed interface PendingShare {
@@ -49,6 +53,7 @@ data class NavState(
     val sheet: Sheet? = null,
     val pending: PendingShare? = null,
     val message: UiText? = null,
+    val findVideo: FindVideoRequest? = null,
 ) {
     val screen: Screen get() = stack.last()
 }
@@ -103,9 +108,19 @@ class AppViewModel(private val incoming: IncomingRequests, private val session: 
         val s = _nav.value
         return when {
             s.sheet != null -> { _nav.update { it.copy(sheet = null) }; true }
-            s.stack.size > 1 -> { _nav.update { it.copy(stack = it.stack.dropLast(1)) }; true }
+            s.stack.size > 1 -> {
+                _nav.update { it.copy(stack = it.stack.dropLast(1), findVideo = if (it.screen == Screen.FIND_VIDEO) null else it.findVideo) }
+                true
+            }
             else -> false
         }
+    }
+
+    /** Opens Find video in place of the picker sheet; a shared link it came from is done with. */
+    fun openFindVideo(receiverId: String, pageUrl: String, enqueue: Boolean) = _nav.update {
+        val req = FindVideoRequest(receiverId, pageUrl, enqueue)
+        val stack = it.stack.filter { s -> s != Screen.FIND_VIDEO } + Screen.FIND_VIDEO
+        it.copy(stack = stack, sheet = null, pending = null, findVideo = req)
     }
 
     fun show(sheet: Sheet) = _nav.update { it.copy(sheet = sheet) }
@@ -114,7 +129,7 @@ class AppViewModel(private val incoming: IncomingRequests, private val session: 
     fun messageShown() = _nav.update { it.copy(message = null) }
 
     /** After media is sent: drop shared items and show now playing. */
-    fun onCastStarted() = _nav.update { it.copy(sheet = null, pending = null, stack = listOf(Screen.HOME, Screen.NOW_PLAYING)) }
+    fun onCastStarted() = _nav.update { it.copy(sheet = null, pending = null, findVideo = null, stack = listOf(Screen.HOME, Screen.NOW_PLAYING)) }
 }
 
 /** ViewModel from the process container without a DI framework. */

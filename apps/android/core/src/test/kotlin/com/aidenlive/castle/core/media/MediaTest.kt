@@ -118,18 +118,19 @@ class UrlResolverTest {
             <meta property="og:video:type" content="video/mp4">
             <script>window.location='https://evil.example/'</script>
             </head></html>"""
-        val r = UrlResolver.fromHtml("https://www.example.org/watch/1", html) as Resolution.Playable
-        assertEquals("https://cdn.example/v/sunset.mp4?s=1", r.draft.url)
-        assertEquals("Sunset & Waves", r.draft.title)
-        assertEquals("https://www.example.org/poster.jpg", r.draft.artworkUrl)
-        assertEquals(Container.MP4, r.draft.container)
+        val r = UrlResolver.fromHtml("https://www.example.org/watch/1", html) as Resolution.Found
+        val d = r.finds.single()
+        assertEquals("https://cdn.example/v/sunset.mp4?s=1", d.url)
+        assertEquals("Sunset & Waves", d.title)
+        assertEquals("https://www.example.org/poster.jpg", d.artworkUrl)
+        assertEquals(Container.MP4, d.container)
     }
 
     @Test
-    fun pageWithoutMediaGetsTheSpecMessage() {
-        val r = UrlResolver.fromResponse("https://www.example.org/", "text/html; charset=utf-8", "<html><head><title>Hi</title></head></html>") as Resolution.NotPlayable
-        assertEquals(Resolution.Reason.NO_MEDIA_ON_PAGE, r.reason)
-        assertEquals(UrlResolver.NO_MEDIA_MESSAGE, r.message)
+    fun pageWithoutMediaOffersFindVideo() {
+        val r = UrlResolver.fromResponse("https://www.example.org/", "text/html; charset=utf-8", "<html><head><title>Hi</title></head></html>") as Resolution.NeedsBrowser
+        assertEquals("https://www.example.org/", r.pageUrl)
+        assertEquals(UrlResolver.NEEDS_BROWSER_MESSAGE, r.message)
     }
 
     @Test

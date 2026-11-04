@@ -38,8 +38,15 @@ import java.io.IOException
 /**
  * UPnP AV / DLNA renderers. No native queue: the connection keeps an [AppQueue] and loads
  * the next item when the renderer stops at the end of one. Status is polled once a second.
+ *
+ * Renderers can't send request headers. A progressive web file that needs them (ADR 0011,
+ * Find video) goes through [relay]: the phone fetches it with the headers and serves it on
+ * the LAN. Streams (HLS/DASH) that need headers are refused before they get here.
  */
-class DlnaAdapter(@Suppress("unused") private val settings: SettingsRepository) : ReceiverAdapter {
+class DlnaAdapter(
+    @Suppress("unused") private val settings: SettingsRepository,
+    private val relay: (MediaItem) -> MediaItem = { it },
+) : ReceiverAdapter {
     override val protocol = Protocol.DLNA
 
     override suspend fun connect(endpoint: Endpoint, receiverName: String): Connection = withContext(Dispatchers.IO) {
@@ -51,7 +58,7 @@ class DlnaAdapter(@Suppress("unused") private val settings: SettingsRepository) 
             val client = DlnaClient(DlnaDevice.parse(res.text, location))
             // The connection provides the queue itself, so it advertises one.
             val caps = client.capabilities().copy(queue = true, seek = !client.quirks.seekUnsupported)
-            DlnaConnection(client, caps).also { it.start() }
+            DlnaConnection(client, caps, relay).also { it.start() }
         } catch (e: IOException) {
             throw AdapterException(AdapterException.Reason.UNREACHABLE, e.message, e)
         } catch (e: XmlException) {
@@ -60,7 +67,11 @@ class DlnaAdapter(@Suppress("unused") private val settings: SettingsRepository) 
     }
 }
 
-private class DlnaConnection(private val client: DlnaClient, override val capabilities: Capabilities) : Connection {
+private class DlnaConnection(
+    private val client: DlnaClient,
+    override val capabilities: Capabilities,
+    private val relay: (MediaItem) -> MediaItem,
+) : Connection {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val mutex = Mutex()
     private val queue = AppQueue()
@@ -160,7 +171,8 @@ private class DlnaConnection(private val client: DlnaClient, override val capabi
         state = PlaybackState.LOADING
         itemStartedAt = System.currentTimeMillis()
         runCatching { client.stop() } // many renderers refuse SetAVTransportURI while playing
-        client.load(item)
+        // The queue keeps the original item; the renderer gets the relayed URL when headers are needed.
+        client.load(if (item.headers.isEmpty()) item else relay(item))
         client.play()
     }
 

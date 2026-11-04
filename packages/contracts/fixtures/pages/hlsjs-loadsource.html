@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Town Hall Stream</title>
+  <script src="https://cdn.jsdelivr-like.example/npm/hls.js@1"></script>
+</head>
+<body>
+  <h1>Town Hall, live</h1>
+  <video id="v" controls muted></video>
+  <script>
+    const video = document.getElementById('v');
+    if (Hls.isSupported()) {
+      const hls = new Hls({ maxBufferLength: 30 });
+      hls.loadSource("https://live.millbrook.example/townhall/master.m3u8?ch=1");
+      hls.attachMedia(video);
+    } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+      video.src = 'https://live.millbrook.example/townhall/master.m3u8?ch=1';
+    }
+  </script>
+</body>
+</html>

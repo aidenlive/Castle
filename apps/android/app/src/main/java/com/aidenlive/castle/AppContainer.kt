@@ -7,6 +7,7 @@ import com.aidenlive.castle.data.adapters.CrpAdapter
 import com.aidenlive.castle.data.adapters.DlnaAdapter
 import com.aidenlive.castle.data.adapters.ReceiverAdapter
 import com.aidenlive.castle.data.adapters.RokuEcpLauncher
+import com.aidenlive.castle.data.browser.BrowserData
 import com.aidenlive.castle.data.discovery.CastRouteSource
 import com.aidenlive.castle.data.discovery.DiscoveryRepository
 import com.aidenlive.castle.data.discovery.NsdSource
@@ -60,10 +61,13 @@ class AppContainer(context: Context) {
     val mediaResolver = MediaResolver(app, mediaHost)
     val artwork = ArtworkLoader(app, mediaHost)
 
+    /** Find video's WebView data (ADR 0011), clearable in Settings. */
+    val browserData = BrowserData(app)
+
     private val adapters: Map<Protocol, ReceiverAdapter> = mapOf(
         Protocol.CRP to CrpAdapter(pairingStore, settings),
         Protocol.CAST to CastAdapter(app),
-        Protocol.DLNA to DlnaAdapter(settings),
+        Protocol.DLNA to DlnaAdapter(settings, relay = mediaHost::relayed),
     )
 
     val session = CastSession(app, appScope, adapters, mediaHost, settings)

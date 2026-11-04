@@ -195,4 +195,31 @@
     <string name="notif_title_fallback">Casting</string>
     <string name="notif_text">On %1$s</string>
     <string name="notif_serving">Sharing from this phone</string>
+    <!-- Find video and page reading (ADR 0011) -->
+    <string name="find_title">Find video</string>
+    <string name="find_open">Find video</string>
+    <string name="find_cast">Cast this</string>
+    <string name="find_empty_title">Press play on the video</string>
+    <string name="find_empty_body">Castle lists every video and audio stream this page plays. Start the video above, then cast it to %1$s from here.</string>
+    <plurals name="find_found">
+        <item quantity="one">%1$d stream found. Choose one to cast to %2$s.</item>
+        <item quantity="other">%1$d streams found. Choose one to cast to %2$s.</item>
+    </plurals>
+    <string name="find_protected_body">Open it in the site\'s own app and use its AirPlay or Chromecast button.</string>
+    <string name="find_headers_cast">%1$s uses Google Cast, which can\'t send the sign-in details this site requires. Choose another TV, such as a Roku with the Castle channel or a smart TV, to cast this video.</string>
+    <string name="find_headers_tv">%1$s can\'t get the sign-in details this stream needs. Choose a Roku with the Castle channel to cast it.</string>
+    <string name="picker_choose_version">This page has more than one video. Choose one:</string>
+    <string name="picker_choice_unsupported">%1$s may not play this one</string>
+    <string name="picker_needs_browser_title">Find the video in the page</string>
+    <string name="protected_open">Open %1$s</string>
+    <string name="stream_hls">Adaptive stream (HLS)</string>
+    <string name="stream_hls_audio">Audio stream (HLS)</string>
+    <string name="stream_dash">Adaptive stream (DASH)</string>
+    <string name="stream_video">%1$s video</string>
+    <string name="stream_video_height">%1$s video · %2$dp</string>
+    <string name="stream_audio">%1$s audio</string>
+    <string name="settings_browser">Find video</string>
+    <string name="settings_browser_body">Sign-ins and cookies from pages you open in Find video stay inside Castle until you clear them.</string>
+    <string name="settings_clear_browser">Clear browser data</string>
+    <string name="settings_browser_cleared">Browser data cleared</string>
 </resources>
