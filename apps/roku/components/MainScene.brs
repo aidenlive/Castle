@@ -50,11 +50,13 @@ sub init()
     m.confirmPanel.observeField("selected", "onConfirmSelected")
     m.settings.observeField("action", "onSettingsAction")
 
+    ' Create the server task before giving the player its bootId: setting bootId makes the
+    ' player publish status at once, and onPlayerStatus forwards it to m.crp synchronously.
     bootId = CrpBootId(CastleRandomHex())
-    m.player.bootId = bootId
     m.crp = CreateObject("roSGNode", "CrpServerTask")
     m.crp.bootId = bootId
     m.crp.receiverName = m.name
+    m.player.bootId = bootId
     m.crp.status = m.player.status
     m.crp.observeField("command", "onCrpCommand")
     m.crp.observeField("pairingRequest", "onPairingRequest")
@@ -104,6 +106,7 @@ sub onCrpCommand()
 end sub
 
 sub onPlayerStatus()
+    if m.crp = invalid then return
     m.crp.status = m.player.status
 end sub
 
@@ -122,7 +125,7 @@ end sub
 
 sub onPairCode()
     c = m.crp.pairCode
-    if c <> invalid and c.url <> invalid then m.qr.text = c.url
+    if c <> invalid and c.url <> invalid and m.qr <> invalid then m.qr.text = c.url
 end sub
 
 sub onQrImage()
