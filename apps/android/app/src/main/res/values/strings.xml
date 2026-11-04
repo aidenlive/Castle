@@ -222,4 +222,85 @@
     <string name="settings_browser_body">Sign-ins and cookies from pages you open in Find video stay inside Castle until you clear them.</string>
     <string name="settings_clear_browser">Clear browser data</string>
     <string name="settings_browser_cleared">Browser data cleared</string>
+
+    <!-- Looks (ADR 0013): Home, shared by Cinema, Signal and Gallery -->
+    <string name="home_title_cinema">Choose\na screen</string>
+    <string name="gallery_title">Screens</string>
+    <plurals name="home_count">
+        <item quantity="one">%d screen on your Wi-Fi</item>
+        <item quantity="other">%d screens on your Wi-Fi</item>
+    </plurals>
+    <plurals name="signal_title">
+        <item quantity="one">%d screen\naround you</item>
+        <item quantity="other">%d screens\naround you</item>
+    </plurals>
+    <string name="signal_title_listening">Listening\nfor screens</string>
+    <string name="signal_listening_caption">Listening</string>
+    <string name="home_scanning_body">TVs on this Wi-Fi appear here as Castle finds them.</string>
+    <string name="home_now_showing">Now showing · %1$s</string>
+    <string name="home_hero_caption">%1$s · %2$s</string>
+    <string name="home_kind_state">%1$s · %2$s</string>
+    <string name="home_kind_now_showing">%1$s · now showing %2$s</string>
+    <string name="home_add_short">Add</string>
+    <string name="action_cast">Cast</string>
+    <string name="action_pair">Pair</string>
+    <string name="action_open_channel">Open Castle</string>
+    <string name="action_why">Why not?</string>
+    <!-- "Cast to Living Room": the main button's spoken label. -->
+    <string name="action_on">%1$s to %2$s</string>
+
+    <!-- Receiver categories (ADR 0012: colour by meaning) -->
+    <string name="cat_roku">Roku</string>
+    <string name="cat_cast">Cast</string>
+    <string name="cat_airplay">AirPlay</string>
+    <string name="cat_dlna">DLNA</string>
+    <string name="cat_other">Device</string>
+
+    <!-- Now playing, per look -->
+    <string name="np_artwork">Artwork: %1$s</string>
+    <string name="np_from_phone">From your phone</string>
+    <string name="np_from_other">From another device</string>
+    <string name="np_index">%1$d of %2$d</string>
+    <string name="np_live_on">Live on %1$s</string>
+    <string name="np_time_of">%1$s of %2$s</string>
+    <string name="np_volume_value">%1$d percent</string>
+    <string name="np_nothing_body">Choose a screen, then something to play on it.</string>
+    <plurals name="np_queue_more">
+        <item quantity="one">Queue · %d more</item>
+        <item quantity="other">Queue · %d more</item>
+    </plurals>
+    <string name="picker_best">Best</string>
+
+    <!-- Settings › Appearance (ADR 0012, 0013) -->
+    <string name="settings_appearance">Appearance</string>
+    <string name="settings_look">Look</string>
+    <string name="settings_colour_note">Colour changes buttons, highlights and the mark. The app icon stays pink.</string>
+    <string name="look_cinema">Cinema</string>
+    <string name="look_cinema_feel">Dark, lit by what\'s playing</string>
+    <string name="look_signal">Signal</string>
+    <string name="look_signal_feel">The cast itself, in rings</string>
+    <string name="look_gallery">Gallery</string>
+    <string name="look_gallery_feel">Big type, light or dark</string>
+    <string name="a11y_selected">Selected</string>
+    <string name="color_pink">Pink</string>
+    <string name="color_red">Red</string>
+    <string name="color_orange">Orange</string>
+    <string name="color_amber">Amber</string>
+    <string name="color_yellow">Yellow</string>
+    <string name="color_lime">Lime</string>
+    <string name="color_green">Green</string>
+    <string name="color_emerald">Emerald</string>
+    <string name="color_teal">Teal</string>
+    <string name="color_cyan">Cyan</string>
+    <string name="color_sky">Sky</string>
+    <string name="color_blue">Blue</string>
+    <string name="color_indigo">Indigo</string>
+    <string name="color_violet">Violet</string>
+    <string name="color_purple">Purple</string>
+    <!-- Sample TVs in the look previews; never real devices. -->
+    <string name="preview_living_room">Living Room</string>
+    <string name="preview_bedroom">Bedroom</string>
+    <string name="preview_studio">Studio</string>
+    <string name="preview_sony">Sony Bravia</string>
+    <string name="preview_beach">Beach, July</string>
 </resources>

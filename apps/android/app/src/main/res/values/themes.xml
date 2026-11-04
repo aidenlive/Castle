@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Window theme only; Compose draws everything with CastleTheme. Edge-to-edge is enabled in MainActivity. -->
-    <style name="Theme.Castle" parent="android:Theme.Material.Light.NoActionBar">
+    <!-- Window theme only; Compose draws everything with CastleTheme. Edge-to-edge and the system-bar
+         icon colour follow the active look (MainActivity). The default look, Cinema, is dark. -->
+    <style name="Theme.Castle" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/castle_background</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>

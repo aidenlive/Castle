@@ -23,6 +23,8 @@ import com.aidenlive.castle.R
 import com.aidenlive.castle.container
 import com.aidenlive.castle.core.crp.PlaybackState
 import com.aidenlive.castle.data.session.SessionState
+import com.aidenlive.castle.ui.theme.CastlePrimaryOptions
+import androidx.compose.ui.graphics.toArgb
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import android.media.session.PlaybackState as PlatformPlaybackState
@@ -151,8 +153,12 @@ class CastleSessionService : LifecycleService() {
                 append(getString(R.string.notif_serving))
             }
         }
+        // The accent follows the person's primary colour (ADR 0012); the small icon is the monochrome mark.
+        val accent = (CastlePrimaryOptions.light[applicationContext.container.appearance.current.primary]
+            ?: CastlePrimaryOptions.light.getValue(CastlePrimaryOptions.DEFAULT)).primary.toArgb()
         return Notification.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
+            .setColor(accent)
             .setContentTitle(title)
             .setContentText(text)
             .setContentIntent(open)

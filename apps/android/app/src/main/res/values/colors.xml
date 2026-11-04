@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Mirrors CastleColors.light.background / primary for the window and launcher icon. -->
-    <color name="castle_background">#F3F3F3</color>
-    <color name="castle_primary">#1E59CD</color>
-    <color name="castle_on_primary">#FCFCFC</color>
+    <!-- Window background before Compose draws: neutral-950, the default look (Cinema) is always dark. -->
+    <color name="castle_background">#000000</color>
+    <!-- Launcher icon (packages/design/brand): pink-400 mark on neutral-950. The store icon stays pink
+         whatever primary a person chooses (ADR 0012). Mirrors CastlePalette; not used by Compose. -->
+    <color name="castle_icon_background">#000000</color>
+    <color name="castle_icon_mark">#FB64B6</color>
 </resources>

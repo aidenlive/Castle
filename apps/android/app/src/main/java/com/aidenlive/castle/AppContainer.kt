@@ -25,6 +25,7 @@ import com.aidenlive.castle.data.pairing.PairingStore
 import com.aidenlive.castle.data.permission.LocalNetworkAccess
 import com.aidenlive.castle.data.serve.LocalMediaHost
 import com.aidenlive.castle.data.session.CastSession
+import com.aidenlive.castle.data.settings.AppearanceRepository
 import com.aidenlive.castle.data.settings.SettingsRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -38,6 +39,9 @@ class AppContainer(context: Context) {
     val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     val settings = SettingsRepository(app)
+
+    /** Look and primary colour (ADR 0012, 0013), read by the theme and the media notification. */
+    val appearance = AppearanceRepository(app, appScope)
     val network = NetworkMonitor(app, appScope)
     val localNetworkAccess = LocalNetworkAccess(app, settings)
     val pairingStore: PairingStore = DataStorePairingStore(app, KeystoreCipher())

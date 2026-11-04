@@ -29,6 +29,9 @@ Nothing below has been compiled or run. Each is first exercised by CI or by a de
 | iOS `CastleKit` `swift test` and the app build (53 Swift files parse with tree-sitter; no type check) | `.github/workflows/ios.yml` on macos-15 |
 | Google Cast iOS adapter (behind `#if canImport(GoogleCast)`) | Integrating the Cast SDK; it is not compiled in CI |
 | Roku sockets, `roHMAC`/`roEVPDigest`, Video node behaviour, SSDP port 1900 shared with the OS responder | Side-load + `make e2e HOST=<roku>` |
+| Android `:app` looks rebuild (type-checked against API stubs, 0 errors; not built with AGP) and Find video | Android Studio build, device pass |
+| iOS looks rebuild and Find video (syntax-checked only) | Xcode build, device pass |
+| Roku looks, bundled fonts, tinted 9-patch images, idle motion on a low-end Roku | Side-load; console on first launch |
 | Every flow in the hardware matrix | [Hardware testing](../docs/guides/hardware-testing.md) |
 
 ## Open
@@ -47,6 +50,9 @@ Nothing below has been compiled or run. Each is first exercised by CI or by a de
 | Session restore after Android process death (spec F5) | Android | Re-attach works only while the process lives |
 | iOS share extension cannot open the app | iOS | Items wait in the app group until Castle opens |
 | iOS lock-screen controls only for AirPlay; Live Activity not built | iOS | v1.1 |
+| Android uses system fonts, not DM Sans / JetBrains Mono (Roku and the site bundle them) | Android | Bundle the OFL fonts in `res/font` |
+| Look sizes (display type, margins) live in look code, not tokens | Design | Add a `looks` block to tokens.json and generate them |
+| Phone → TV sync of look and colour | Protocol | Additive CRP command after v1 |
 | DLNA quirk table is empty | Engineering | Fill from hardware testing |
 
 ## Jobs

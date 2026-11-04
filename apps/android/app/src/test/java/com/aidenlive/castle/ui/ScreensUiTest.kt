@@ -1,7 +1,11 @@
 package com.aidenlive.castle.ui
 
 import android.app.Application
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -9,15 +13,20 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.aidenlive.castle.R
+import com.aidenlive.castle.core.crp.PlaybackState
 import com.aidenlive.castle.core.receiver.Protocol
 import com.aidenlive.castle.core.receiver.ReceiverKind
+import com.aidenlive.castle.data.settings.Look
 import com.aidenlive.castle.ui.common.UiText
 import com.aidenlive.castle.ui.home.HomeScreen
 import com.aidenlive.castle.ui.home.HomeUiState
 import com.aidenlive.castle.ui.home.ReceiverRowUi
 import com.aidenlive.castle.ui.home.RowState
+import com.aidenlive.castle.ui.nowplaying.NowPlayingScreen
+import com.aidenlive.castle.ui.nowplaying.NowPlayingUi
 import com.aidenlive.castle.ui.pairing.PairUi
 import com.aidenlive.castle.ui.pairing.PairingContent
+import com.aidenlive.castle.ui.settings.AppearanceSection
 import com.aidenlive.castle.ui.theme.CastleTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -26,17 +35,20 @@ import org.junit.runner.RunWith
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
-/** Compose UI tests for the main journeys' states (architecture.md, Testing strategy). */
+/** Compose UI tests for the main journeys' states (architecture.md, Testing strategy), in every look (ADR 0013). */
 @RunWith(AndroidJUnit4::class)
-@Config(sdk = [35], application = Application::class)
+@Config(sdk = [35], application = Application::class, qualifiers = "w411dp-h891dp")
 class ScreensUiTest {
     @get:Rule
     val compose = createComposeRule()
 
     private fun str(id: Int, vararg args: Any) = RuntimeEnvironment.getApplication().getString(id, *args)
 
-    private fun home(state: HomeUiState, onRow: (ReceiverRowUi) -> Unit = {}, onAdd: () -> Unit = {}) = compose.setContent {
-        CastleTheme(dark = false) {
+    private val roku = ReceiverRowUi("roku:1", "Living Room", ReceiverKind.ROKU, RowState.PAIRED, Protocol.CRP)
+    private val tv = ReceiverRowUi("upnp:2", "Bedroom TV", ReceiverKind.TV, RowState.NEEDS_PAIRING, Protocol.DLNA)
+
+    private fun home(state: HomeUiState, look: Look = Look.CINEMA, onRow: (ReceiverRowUi) -> Unit = {}, onAdd: () -> Unit = {}) = compose.setContent {
+        CastleTheme(look = look) {
             HomeScreen(
                 state = state, pending = null, onRefresh = {}, onRow = onRow, onAddByAddress = onAdd, onSettings = {},
                 onOpenNowPlaying = {}, onClearPending = {}, onAllowLan = {}, onOpenAppSettings = {}, onOpenWifi = {},
@@ -45,17 +57,32 @@ class ScreensUiTest {
     }
 
     @Test
-    fun receiversAreGroupedAndTappable() {
+    fun cinemaShowsTheHeroAndNearbyTvsAndTapsReachTheRow() {
         val tapped = mutableListOf<String>()
-        val roku = ReceiverRowUi("roku:1", "Living Room", ReceiverKind.ROKU, RowState.PAIRED, Protocol.CRP)
-        val tv = ReceiverRowUi("upnp:2", "Bedroom TV", ReceiverKind.TV, RowState.NEEDS_PAIRING, Protocol.DLNA)
         home(HomeUiState(ready = listOf(roku), nearby = listOf(tv)), onRow = { tapped += it.id })
-        compose.onNodeWithText(str(R.string.home_section_ready).uppercase()).assertIsDisplayed()
-        compose.onNodeWithText(str(R.string.home_section_nearby).uppercase()).assertIsDisplayed()
+        compose.onNodeWithText(str(R.string.home_section_nearby).uppercase()).assertExists()
+        compose.onNodeWithContentDescription(str(R.string.receiver_row_description, "Bedroom TV", str(R.string.kind_tv), str(R.string.state_needs_pairing))).assertExists()
         val description = str(R.string.receiver_row_description, "Living Room", str(R.string.kind_roku), str(R.string.state_paired))
         compose.onNodeWithContentDescription(description).performClick()
         assertEquals(listOf("roku:1"), tapped)
     }
+
+    private fun selectThenCast(look: Look) {
+        val tapped = mutableListOf<String>()
+        home(HomeUiState(ready = listOf(roku), nearby = listOf(tv)), look = look, onRow = { tapped += it.id })
+        val bedroom = str(R.string.receiver_row_description, "Bedroom TV", str(R.string.kind_tv), str(R.string.state_needs_pairing))
+        compose.onNodeWithContentDescription(bedroom).performClick().assertIsSelected()
+        // Choosing only selects; the main button acts on the selection ("Pair" for this TV).
+        assertEquals(emptyList<String>(), tapped)
+        compose.onNodeWithText(str(R.string.action_pair)).performClick()
+        assertEquals(listOf("upnp:2"), tapped)
+    }
+
+    @Test
+    fun signalSelectsATvOnTheRingsThenCastsToIt() = selectThenCast(Look.SIGNAL)
+
+    @Test
+    fun gallerySelectsARowThenCastsToIt() = selectThenCast(Look.GALLERY)
 
     @Test
     fun emptyStateNamesCausesAndOffersAddByAddress() {
@@ -77,6 +104,46 @@ class ScreensUiTest {
         compose.onNodeWithText(str(R.string.offline_title)).assertIsDisplayed()
         compose.onNodeWithText(str(R.string.lan_title)).assertExists()
         compose.onNodeWithText(str(R.string.lan_allow)).assertExists()
+    }
+
+    @Test
+    fun nowPlayingHasLabelledTransportInEveryLook() {
+        var look by mutableStateOf(Look.CINEMA)
+        var paused = 0
+        compose.setContent {
+            CastleTheme(look = look) {
+                NowPlayingScreen(
+                    state = NowPlayingUi(
+                        active = true, receiverId = "roku:1", receiverName = "Living Room", title = "Beach, July",
+                        state = PlaybackState.PLAYING, positionMs = 504_000, durationMs = 1_325_000, canSeek = true, protocol = Protocol.CRP,
+                    ),
+                    onBack = {}, onPlayPause = { paused++ }, onBack10 = {}, onForward30 = {}, onSeek = {}, onPrevious = {}, onNext = {},
+                    onStop = {}, onQueue = {}, onSubtitles = {}, onVolume = {}, onAdd = {}, onDismissError = {},
+                )
+            }
+        }
+        for ((i, l) in Look.entries.withIndex()) {
+            look = l
+            compose.waitForIdle()
+            compose.onNodeWithText("Beach, July").assertExists()
+            compose.onNodeWithContentDescription(str(R.string.np_position)).assertExists()
+            compose.onNodeWithContentDescription(str(R.string.np_pause)).performClick()
+            assertEquals(i + 1, paused)
+        }
+    }
+
+    @Test
+    fun colourSwatchesAreNamedAndSelectable() {
+        var primary by mutableStateOf("pink")
+        compose.setContent {
+            CastleTheme {
+                AppearanceSection(look = Look.CINEMA, primary = primary, onLook = {}, onPrimary = { primary = it })
+            }
+        }
+        compose.onNodeWithContentDescription(str(R.string.color_pink)).assertIsSelected()
+        compose.onNodeWithContentDescription(str(R.string.color_teal)).performClick()
+        assertEquals("teal", primary)
+        compose.onNodeWithContentDescription(str(R.string.color_teal)).assertIsSelected()
     }
 
     @Test

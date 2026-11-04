@@ -17,11 +17,13 @@ import com.aidenlive.castle.data.network.NetworkStatus
 import com.aidenlive.castle.data.permission.LocalNetworkAccess
 import com.aidenlive.castle.data.session.CastSession
 import com.aidenlive.castle.data.session.SessionState
+import com.aidenlive.castle.data.settings.SettingsRepository
 import com.aidenlive.castle.ui.common.UiText
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -42,7 +44,16 @@ data class HomeUiState(
     val offline: Boolean = false,
     val lan: LocalNetworkAccess.State = LocalNetworkAccess.State.NOT_REQUIRED,
     val nowPlayingOn: String? = null,
-)
+    /** The receiver that is casting, and the title and id of what is on it (Cinema's hero card shows them). */
+    val playingReceiverId: String? = null,
+    val playingTitle: String? = null,
+    val playingItemId: String? = null,
+    /** The TV last chosen to cast to: the hero when nothing is playing. */
+    val lastReceiverId: String? = null,
+) {
+    /** Every receiver, usable ones first. */
+    val all: List<ReceiverRowUi> get() = ready + nearby
+}
 
 @Immutable
 sealed interface AddAddressState {
@@ -60,15 +71,19 @@ class HomeViewModel(
     network: NetworkMonitor,
     private val lanAccess: LocalNetworkAccess,
     session: CastSession,
+    /** Remembers the last TV chosen; optional so tests can leave it out. */
+    private val settings: SettingsRepository? = null,
 ) : ViewModel() {
     private val _address = MutableStateFlow<AddAddressState>(AddAddressState.Idle)
     val address: StateFlow<AddAddressState> = _address
 
     val state: StateFlow<HomeUiState> = combine(
-        discovery.receivers, discovery.scan, network.status, lanAccess.state, session.state,
-    ) { receivers, scan, net, lan, s ->
-        build(receivers, scan, net, lan, s)
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeUiState(scanning = true))
+        combine(discovery.receivers, discovery.scan, network.status, lanAccess.state, session.state) { receivers, scan, net, lan, s ->
+            build(receivers, scan, net, lan, s)
+        },
+        settings?.lastReceiverId ?: flowOf(null),
+    ) { ui, last -> ui.copy(lastReceiverId = last) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeUiState(scanning = true))
 
     private fun build(receivers: List<Receiver>, scan: ScanState, net: NetworkStatus, lan: LocalNetworkAccess.State, s: SessionState): HomeUiState {
         val playingId = (s as? SessionState.Active)?.receiverId
@@ -103,6 +118,9 @@ class HomeViewModel(
             offline = offline,
             lan = lan,
             nowPlayingOn = (s as? SessionState.Active)?.receiverName,
+            playingReceiverId = playingId,
+            playingTitle = (s as? SessionState.Active)?.status?.currentItem?.title,
+            playingItemId = (s as? SessionState.Active)?.status?.currentItem?.id,
         )
     }
 
@@ -115,6 +133,12 @@ class HomeViewModel(
             lanAccess.onRequestResult(granted)
             if (granted) discovery.refresh()
         }
+    }
+
+    /** The person chose [row] to cast to: remembered for the next visit's hero card. */
+    fun onChosen(row: ReceiverRowUi) {
+        val store = settings ?: return
+        viewModelScope.launch { store.setLastReceiverId(row.id) }
     }
 
     fun actionFor(row: ReceiverRowUi): RowAction = when (row.state) {

@@ -126,7 +126,59 @@ CASTLE_SIM=1 apps/android/tools/local-core-test/run.sh  # plus the CRP end-to-en
 </tr>
 </tbody></table>
 </div>
-<p>UI (<code>ui.*</code>): one activity (<code>MainActivity</code>), state-driven navigation in <code>AppViewModel</code>, screens Home, Now Playing, Settings, and sheets for pairing, media picking, add-by-address, queue and subtitles. Every screen has a ViewModel exposing one immutable <code>StateFlow</code>, collected with <code>collectAsStateWithLifecycle</code>. <code>ui.theme.Theme</code> maps the generated <code>CastleTokens.kt</code> onto Material 3 (light and dark, dynamic colour off). Compact width shows one screen; medium and expanded widths show the device list beside Now Playing or Settings.</p>
+<p>UI (<code>ui.*</code>): one activity (<code>MainActivity</code>), state-driven navigation in <code>AppViewModel</code>, screens Home, Now Playing, Settings, Find video, and sheets for pairing, media picking, add-by-address, queue and subtitles. Every screen has a ViewModel exposing one immutable <code>StateFlow</code>, collected with <code>collectAsStateWithLifecycle</code>. Compact width shows one screen at a time; medium and expanded widths show the device list beside Now Playing or Settings.</p>
+<h3 id="appearance-looks-and-colour-adr-0012-0013">Appearance: looks and colour (ADR 0012, 0013)</h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>State</td>
+<td><code>data.settings.AppearanceRepository</code>: <code>Look { CINEMA, SIGNAL, GALLERY }</code> and the primary family, in their own DataStore file (<code>appearance</code>), exposed as <code>StateFlow&lt;Appearance?&gt;</code> (null only until first read). <code>AppContainer.appearance</code></td>
+</tr>
+<tr>
+<td>Theme</td>
+<td><code>ui.theme.Theme</code>: <code>CastleTheme(look, primary, dark?)</code>. Cinema and Signal are always dark, Gallery follows the system. Colours are <code>CastleColors.light/dark.withPrimary(CastlePrimaryOptions…[family])</code>; Material 3 slots are mapped from them. Provides <code>LocalLook</code>, <code>LocalLookStyle</code> (radii, screen-title type, caption style, control style: glass / outline / framed, hairlines) and <code>LocalReducedMotion</code></td>
+</tr>
+<tr>
+<td>Switching</td>
+<td><code>ui.components.AppearanceCrossfade</code> (in <code>MainActivity</code>): the app is recorded into a <code>GraphicsLayer</code>; on a change the last frame is captured (<code>toImageBitmap</code>), the new look composes underneath and the frame fades out. The app is composed once, so scroll position and screen state survive. <code>MainActivity</code> also switches the system-bar icon style with the look</td>
+</tr>
+<tr>
+<td>Settings › Appearance</td>
+<td><code>ui.settings.AppearanceSection</code>: three look cards, each a live miniature of the real Home of that look (scaled 390 × 844 dp, font scale pinned, sample TVs), and the fifteen colour swatches (radio semantics: &quot;Pink, selected&quot;)</td>
+</tr>
+<tr>
+<td>Signature screens</td>
+<td>One implementation per look: <code>ui.home.CinemaHome</code>, <code>SignalHome</code>, <code>GalleryHome</code>; <code>ui.nowplaying.CinemaNowPlaying</code>, <code>SignalNowPlaying</code>, <code>GalleryNowPlaying</code>. <code>HomeScreen</code> / <code>NowPlayingScreen</code> dispatch on <code>LocalLook</code> with one shared state and action set. Pixel reference: <code>docs/design/looks/*.dc.html</code></td>
+</tr>
+<tr>
+<td>Everything else</td>
+<td>One implementation styled by the look: pairing, picker (sources, link chooser), add by address, Find video, queue, subtitles, settings, snackbars, sheets</td>
+</tr>
+<tr>
+<td>Components</td>
+<td><code>ui.components</code>: <code>CastleButton</code> (primary / secondary / ghost / on-inverse / danger, 52 dp, full radius, press scale), <code>CastleIconButton</code>, <code>CastleRoundButton</code>, <code>WordButton</code>, <code>CastleCard</code>, <code>CastleChip</code>, <code>CategoryBadge</code> (Roku violet, Cast teal, AirPlay sky, DLNA orange), <code>CastleNotice</code>, <code>Caption</code>, <code>NumberCell</code>, <code>Hairline</code>, <code>CastleTextField</code>, <code>CastleSheet</code>, <code>CastleSnackbarHost</code>, <code>ScreenTopBar</code>, <code>ScrubBar</code> (bar or hairline; adjustable for TalkBack), <code>RingScrubber</code> (Signal&#39;s draggable arc), <code>StatePanel</code> / <code>StateIllustration</code> (empty, offline, permission, discovering, nothing playing), <code>CastleMark</code>, <code>Artwork</code> / <code>GeneratedArtwork</code></td>
+</tr>
+<tr>
+<td>Artwork</td>
+<td>Real thumbnails or artwork from <code>ArtworkLoader</code>; otherwise <code>GeneratedArtwork</code>, a flat geometric picture from <code>CastlePalette</code>, deterministic from the item (or receiver) id. Cinema&#39;s backdrop and glows use <code>Modifier.blur</code> on Android 12+ and radial gradients below (<code>blurAvailable</code>, also off under Robolectric)</td>
+</tr>
+<tr>
+<td>Motion</td>
+<td>TVs appear with a short stagger (<code>staggerIn</code>); the tapped TV&#39;s card is a shared element into Now Playing (<code>SharedTransitionLayout</code> around the compact screen stack, <code>receiverSharedBounds</code>); controls scale when pressed; <code>CONFIRM</code> haptic on Cast and on a successful pair (a short success moment before the picker), <code>CLOCK_TICK</code> while scrubbing. With <code>ANIMATOR_DURATION_SCALE == 0</code> screens cross-fade and the shared element, stagger movement, springs and pulses are off</td>
+</tr>
+<tr>
+<td>Icon</td>
+<td>Adaptive icon: background <code>neutral-950</code>, foreground the brand mark in pink-400 (66 dp of the 108 dp canvas), monochrome layer from <code>mark-knockout</code>. The signal is cut out as outlines with <code>evenOdd</code>, so the same path serves the foreground, the monochrome layer, the notification small icon and <code>CastleMark</code> (verified pixel-identical to <code>mark.svg</code>). The notification accent follows the chosen primary; the store icon stays pink</td>
+</tr>
+</tbody></table>
+</div>
+<p>No new dependencies: all of this is Compose BOM 2025.09.00 (foundation, animation, ui, material3) already in the catalog. Fonts are the platform&#39;s (the references&#39; DM Sans and JetBrains Mono would need downloadable fonts or bundled files).</p>
+<p><strong>Verification status of the UI.</strong> The <code>:app</code> UI layer has not been compiled with the Android Gradle plugin in the authoring sandbox. It was type-checked with <code>kotlinc</code> 2.2.21 against hand-written stubs of the Compose, AndroidX and data-layer APIs it uses (frontend clean, including <code>ScreensUiTest</code>), which catches unresolved references, imports, named arguments, types and opt-ins, but not Compose-compiler rules or differences between the stubs and the real libraries. The first Android Studio build is the real check.</p>
 <p>Dependencies are wired by hand in <code>AppContainer</code> (no DI framework).</p>
 <h3 id="finding-video-in-web-pages-adr-0011">Finding video in web pages (ADR 0011)</h3>
 <p><a href="../decisions/0011-find-every-playable-video.html">ADR 0011</a> in three steps, stopping at the first that finds media. Known protected hosts (<code>core.media.ProtectedSites</code>: YouTube, Vimeo, Netflix, Disney+, Max, Hulu, Prime Video, Apple TV, Peacock, Paramount+) are decided first: &quot;<Site> plays only in its own app…&quot; with <strong>Open <Site></strong> (an <code>ACTION_VIEW</code> of the link, so the site&#39;s app takes it when installed).</p>
@@ -272,7 +324,19 @@ CASTLE_SIM=1 apps/android/tools/local-core-test/run.sh  # plus the CRP end-to-en
 </tr>
 <tr>
 <td>Accessibility</td>
-<td>TalkBack reads every row and control; the scrubber is adjustable and speaks time; font scale 200% truncates no actions; all targets at least 48 dp; dark theme</td>
+<td>TalkBack reads every row and control; the scrubber (and Signal&#39;s ring) is adjustable and speaks time; font scale 200% truncates no actions; all targets at least 48 dp; each look; colour swatches read &quot;<colour>, selected&quot;</td>
+</tr>
+<tr>
+<td>Looks</td>
+<td>Settings › Appearance: each look card shows a live miniature; choosing a look or colour applies at once with a cross-fade and keeps the scroll position; Gallery follows the system theme, Cinema and Signal stay dark; status-bar icons stay readable in each</td>
+</tr>
+<tr>
+<td>Motion</td>
+<td>TVs fade and rise in as found; tapping a TV and casting grows its card into Now Playing; haptic on Cast and on pairing; with animations off (Developer options › Animator duration scale off) everything cross-fades</td>
+</tr>
+<tr>
+<td>Icon</td>
+<td>Launcher icon (round, squircle, themed/monochrome on Android 13+), notification small icon</td>
 </tr>
 <tr>
 <td>Adaptive</td>

@@ -9,6 +9,7 @@ import com.aidenlive.castle.core.crp.Kind
 import com.aidenlive.castle.core.crp.PlaybackState
 import com.aidenlive.castle.core.crp.RepeatMode
 import com.aidenlive.castle.core.crp.TextTrack
+import com.aidenlive.castle.core.receiver.Protocol
 import com.aidenlive.castle.data.adapters.LinkState
 import com.aidenlive.castle.data.media.ArtworkLoader
 import com.aidenlive.castle.data.session.CastSession
@@ -32,7 +33,15 @@ data class QueueRowUi(val id: String, val title: String, val kind: Kind, val cur
 @Immutable
 data class NowPlayingUi(
     val active: Boolean = false,
+    /** The receiver's id: ties Now Playing to its card on Home (shared-element transition). */
+    val receiverId: String? = null,
     val receiverName: String = "",
+    /** How the receiver is reached; gives the category badge (Roku, Cast, DLNA). */
+    val protocol: Protocol? = null,
+    /** The current item's id: seeds generated artwork when the item has none. */
+    val itemId: String? = null,
+    /** 0-based position of the current item in the queue. */
+    val queueIndex: Int? = null,
     val title: String? = null,
     val subtitle: String? = null,
     val kind: Kind? = null,
@@ -58,6 +67,9 @@ data class NowPlayingUi(
 ) {
     val playing: Boolean get() = state == PlaybackState.PLAYING || state == PlaybackState.BUFFERING || state == PlaybackState.LOADING
     val buffering: Boolean get() = state == PlaybackState.BUFFERING || state == PlaybackState.LOADING
+
+    /** Seed for generated artwork: the item, else the receiver. */
+    val artSeed: String get() = itemId ?: receiverId ?: receiverName
 }
 
 class NowPlayingViewModel(private val session: CastSession, private val artworkLoader: ArtworkLoader) : ViewModel() {
@@ -105,7 +117,11 @@ class NowPlayingViewModel(private val session: CastSession, private val artworkL
         val queue = st?.queue.orEmpty()
         return NowPlayingUi(
             active = true,
+            receiverId = a.receiverId,
             receiverName = a.receiverName,
+            protocol = a.protocol,
+            itemId = item?.id,
+            queueIndex = index,
             title = item?.title,
             subtitle = item?.subtitle,
             kind = item?.kind,

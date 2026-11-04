@@ -57,6 +57,13 @@ class SettingsRepository(private val context: Context) {
         store.edit { it[PHOTO_SECONDS] = seconds.coerceIn(2, 600) }
     }
 
+    /** The TV last chosen to cast to: Cinema's hero card when nothing is playing (ADR 0013). */
+    val lastReceiverId: Flow<String?> = store.data.map { it[LAST_RECEIVER] }
+
+    suspend fun setLastReceiverId(id: String) {
+        store.edit { it[LAST_RECEIVER] = id }
+    }
+
     suspend fun localNetworkRequested(): Boolean = store.data.first()[LAN_REQUESTED] ?: false
 
     suspend fun markLocalNetworkRequested() {
@@ -75,5 +82,6 @@ class SettingsRepository(private val context: Context) {
         private val SENDER_NAME = stringPreferencesKey("sender_name")
         private val PHOTO_SECONDS = intPreferencesKey("photo_seconds")
         private val LAN_REQUESTED = booleanPreferencesKey("local_network_requested")
+        private val LAST_RECEIVER = stringPreferencesKey("last_receiver_id")
     }
 }

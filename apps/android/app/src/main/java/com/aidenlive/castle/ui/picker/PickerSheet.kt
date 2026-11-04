@@ -7,24 +7,22 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.DrawableRes
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -34,25 +32,42 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aidenlive.castle.R
 import com.aidenlive.castle.core.media.UrlResolver
 import com.aidenlive.castle.ui.PendingShare
-import com.aidenlive.castle.ui.common.Notice
-import com.aidenlive.castle.ui.common.NoticeTone
 import com.aidenlive.castle.ui.common.resolve
-import com.aidenlive.castle.ui.theme.CastleSpace
+import com.aidenlive.castle.ui.components.ButtonKind
+import com.aidenlive.castle.ui.components.Caption
+import com.aidenlive.castle.ui.components.CastleButton
+import com.aidenlive.castle.ui.components.CastleCard
+import com.aidenlive.castle.ui.components.CastleNotice
+import com.aidenlive.castle.ui.components.CastleTextField
+import com.aidenlive.castle.ui.components.Hairline
+import com.aidenlive.castle.ui.components.LoadingLine
+import com.aidenlive.castle.ui.components.NoticeTone
+import com.aidenlive.castle.ui.components.NumberCell
+import com.aidenlive.castle.ui.components.SheetTitle
+import com.aidenlive.castle.ui.theme.CastleThemeExt
 
+/** Sheet content (inside CastleSheet): choose what to cast — photos, files or a link. */
 @Composable
 fun PickerSheet(
     vm: PickerViewModel,
@@ -103,6 +118,7 @@ fun PickerSheet(
 
 private const val MAX_ITEMS = 100
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun PickerContent(
     state: PickerUi,
@@ -117,139 +133,177 @@ fun PickerContent(
     onFindVideo: (String) -> Unit = {},
     onOpenSite: (String) -> Unit = {},
 ) {
-    Column(
-        Modifier.padding(horizontal = CastleSpace.s5).padding(bottom = CastleSpace.s7),
-        verticalArrangement = Arrangement.spacedBy(CastleSpace.s4),
-    ) {
-        Text(stringResource(R.string.picker_title, state.name), style = MaterialTheme.typography.headlineSmall)
+    val c = CastleThemeExt.colors
+    Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
+        SheetTitle(stringResource(R.string.picker_title, state.name))
         when (state) {
             is PickerUi.Choose -> Choose(state, onPhotos, onFiles, onLink, onFindVideo)
             is PickerUi.Choices -> {
-                Text(stringResource(R.string.picker_choose_version), style = MaterialTheme.typography.titleMedium)
-                state.choices.forEachIndexed { i, c ->
-                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                        Column(Modifier.weight(1f).padding(end = CastleSpace.s3)) {
-                            Text(c.label.resolve(), style = MaterialTheme.typography.bodyLarge)
-                            Text(
-                                if (c.playsHere) c.detail else stringResource(R.string.picker_choice_unsupported, state.name),
-                                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1,
-                            )
-                        }
-                        if (c.playsHere) {
-                            Button(onClick = { onChoose(i) }, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.link_play)) }
-                        } else {
-                            OutlinedButton(onClick = { onChoose(i) }, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.link_play)) }
-                        }
+                Text(stringResource(R.string.picker_choose_version), color = c.textSecondary, fontSize = 16.sp)
+                Column(verticalArrangement = Arrangement.spacedBy(if (CastleThemeExt.style.hairlines) 0.dp else 10.dp)) {
+                    state.choices.forEachIndexed { i, choice ->
+                        ChoiceRow(i, choice, state.name, onChoose)
                     }
                 }
-                OutlinedButton(onClick = onBack, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.back)) }
+                CastleButton(stringResource(R.string.back), onBack, kind = ButtonKind.SECONDARY)
             }
             is PickerUi.NeedsBrowser -> {
-                Notice(stringResource(R.string.picker_needs_browser_title), UrlResolver.NEEDS_BROWSER_MESSAGE, NoticeTone.INFO)
-                Row(horizontalArrangement = Arrangement.spacedBy(CastleSpace.s2)) {
-                    Button(onClick = { onFindVideo(state.pageUrl) }, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.find_open)) }
-                    OutlinedButton(onClick = onBack, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.back)) }
+                CastleNotice(stringResource(R.string.picker_needs_browser_title), UrlResolver.NEEDS_BROWSER_MESSAGE, NoticeTone.INFO)
+                Actions {
+                    CastleButton(stringResource(R.string.find_open), { onFindVideo(state.pageUrl) })
+                    CastleButton(stringResource(R.string.back), onBack, kind = ButtonKind.SECONDARY)
                 }
             }
             is PickerUi.ProtectedSite -> {
-                Notice(state.message, null, NoticeTone.WARNING)
-                Row(horizontalArrangement = Arrangement.spacedBy(CastleSpace.s2)) {
-                    Button(onClick = { onOpenSite(state.url) }, modifier = Modifier.heightIn(min = 48.dp)) {
-                        Text(stringResource(R.string.protected_open, state.siteName))
-                    }
-                    OutlinedButton(onClick = onBack, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.back)) }
+                CastleNotice(state.message, null, NoticeTone.WARNING)
+                Actions {
+                    CastleButton(stringResource(R.string.protected_open, state.siteName), { onOpenSite(state.url) })
+                    CastleButton(stringResource(R.string.back), onBack, kind = ButtonKind.SECONDARY)
                 }
             }
-            is PickerUi.Preparing -> Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }) {
-                CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
-                Spacer(Modifier.width(CastleSpace.s3))
-                Text(
-                    if (state.connecting) stringResource(R.string.picker_connecting, state.name) else stringResource(R.string.picker_preparing),
-                    style = MaterialTheme.typography.bodyLarge,
-                )
-            }
+            is PickerUi.Preparing -> LoadingLine(
+                if (state.connecting) stringResource(R.string.picker_connecting, state.name) else stringResource(R.string.picker_preparing),
+                Modifier.padding(vertical = 12.dp),
+            )
             is PickerUi.Review -> {
                 if (state.leftOut.isNotEmpty()) {
-                    Notice(pluralStringResource(R.plurals.send_left_out, state.leftOut.size, state.leftOut.size), null, NoticeTone.WARNING)
+                    CastleNotice(pluralStringResource(R.plurals.send_left_out, state.leftOut.size, state.leftOut.size), null, NoticeTone.WARNING)
                     LeftOutList(state.leftOut)
                 }
-                if (state.subtitleWarning) Text(stringResource(R.string.send_warn_subtitles), style = MaterialTheme.typography.bodyMedium)
-                Row(horizontalArrangement = Arrangement.spacedBy(CastleSpace.s2)) {
-                    Button(onClick = onPlayRest, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.send_play_rest)) }
-                    OutlinedButton(onClick = onCancel, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.cancel)) }
+                if (state.subtitleWarning) Text(stringResource(R.string.send_warn_subtitles), color = c.textSecondary, fontSize = 15.sp)
+                Actions {
+                    CastleButton(stringResource(R.string.send_play_rest), onPlayRest)
+                    CastleButton(stringResource(R.string.cancel), onCancel, kind = ButtonKind.SECONDARY)
                 }
             }
             is PickerUi.Busy -> {
-                Notice(stringResource(R.string.busy_title, state.name), stringResource(R.string.busy_body), NoticeTone.WARNING)
-                Row(horizontalArrangement = Arrangement.spacedBy(CastleSpace.s2)) {
-                    Button(onClick = onReplace, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.busy_replace)) }
-                    OutlinedButton(onClick = onCancel, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.busy_keep)) }
+                CastleNotice(stringResource(R.string.busy_title, state.name), stringResource(R.string.busy_body), NoticeTone.WARNING)
+                Actions {
+                    CastleButton(stringResource(R.string.busy_replace), onReplace)
+                    CastleButton(stringResource(R.string.busy_keep), onCancel, kind = ButtonKind.SECONDARY)
                 }
             }
             is PickerUi.Failed -> {
-                Notice(state.text.resolve(), null, NoticeTone.ERROR)
+                CastleNotice(state.text.resolve(), null, NoticeTone.ERROR)
                 LeftOutList(state.leftOut)
-                Row(horizontalArrangement = Arrangement.spacedBy(CastleSpace.s2)) {
-                    Button(onClick = onBack, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.back)) }
-                    OutlinedButton(onClick = onCancel, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.close)) }
+                Actions {
+                    CastleButton(stringResource(R.string.back), onBack)
+                    CastleButton(stringResource(R.string.close), onCancel, kind = ButtonKind.SECONDARY)
                 }
             }
-            is PickerUi.Started -> Unit
+            is PickerUi.Started -> LoadingLine(stringResource(R.string.picker_preparing))
         }
     }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun Actions(content: @Composable () -> Unit) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) { content() }
 }
 
 @Composable
 private fun Choose(state: PickerUi.Choose, onPhotos: () -> Unit, onFiles: () -> Unit, onLink: (String) -> Unit, onFindVideo: (String) -> Unit) {
     var showLink by rememberSaveable { mutableStateOf(state.linkError != null) }
     var link by rememberSaveable { mutableStateOf("") }
-    Row(horizontalArrangement = Arrangement.spacedBy(CastleSpace.s2), modifier = Modifier.fillMaxWidth()) {
-        SourceButton(R.drawable.ic_photo, stringResource(R.string.picker_photos), onPhotos, Modifier.weight(1f))
-        SourceButton(R.drawable.ic_folder, stringResource(R.string.picker_files), onFiles, Modifier.weight(1f))
-        SourceButton(R.drawable.ic_link, stringResource(R.string.picker_link), { showLink = true }, Modifier.weight(1f))
+    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+        SourceTile(R.drawable.ic_photo, stringResource(R.string.picker_photos), onPhotos, Modifier.weight(1f))
+        SourceTile(R.drawable.ic_folder, stringResource(R.string.picker_files), onFiles, Modifier.weight(1f))
+        SourceTile(R.drawable.ic_link, stringResource(R.string.picker_link), { showLink = true }, Modifier.weight(1f), selected = showLink)
     }
     if (showLink) {
-        OutlinedTextField(
+        CastleTextField(
             value = link,
             onValueChange = { link = it.take(2048) },
-            label = { Text(stringResource(R.string.link_label)) },
-            placeholder = { Text("https://") },
-            singleLine = true,
-            isError = state.linkError != null,
-            supportingText = state.linkError?.let { e -> { Text(e.resolve()) } },
+            label = stringResource(R.string.link_label),
+            placeholder = "https://",
+            error = state.linkError?.resolve(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Go),
-            keyboardActions = KeyboardActions(onGo = { onLink(link) }),
+            keyboardActions = KeyboardActions(onGo = { if (link.isNotBlank()) onLink(link) }),
             modifier = Modifier.fillMaxWidth(),
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(CastleSpace.s2)) {
-            Button(onClick = { onLink(link) }, enabled = link.isNotBlank(), modifier = Modifier.heightIn(min = 48.dp)) {
-                Text(stringResource(R.string.link_play))
-            }
+        Actions {
+            CastleButton(stringResource(R.string.link_play), { onLink(link) }, enabled = link.isNotBlank())
             // Straight to the in-app browser, for pages Castle can't read by itself (ADR 0011).
-            OutlinedButton(onClick = { onFindVideo(link) }, enabled = link.isNotBlank(), modifier = Modifier.heightIn(min = 48.dp)) {
-                Text(stringResource(R.string.find_open))
-            }
+            CastleButton(stringResource(R.string.find_open), { onFindVideo(link) }, kind = ButtonKind.SECONDARY, enabled = link.isNotBlank())
         }
     }
 }
 
+/** A media source as a tile: its glyph in a primary-tinted disc above the label. */
 @Composable
-private fun SourceButton(@DrawableRes icon: Int, label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    FilledTonalButton(onClick = onClick, modifier = modifier.heightIn(min = 72.dp), shape = MaterialTheme.shapes.medium) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Icon(painterResource(icon), contentDescription = null)
-            Text(label, style = MaterialTheme.typography.labelLarge)
+private fun SourceTile(@DrawableRes icon: Int, label: String, onClick: () -> Unit, modifier: Modifier = Modifier, selected: Boolean = false) {
+    val c = CastleThemeExt.colors
+    CastleCard(
+        onClick = onClick,
+        border = if (selected) c.primary else null,
+        color = if (CastleThemeExt.style.dark) c.surface2 else c.surface,
+        modifier = modifier
+            .heightIn(min = 104.dp)
+            .clearAndSetSemantics {
+                contentDescription = label
+                role = Role.Button
+                this.onClick { onClick(); true }
+            },
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+            modifier = Modifier.fillMaxWidth().padding(vertical = 18.dp, horizontal = 8.dp),
+        ) {
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier.size(44.dp).clip(CircleShape).background(c.primarySoft),
+            ) {
+                Icon(painterResource(icon), contentDescription = null, tint = c.primaryText, modifier = Modifier.size(22.dp))
+            }
+            Text(label, color = c.text, fontSize = 15.sp, fontWeight = FontWeight(500), textAlign = TextAlign.Center)
+        }
+    }
+}
+
+/** One stream in the link chooser: rank, label, where it comes from, and Play. */
+@Composable
+private fun ChoiceRow(index: Int, choice: StreamChoice, receiverName: String, onChoose: (Int) -> Unit) {
+    val c = CastleThemeExt.colors
+    val hairlines = CastleThemeExt.style.hairlines
+    val body: @Composable () -> Unit = {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            NumberCell(index + 1, selected = index == 0 && choice.playsHere)
+            Column(Modifier.weight(1f)) {
+                if (index == 0 && choice.playsHere) Caption(stringResource(R.string.picker_best), color = c.primaryText)
+                Text(choice.label.resolve(), color = c.text, fontSize = 16.sp, fontWeight = FontWeight(500))
+                Text(
+                    if (choice.playsHere) choice.detail else stringResource(R.string.picker_choice_unsupported, receiverName),
+                    color = if (choice.playsHere) c.textMuted else c.warningText, fontSize = 13.sp, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                )
+            }
+            CastleButton(
+                stringResource(R.string.link_play), { onChoose(index) },
+                kind = if (choice.playsHere) ButtonKind.PRIMARY else ButtonKind.SECONDARY, height = 44.dp,
+            )
+        }
+    }
+    if (hairlines) {
+        Column {
+            Box(Modifier.padding(vertical = 14.dp)) { body() }
+            Hairline()
+        }
+    } else {
+        CastleCard(shape = RoundedCornerShape(CastleThemeExt.style.cardRadius), modifier = Modifier.fillMaxWidth()) {
+            Box(Modifier.padding(14.dp)) { body() }
         }
     }
 }
 
 @Composable
 private fun LeftOutList(items: List<LeftOut>) {
-    Column(verticalArrangement = Arrangement.spacedBy(CastleSpace.s2)) {
+    val c = CastleThemeExt.colors
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         for (i in items.take(20)) {
             Column {
-                Text(i.title, style = MaterialTheme.typography.titleSmall)
-                Text(i.reason.resolve(), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(i.title, color = c.text, fontSize = 15.sp, fontWeight = FontWeight(500))
+                Text(i.reason.resolve(), color = c.textSecondary, fontSize = 14.sp)
             }
         }
     }
