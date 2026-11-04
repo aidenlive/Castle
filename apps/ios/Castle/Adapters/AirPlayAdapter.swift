@@ -79,9 +79,10 @@ struct AirPlayRoutePicker: UIViewRepresentable {
     }
 
     func updateUIView(_ view: AVRoutePickerView, context: Context) {
-        let dark = context.environment.colorScheme == .dark
-        view.tintColor = UIColor(dark ? CastleColors.dark.onSurface2 : CastleColors.light.onSurface2)
-        view.activeTintColor = UIColor(dark ? CastleColors.dark.primary : CastleColors.light.primary)
+        // The look's colours: text for the glyph, the person's primary when a route is active.
+        let theme = context.environment.castleTheme
+        view.tintColor = UIColor(theme.scheme.text)
+        view.activeTintColor = UIColor(theme.scheme.primary)
     }
 }
 

@@ -5,6 +5,8 @@ sub Main(args as dynamic)
     screen = CreateObject("roSGScreen")
     port = CreateObject("roMessagePort")
     screen.setMessagePort(port)
+    ' The look and colour exist before any component's init() reads them (ui.brs).
+    screen.getGlobalNode().addFields({ appearance: CastleAppearanceLoad(CastleTokens()) })
     scene = screen.CreateScene("MainScene")
     screen.show()
 

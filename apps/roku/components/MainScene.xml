@@ -13,6 +13,7 @@
   <script type="text/brightscript" uri="pkg:/source/lib/ssdp.brs" />
   <script type="text/brightscript" uri="pkg:/source/lib/store.brs" />
   <script type="text/brightscript" uri="pkg:/source/lib/device.brs" />
+  <script type="text/brightscript" uri="pkg:/source/lib/appearance.brs" />
   <script type="text/brightscript" uri="pkg:/components/common/ui.brs" />
   <script type="text/brightscript" uri="pkg:/components/MainScene.brs" />
   <children>

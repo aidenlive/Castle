@@ -2,8 +2,12 @@
 <component name="Toast" extends="Group">
   <interface>
     <field id="text" type="string" alwaysNotify="true" onChange="show" />
+    <!-- set after m.global.appearance changes -->
+    <field id="restyle" type="boolean" alwaysNotify="true" onChange="onRestyle" />
   </interface>
   <script type="text/brightscript" uri="pkg:/source/generated/tokens.brs" />
+  <script type="text/brightscript" uri="pkg:/source/lib/util.brs" />
+  <script type="text/brightscript" uri="pkg:/source/lib/appearance.brs" />
   <script type="text/brightscript" uri="pkg:/components/common/ui.brs" />
   <script type="text/brightscript" uri="pkg:/components/screens/Toast.brs" />
 </component>

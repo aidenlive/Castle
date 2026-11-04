@@ -138,52 +138,125 @@ final class ShareState {
     var phase: Phase = .working
 }
 
+/// The share sheet in the person's look and colour (read from the app group, ADR 0013).
 struct ShareView: View {
     let state: ShareState
     let done: () -> Void
+    @State private var appearance = Appearance()
 
     var body: some View {
-        NavigationStack {
-            VStack(spacing: CastleMetrics.space4) {
-                switch state.phase {
-                case .working:
-                    ProgressView()
-                    Text("Getting your items ready…")
-                case let .saved(count, note):
-                    Image(systemName: "checkmark.circle.fill")
-                        .font(.largeTitle)
-                        .foregroundStyle(CastleColor.primary)
-                        .accessibilityHidden(true)
-                    Text("^[\(count) item](inflect: true) saved for Castle").castleText(.headlineXs)
-                    Text(note == .findVideo
-                         ? String(localized: "This page has no video file Castle can read. Open Castle: the page opens in Find video. Press play there.")
-                         : String(localized: "Open Castle and choose a TV. Your items wait at the top of the list."))
-                        .multilineTextAlignment(.center)
+        ShareContent(state: state, done: done)
+            .castleTheme(look: appearance.look, family: appearance.primaryFamily)
+    }
+}
+
+private struct ShareContent: View {
+    let state: ShareState
+    let done: () -> Void
+    @Environment(\.castleTheme) private var theme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack(spacing: CastleMetrics.space3) {
+                CastleMark(size: LookMetrics.markHeader)
+                Text("Cast with Castle")
+                    .castleText(.headlineXs)
+                    .foregroundStyle(theme.text)
+                    .accessibilityAddTraits(.isHeader)
+                Spacer(minLength: CastleMetrics.space2)
+                Button { done() } label: {
+                    Text("Done")
+                        .castleText(.labelLg)
+                        .foregroundStyle(theme.onPrimary)
+                        .padding(.horizontal, CastleMetrics.space5)
+                        .frame(minHeight: CastleMetrics.target)
+                        .background(theme.primary, in: Capsule())
+                }
+                .buttonStyle(.plain)
+                .disabled(state.phase == .working)
+                .opacity(state.phase == .working ? 0.4 : 1)
+            }
+            .padding(.horizontal, LookMetrics.screenPadding)
+            .padding(.vertical, CastleMetrics.space4)
+
+            Spacer(minLength: CastleMetrics.space4)
+            VStack(alignment: theme.look == .gallery ? .leading : .center, spacing: CastleMetrics.space4) {
+                symbol
+                Text(headline)
+                    .castleDisplay(theme.look == .gallery ? CGFloat(CastleType.headlineLg.size) : CGFloat(CastleType.headlineMd.size), tracking: -0.025)
+                    .foregroundStyle(theme.text)
+                    .multilineTextAlignment(theme.look == .gallery ? .leading : .center)
+                    .fixedSize(horizontal: false, vertical: true)
+                if let detail {
+                    Text(detail)
                         .castleText(.bodyMd)
-                        .foregroundStyle(CastleColor.onSurface2)
-                case let .protectedSite(name):
-                    Text("\(name) plays only in its own app. Open it there and use its AirPlay or Chromecast button.")
-                        .multilineTextAlignment(.center)
-                case .copyProtected:
-                    Text("This video is copy-protected. Castle doesn't cast protected media.")
-                        .multilineTextAlignment(.center)
-                case .nothing:
-                    Text("Castle can cast videos, photos, music and web links. There's nothing like that here.")
-                        .multilineTextAlignment(.center)
-                case .failed:
-                    Text("Castle couldn't save these items. Check that there's free space on this device.")
-                        .multilineTextAlignment(.center)
+                        .foregroundStyle(theme.textSecondary)
+                        .multilineTextAlignment(theme.look == .gallery ? .leading : .center)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
-            .padding(CastleMetrics.space6)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .navigationTitle("Cast with Castle")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Done", action: done).disabled(state.phase == .working).tint(CastleColor.primary)
-                }
-            }
+            .frame(maxWidth: 520, alignment: theme.look == .gallery ? .leading : .center)
+            .padding(.horizontal, LookMetrics.screenPadding)
+            .animation(reduceMotion ? nil : .spring(response: 0.42, dampingFraction: 0.82), value: state.phase)
+            Spacer(minLength: CastleMetrics.space8)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: theme.look == .gallery ? .leading : .center)
+        .background(theme.background.ignoresSafeArea())
+        .sensoryFeedback(.success, trigger: state.phase) { _, new in
+            if case .saved = new { return true }
+            return false
+        }
+    }
+
+    @ViewBuilder
+    private var symbol: some View {
+        switch state.phase {
+        case .working:
+            ProgressView().controlSize(.large).tint(theme.primary)
+        case .saved:
+            Image(systemName: "checkmark")
+                .font(.system(size: CastleMetrics.iconXl + 6, weight: .semibold))
+                .foregroundStyle(theme.onPrimary)
+                .frame(width: CastleMetrics.space10, height: CastleMetrics.space10)
+                .background(theme.primary, in: Circle())
+                .transition(.scale.combined(with: .opacity))
+                .accessibilityHidden(true)
+        case .protectedSite, .copyProtected:
+            Image(systemName: "lock")
+                .font(.system(size: CastleMetrics.iconXl + 6))
+                .foregroundStyle(theme.warningText)
+                .accessibilityHidden(true)
+        case .nothing, .failed:
+            Image(systemName: "exclamationmark.triangle")
+                .font(.system(size: CastleMetrics.iconXl + 6))
+                .foregroundStyle(theme.warningText)
+                .accessibilityHidden(true)
+        }
+    }
+
+    private var headline: String {
+        switch state.phase {
+        case .working: String(localized: "Getting your items ready…")
+        case let .saved(count, _): String(AttributedString(localized: "^[\(count) item](inflect: true) saved for Castle").characters)
+        case let .protectedSite(name): String(localized: "\(name) plays only in its own app")
+        case .copyProtected: String(localized: "This video is copy-protected")
+        case .nothing: String(localized: "Nothing to cast here")
+        case .failed: String(localized: "Castle couldn't save these items")
+        }
+    }
+
+    private var detail: String? {
+        switch state.phase {
+        case .working: nil
+        case let .saved(_, note):
+            note == .findVideo
+                ? String(localized: "This page has no video file Castle can read. Open Castle: the page opens in Find video. Press play there.")
+                : String(localized: "Open Castle and choose a TV. Your items wait at the top of the list.")
+        case .protectedSite: String(localized: "Open it there and use its AirPlay or Chromecast button.")
+        case .copyProtected: String(localized: "Castle doesn't cast protected media.")
+        case .nothing: String(localized: "Castle can cast videos, photos, music and web links. There's nothing like that here.")
+        case .failed: String(localized: "Check that there's free space on this device.")
         }
     }
 }

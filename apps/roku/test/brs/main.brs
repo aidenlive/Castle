@@ -12,5 +12,6 @@ sub Main()
     TestMedia()
     TestRouter()
     TestQr()
+    TestAppearance()
     T_Summary()
 end sub

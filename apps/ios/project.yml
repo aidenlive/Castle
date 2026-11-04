@@ -79,6 +79,7 @@ targets:
           - "*.entitlements"
       - path: Shared
       - path: Castle/Design/Theme.swift
+      - path: Castle/Design/Components/CastleMark.swift
     dependencies:
       - package: CastleKit
     settings:

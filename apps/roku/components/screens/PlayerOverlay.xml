@@ -5,8 +5,12 @@
     <field id="view" type="assocarray" onChange="render" />
     <!-- Pending seek target while Left/Right is held; -1 for none -->
     <field id="previewMs" type="integer" value="-1" onChange="render" />
+    <!-- set after m.global.appearance changes -->
+    <field id="restyle" type="boolean" alwaysNotify="true" onChange="onRestyle" />
   </interface>
   <script type="text/brightscript" uri="pkg:/source/generated/tokens.brs" />
+  <script type="text/brightscript" uri="pkg:/source/lib/util.brs" />
+  <script type="text/brightscript" uri="pkg:/source/lib/appearance.brs" />
   <script type="text/brightscript" uri="pkg:/components/common/ui.brs" />
   <script type="text/brightscript" uri="pkg:/components/screens/PlayerOverlay.brs" />
 </component>

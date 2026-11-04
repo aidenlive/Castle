@@ -5,6 +5,7 @@ end sub
 sub runQr()
     port = CreateObject("roMessagePort")
     m.top.observeField("text", port)
+    m.top.observeField("targetPx", port)
     m.count = 0
     m.last = ""
     tokens = CastleTokens()
@@ -19,16 +20,19 @@ sub runQr()
 end sub
 
 sub render(text as string)
-    if text = "" or text = m.last then return
-    m.last = text
+    target = m.top.targetPx
+    if target < 100 then target = 440
+    sig = text + "@" + target.ToStr()
+    if text = "" or sig = m.last then return
+    m.last = sig
     q = CastleQrEncode(CastleUtf8Bytes(text))
     if q = invalid
         print "castle: pairing URL too long for a QR code"
         m.top.image = { uri: "", px: 0 }
         return
     end if
-    ' Whole pixels per module, about 440 px wide with a 4-module quiet zone.
-    scale = 440 \ (q.size + 8)
+    ' Whole pixels per module, at most targetPx wide with a 4-module quiet zone.
+    scale = target \ (q.size + 8)
     if scale < 4 then scale = 4
     png = CastlePngFromQr(q, scale, 4, m.light, m.dark)
     ba = CreateObject("roByteArray")

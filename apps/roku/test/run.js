@@ -58,6 +58,8 @@ fs.writeFileSync(path.join(brsRoot, 'fixtures', 'qr-cases.json'), JSON.stringify
 // ---- run brs ------------------------------------------------------------------
 const libDir = path.join(app, 'source', 'lib');
 const pureLibs = fs.readdirSync(libDir).filter((f) => f.endsWith('.brs')).map((f) => path.join(libDir, f));
+// appearance.brs reads the generated tokens (colours, primaries).
+pureLibs.push(path.join(app, 'source', 'generated', 'tokens.brs'));
 const testDir = path.join(__dirname, 'brs');
 const tests = fs.readdirSync(testDir).filter((f) => f.endsWith('.brs')).map((f) => path.join(testDir, f));
 const brs = require.resolve('brs/bin/cli.js');

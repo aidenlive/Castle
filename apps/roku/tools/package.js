@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Zips the channel for side-loading: out/castle-roku-<version>.zip with
-// manifest, source/, components/, images/ at the root.
+// manifest, source/, components/, images/, fonts/ at the root.
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');
@@ -20,7 +20,7 @@ function walk(dir) {
   }
   return out;
 }
-const files = ['manifest', ...walk('source'), ...walk('components'), ...walk('images')];
+const files = ['manifest', ...walk('source'), ...walk('components'), ...walk('images'), ...walk('fonts')];
 
 // Fixed timestamp so the same tree gives the same zip.
 const dosTime = 0;

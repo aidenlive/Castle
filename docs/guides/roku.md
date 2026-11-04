@@ -14,9 +14,9 @@ npm test           # brs unit tests, QR check against npm qrcode, schema and sig
 npm run package    # validate, then out/castle-roku-0.1.0.zip
 ```
 
-`make roku` runs the same `npm run package`. `npm run images` redraws the icons and splash from the design tokens.
+`make roku` runs the same `npm run package`. `npm run images` redraws every bitmap from the design tokens and the brand geometry (see [Appearance](#appearance)).
 
-What the tests cover: everything in `source/lib/` (HTTP parser, CRP validation against every receiver-side fixture in `packages/contracts/fixtures/messages.json`, request routing with signing against `fixtures/signing.json`, pairing, the playback model and its state rules, SSDP messages, the QR encoder and PNG writer). They run in the `brs` interpreter, which has no `roHMAC`, `roEVPDigest`, `roByteArray` or sockets, so the tests sign with a test-only SHA-256 in `test/brs/sha256.brs`. The device crypto path (`source/lib/device.brs`) and all socket and SceneGraph code are only proven on a TV, by the conformance run below.
+What the tests cover: everything in `source/lib/` (look and colour settings: parsing, defaults, registry format, theme colours, font coverage; HTTP parser, CRP validation against every receiver-side fixture in `packages/contracts/fixtures/messages.json`, request routing with signing against `fixtures/signing.json`, pairing, the playback model and its state rules, SSDP messages, the QR encoder and PNG writer). They run in the `brs` interpreter, which has no `roHMAC`, `roEVPDigest`, `roByteArray` or sockets, so the tests sign with a test-only SHA-256 in `test/brs/sha256.brs`. The device crypto path (`source/lib/device.brs`) and all socket and SceneGraph code are only proven on a TV, by the conformance run below.
 
 ## Side-load
 
@@ -90,17 +90,34 @@ Run on the [hardware matrix](hardware-testing.md): one low-end HD player (Roku E
 | Limited mode | Settings › System › Advanced system settings › Control by mobile apps › Network access: Limited. The ECP launch still works (or the sender shows its explanation); CRP on 47630 is unaffected |
 | Exit | Back on idle stops the server (port 47630 refuses connections) and sends `ssdp:byebye` |
 | Keyboard | Settings › TV name uses `StandardKeyboardDialog` (Roku OS 10 or later); confirm on the oldest supported OS |
+| Looks | Settings › Look: each of Cinema, Signal, Gallery applies at once to idle, settings, pairing, overlay, queue, error and toast, and survives a relaunch; the QR code re-renders for the new frame and still scans from 3 m |
+| Colour | Settings › Colour: all fifteen swatches; the chosen family tints the mark, glows/rings, focus fills, scrubber and pairing countdown; survives a relaunch |
+| Motion | Cinema glows drift, Signal pulses; `chanperf` on the Roku Express stays smooth on the idle screen for 10 minutes; Settings › Ambient motion Off stops both |
+| Fonts | DM Sans and JetBrains Mono render (not the system font) on every model; a TV or phone name in Cyrillic or CJK falls back to the system font instead of empty boxes |
+| Brand | Home screen focus icon (FHD and HD) and side icon show the pink mark on black; splash is the mark on black with no flash of another colour |
+
+## Appearance
+
+The channel has the three looks of [ADR 0013](../decisions/0013-looks.md) and the fifteen primaries of [ADR 0012](../decisions/0012-color-system.md). Settings › Look, Settings › Colour and Settings › Ambient motion apply at once and persist in the registry (section `castle`, key `appearance`, JSON `{"look","color","motion"}`); unknown values fall back to Cinema, the tokens' `primaryDefault` and motion on, one field at a time.
+
+- **How it applies.** `main.brs` puts the stored appearance on `m.global.appearance` before the scene exists. `UiTokens()` (`components/common/ui.brs`) returns the dark scheme with the primary roles taken from `CastleTokens().primaries[family]`. When Settings changes it, MainScene saves it, updates the global and sets `restyle` on every screen, which rebuilds its nodes; state (pairing request, playback view, settings page and focus) is kept.
+- **Idle per look.** Cinema: two glows (primary and its hue partner, two steps along the wheel) that drift slowly. Signal: rings about the QR code with a pulse leaving it every 4.5 s. Gallery: hairline grid, no motion. Measurements are the references' (`docs/design/looks/*-tv.dc.html`, 1920×1080), kept in the look table in `ui.brs`.
+- **Bitmaps.** SceneGraph has no blur or rounded rectangles, so `tools/make-images.js` draws them: white radial glows (`glow_soft`, `glow_wide`, 256 and 512 px, dithered), Signal's rings at half resolution, a soft ring for the pulse, a disc, scrims, the mark (white, signal cut out) and rounded rectangles as 9-patches (fill, 2 px and 4 px outline). All are tinted at runtime with `Poster.blendColor`, so a colour change needs no new images. Channel icons and splash: pink-400 mark on neutral-950 (`splash_color=#000000`).
+- **Type.** `fonts/` holds DM Sans (display, medium, regular) and JetBrains Mono medium, cut from the Google Fonts variable sources by `tools/make-fonts.py` (Latin, Latin Extended-A, punctuation). Text with characters outside them, checked by `CastleBrandFontCovers`, is drawn with the system font.
+- **Node budget.** Idle is about 30 nodes with at most three alpha images and two `Animation`s, which stop while the idle screen is hidden. Screens cross-fade in 260 ms; the overlay fades in 180 ms.
 
 ## Layout
 
 ```
 apps/roku/
-  manifest                 title, version 0.1.0, supports_input_launch=1, ui_resolutions=fhd
+  manifest                 title, version 0.1.0, supports_input_launch=1, ui_resolutions=fhd,
+                           splash_color=#000000
   source/main.brs          roSGScreen, roInput, launch args → MainScene
   source/generated/        tokens.brs (generated, do not edit)
   source/lib/              no SceneGraph: http, crp (validation), router, auth, pairing,
                            base32, player (queue and state rules), media, ssdp, qr, png,
-                           util; device.brs and store.brs wrap Roku OS APIs
+                           appearance (look and colour), util; device.brs and store.brs
+                           wrap Roku OS APIs
   components/
     MainScene              screen router and remote mapping
     CrpServerTask          sockets on :47630 around source/lib/router.brs
@@ -108,9 +125,12 @@ apps/roku/
     QrTask                 QR code to tmp:/ PNG off the render thread
     PlayerController       Video node, slideshow, status publishing
     screens/               Idle, Pairing, PlayerOverlay, Error, Settings, ListPanel, Toast
-    common/                CastleList, ui.brs (token helpers)
+    common/                CastleList, ui.brs (tokens with the chosen primary, looks, type)
+  images/                  channel icons, splash; ui/ tintable glows, rings, mark, 9-patches
+  fonts/                   DM Sans, JetBrains Mono (SIL OFL 1.1)
   test/                    brs suites (test/brs) and the Node runner (test/run.js)
-  tools/                   package.js (zip), make-images.js (icons from tokens)
+  tools/                   package.js (zip), make-images.js (all bitmaps from tokens),
+                           make-fonts.py (fonts from the Google Fonts sources)
 ```
 
 Threads talk only through fields: `CrpServerTask.command` → `PlayerController.applyRemote` (via MainScene) → `CrpServerTask.commandResult`; `PlayerController.status` → `CrpServerTask.status`.

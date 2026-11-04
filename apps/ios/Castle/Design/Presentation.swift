@@ -28,6 +28,16 @@ extension ReceiverKind {
 }
 
 extension EndpointProtocol {
+    /// The one word on a category badge (Gallery rows, Now Playing).
+    var badgeName: String {
+        switch self {
+        case .crp, .ecp: String(localized: "Roku")
+        case .cast: String(localized: "Cast")
+        case .airplay: String(localized: "AirPlay")
+        case .dlna: String(localized: "DLNA")
+        }
+    }
+
     var displayName: String {
         switch self {
         case .crp: String(localized: "Castle")
@@ -57,6 +67,47 @@ extension Receiver {
 
     var accessibilitySummary: String {
         "\(name), \(kind.word), \(stateText)"
+    }
+
+    /// "Roku Ultra · Castle": the model (or kind) and how Castle reaches it.
+    var detailLine: String {
+        let what = model.flatMap { $0.isEmpty ? nil : $0 } ?? kind.word
+        guard let p = bestEndpoint?.endpointProtocol else { return what }
+        return "\(what) · \(p.displayName)"
+    }
+
+    /// Asleep, needs pairing or the channel: shown dimmer, on the outer ring.
+    var isDormant: Bool { !isReady }
+
+    /// A short state for cards: "Tap to pair", "Open Castle on the TV", or nil when ready.
+    var shortState: String? {
+        guard let best = bestEndpoint else { return String(localized: "Unavailable") }
+        switch best.endpointProtocol {
+        case .crp where best.pairing == .required: return String(localized: "Pair")
+        case .ecp: return String(localized: "Open Castle")
+        case .cast where !CastAdapter.isAvailable: return String(localized: "Unavailable")
+        default: return nil
+        }
+    }
+}
+
+extension MediaItem {
+    /// Where it comes from, for the eyebrow over the title.
+    var sourceLine: String {
+        switch origin {
+        case .local?: String(localized: "From your phone")
+        case .web?: urlValue?.host.map { String(localized: "From \($0)") } ?? String(localized: "From the web")
+        case .network?: String(localized: "From your network")
+        case nil: urlValue?.host.map { String(localized: "From \($0)") } ?? String(localized: "Now playing")
+        }
+    }
+
+    var kindSymbol: String {
+        switch kind {
+        case .audio: "music.note"
+        case .image: "photo"
+        case .video: "film"
+        }
     }
 }
 
@@ -113,74 +164,6 @@ enum TimeText {
         f.unitsStyle = .full
         f.allowedUnits = ms >= 3_600_000 ? [.hour, .minute, .second] : [.minute, .second]
         return f.string(from: TimeInterval(max(0, ms)) / 1000) ?? clock(ms)
-    }
-}
-
-/// A coloured callout for offline, permission and hand-off states.
-struct Callout: View {
-    enum Tone { case info, warning, error }
-    let tone: Tone
-    let symbol: String
-    let title: String
-    let message: String?
-    var actionTitle: String?
-    var action: (() -> Void)?
-
-    var body: some View {
-        HStack(alignment: .top, spacing: CastleMetrics.space3) {
-            Image(systemName: symbol)
-                .foregroundStyle(foreground)
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: CastleMetrics.space1) {
-                Text(title).castleText(.labelLg).foregroundStyle(CastleColor.onSurface)
-                if let message {
-                    Text(message).castleText(.bodySm).foregroundStyle(CastleColor.onSurface2)
-                }
-                if let actionTitle, let action {
-                    Button(actionTitle, action: action)
-                        .castleText(.labelMd)
-                        .tint(CastleColor.primary)
-                        .padding(.top, CastleMetrics.space1)
-                }
-            }
-            Spacer(minLength: 0)
-        }
-        .padding(CastleMetrics.space4)
-        .background(background, in: RoundedRectangle(cornerRadius: CastleMetrics.radiusMd, style: .continuous))
-        .accessibilityElement(children: .combine)
-    }
-
-    private var foreground: Color {
-        switch tone {
-        case .info: CastleColor.info
-        case .warning: CastleColor.warning
-        case .error: CastleColor.error
-        }
-    }
-
-    private var background: Color {
-        switch tone {
-        case .info: CastleColor.infoSurface
-        case .warning: CastleColor.warningSurface
-        case .error: CastleColor.errorSurface
-        }
-    }
-}
-
-/// The receiver's icon in its category colour.
-struct ReceiverIcon: View {
-    let kind: ReceiverKind
-    let endpointProtocol: EndpointProtocol
-    @ScaledMetric(relativeTo: .body) private var size: CGFloat = CGFloat(CastleSize.target)
-
-    var body: some View {
-        let c = CastleColor.category(endpointProtocol)
-        Image(systemName: kind.symbol)
-            .font(.system(size: size * 0.45, weight: .medium))
-            .foregroundStyle(c.fg)
-            .frame(width: size, height: size)
-            .background(c.bg, in: RoundedRectangle(cornerRadius: CastleMetrics.radiusSm, style: .continuous))
-            .accessibilityHidden(true)
     }
 }
 

@@ -20,7 +20,16 @@ sub init()
     m.holdTimer = m.top.findNode("holdTimer")
     m.commitTimer = m.top.findNode("commitTimer")
     m.exitTimer = m.top.findNode("exitTimer")
+    m.pauseBadge = m.top.findNode("pauseBadge")
     buildPauseBadge()
+    ' Cross-fades between screens (fieldToInterp names the sibling by id).
+    fadeS = t.motion.durationNormal / 1000
+    m.fades = {
+        idle: UiFadeAnimation(m.top, "idle", fadeS),
+        settings: UiFadeAnimation(m.top, "settings", fadeS),
+        error: UiFadeAnimation(m.top, "errorScreen", fadeS),
+        overlay: UiFadeAnimation(m.top, "overlay", t.motion.durationFast / 1000)
+    }
 
     facts = CastleReceiverFacts()
     m.appVersion = facts.appVersion
@@ -74,6 +83,7 @@ sub init()
     m.ssdp.control = "RUN"
 
     m.qr = CreateObject("roSGNode", "QrTask")
+    m.qr.targetPx = CastleQrTargetPx(UiAppearance().look)
     m.qr.observeField("image", "onQrImage")
     m.qr.control = "RUN"
 
@@ -83,17 +93,30 @@ sub init()
     m.top.signalBeacon("AppLaunchComplete")
 end sub
 
+' "Paused" pill, top right, while the overlay is hidden.
 sub buildPauseBadge()
     t = UiTokens()
-    b = m.top.findNode("pauseBadge")
-    x = UiScreenWidth() - t.space.safeX - 200
-    UiRect(b, "overlay", x, t.space.safeY, 200, t.space.row)
-    l = UiLabel(b, "Paused", "tvLabel", "onSurface", x, t.space.safeY, 0)
-    l.width = 200
-    l.height = t.space.row
-    l.horizAlign = "center"
+    look = UiLook()
+    b = m.pauseBadge
+    UiClear(b)
+    w = 220
+    h = t.space.row
+    x = UiScreenWidth() - look.marginX - w
+    y = t.space.safeY + 30
+    if look.focus = "invert"
+        UiBox(b, 10, 0, "inverseSurface", x, y, w, h, 1)
+        fg = "inverseText"
+    else
+        UiBox(b, 35, 0, "surface2", x, y, w, h, 0.94)
+        UiBox(b, 35, 2, "text", x, y, w, h, 0.12)
+        fg = "text"
+    end if
+    ' Pause glyph: two bars.
+    UiRect(b, fg, x + 40, y + 24, 7, 24)
+    UiRect(b, fg, x + 53, y + 24, 7, 24)
+    l = UiLine(b, "Paused", "label", fg, x + 76, y, w - 96, "left")
+    l.height = h
     l.vertAlign = "center"
-    m.pauseBadge = b
 end sub
 
 ' ---- task wiring ----------------------------------------------------------------
@@ -181,6 +204,7 @@ sub onView()
     if mode <> m.lastMode
         m.lastMode = mode
         if mode = "player" then showOverlay()
+        if mode = "idle" or mode = "settings" or mode = "error" then UiPlay(m.fades[mode])
         restoreFocus()
     end if
 end sub
@@ -206,6 +230,7 @@ sub restoreFocus()
 end sub
 
 sub showOverlay()
+    if not m.overlay.visible then UiPlay(m.fades.overlay)
     m.overlay.visible = true
     m.pauseBadge.visible = false
     m.overlayTimer.control = "stop"
@@ -481,12 +506,39 @@ sub onSettingsAction()
         m.idle.receiverName = name
         m.settings.receiverName = name
         m.toast.text = "Phones will see " + name
+    else if a.action = "appearance"
+        applyAppearance(a)
     else if a.action = "removeSender"
         m.crp.uiAction = a
         m.toast.text = "Phone removed"
     else if a.action = "forgetAll"
         m.crp.uiAction = a
         m.toast.text = "All phones removed"
+    end if
+end sub
+
+' Saves the look and colour, then rebuilds every screen with them (ADR 0013: instant).
+sub applyAppearance(req as object)
+    prev = UiAppearance()
+    a = CastleAppearanceParse({ look: req.look, color: req.color, motion: req.motion }, CastleTokens())
+    CastleAppearanceSave(a)
+    m.global.appearance = a
+    t = UiTokens()
+    m.top.backgroundColor = t.color.background
+    for each n in [m.idle, m.settings, m.errorScreen, m.overlay, m.queuePanel, m.optionsPanel, m.confirmPanel, m.pairing, m.toast]
+        n.restyle = true
+    end for
+    buildPauseBadge()
+    if m.qr <> invalid then m.qr.targetPx = CastleQrTargetPx(a.look)
+    restoreFocus()
+    if a.look <> prev.look
+        m.toast.text = "Look: " + CastleLookName(a.look)
+    else if a.color <> prev.color
+        m.toast.text = "Colour: " + CastleFamilyName(a.color)
+    else if a.motion
+        m.toast.text = "Ambient motion on"
+    else
+        m.toast.text = "Ambient motion off"
     end if
 end sub
 

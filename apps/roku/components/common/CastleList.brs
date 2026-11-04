@@ -1,8 +1,14 @@
-' items: [{ title, detail }]. Rows are tokens.space.row tall.
+' items: [{ title, detail, swatch? }]. swatch is a colour drawn as a dot before the title.
+' Rows are tokens.space.row tall. Focus: Cinema and Signal fill the row with the
+' primary; Gallery inverts it (light row, dark text) and numbers the rows.
 
 sub init()
     m.rows = []
     m.first = 0
+end sub
+
+sub onRestyle()
+    onItems()
 end sub
 
 sub onItems()
@@ -11,7 +17,10 @@ sub onItems()
     end for
     m.rows = []
     t = UiTokens()
+    look = UiLook()
     rowH = t.space.row
+    pitch = rowH + 8
+    if look.numbered then pitch = rowH + 4
     w = m.top.rowWidth
     n = m.top.visibleRows
     items = m.top.items
@@ -19,19 +28,29 @@ sub onItems()
     if n > items.Count() then n = items.Count()
     for i = 0 to n - 1
         g = m.top.createChild("Group")
-        g.translation = [0, i * (rowH + 8)]
-        bg = UiRect(g, "surface2", 0, 0, w, rowH)
-        bar = UiRect(g, "primary", 0, 0, 8, rowH)
-        title = UiLabel(g, "", "tvBody", "onSurface", 32, 0, 0)
-        title.height = rowH
-        title.vertAlign = "center"
-        title.width = w - 64
-        detail = UiLabel(g, "", "tvLabel", "onSurface2", 32, 0, 0)
-        detail.height = rowH
-        detail.vertAlign = "center"
-        detail.horizAlign = "right"
-        detail.width = w - 64
-        m.rows.Push({ group: g, bg: bg, bar: bar, title: title, detail: detail })
+        g.translation = [0, i * pitch]
+        row = { group: g }
+        row.bg = UiBox(g, look.rowRadius, 0, "primary", 0, 0, w, rowH, 1)
+        row.line = invalid
+        if look.id = "signal" then row.line = UiBox(g, look.rowRadius, 2, "text", 0, 0, w, rowH, 0.14)
+        if look.numbered then row.line = UiRect(g, "border", 0, rowH + 1, w, 2)
+        x = 32
+        row.num = invalid
+        if look.numbered
+            row.num = UiLine(g, "", "meta", "textMuted", x, 0, 48, "left")
+            row.num.height = rowH
+            row.num.vertAlign = "center"
+            x = x + 64
+        end if
+        row.swatch = UiDot(g, "primary", x + 16, rowH \ 2, 32)
+        row.titleX = x
+        row.title = UiLine(g, "", "body", "text", x, 0, w - x - 32, "left")
+        row.title.height = rowH
+        row.title.vertAlign = "center"
+        row.detail = UiLine(g, "", "label", "textSecondary", 32, 0, w - 64, "right")
+        row.detail.height = rowH
+        row.detail.vertAlign = "center"
+        m.rows.Push(row)
     end for
     if m.top.focusIndex >= items.Count() and items.Count() > 0 then m.top.focusIndex = items.Count() - 1
     render()
@@ -41,6 +60,8 @@ sub render()
     items = m.top.items
     if items = invalid then return
     t = UiTokens()
+    look = UiLook()
+    c = t.color
     f = m.top.focusIndex
     n = m.rows.Count()
     if f < m.first then m.first = f
@@ -52,20 +73,51 @@ sub render()
         if idx < items.Count()
             it = items[idx]
             r.group.visible = true
-            r.title.text = it.title
-            r.detail.text = ""
-            if it.detail <> invalid then r.detail.text = it.detail
+            hasSwatch = it.swatch <> invalid
+            r.swatch.visible = hasSwatch
+            tx = r.titleX
+            if hasSwatch
+                r.swatch.blendColor = it.swatch
+                tx = tx + 52
+            end if
+            r.title.translation = [tx, 0]
+            UiText(r.title, it.title)
+            detail = ""
+            if it.detail <> invalid then detail = it.detail
+            UiText(r.detail, detail)
+            if r.num <> invalid
+                num = (idx + 1).ToStr()
+                if idx + 1 < 10 then num = "0" + num
+                UiText(r.num, num)
+            end if
             focused = idx = f and m.top.active
+            fg = c.text
+            fg2 = c.textSecondary
             if focused
-                r.bg.color = t.color.primary
-                r.title.color = t.color.onPrimary
-                r.detail.color = t.color.onPrimary
-                r.bar.visible = false
+                r.bg.visible = true
+                r.bg.opacity = 1
+                if look.focus = "invert"
+                    r.bg.blendColor = c.inverseSurface
+                    fg = c.inverseText
+                    fg2 = c.inverseText
+                else
+                    r.bg.blendColor = c.primary
+                    fg = c.onPrimary
+                    fg2 = c.onPrimary
+                end if
+                if r.line <> invalid then r.line.visible = false
             else
-                r.bg.color = t.color.surface2
-                r.title.color = t.color.onSurface
-                r.detail.color = t.color.onSurface2
-                r.bar.visible = idx = f
+                ' Cinema rows sit on a faint glass fill; the others are bare.
+                r.bg.blendColor = c.text
+                r.bg.opacity = 0.05
+                r.bg.visible = look.id = "cinema" or (idx = f and look.id <> "gallery")
+                if idx = f and not m.top.active then r.bg.opacity = 0.12
+                if r.line <> invalid then r.line.visible = true
+            end if
+            r.title.color = fg
+            r.detail.color = fg2
+            if r.num <> invalid
+                if focused then r.num.color = fg else r.num.color = c.textMuted
             end if
         else
             r.group.visible = false

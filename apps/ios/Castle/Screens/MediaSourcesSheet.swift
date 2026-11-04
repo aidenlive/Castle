@@ -9,112 +9,122 @@ struct MediaSourcesSheet: View {
     let receiver: Receiver
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.openURL) private var openURL
+    @Environment(\.castleTheme) private var theme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var sources = SourcesModel()
     @State private var photoSelection: [PhotosPickerItem] = []
     @State private var showFiles = false
     @State private var link = ""
     @FocusState private var linkFocused: Bool
-    @Environment(\.openURL) private var openURL
 
     var body: some View {
-        NavigationStack {
-            List {
-                switch sources.phase {
-                case .choosing:
-                    choose
-                case let .preparing(done, total):
-                    Section {
-                        VStack(alignment: .leading, spacing: CastleMetrics.space3) {
-                            ProgressView(value: Double(done), total: Double(max(total, 1)))
-                            Text("Preparing \(done) of \(total)…").castleText(.bodySm).foregroundStyle(CastleColor.onSurface2)
-                        }
-                        .padding(.vertical, CastleMetrics.space2)
-                    }
-                case .review:
-                    review
-                case let .versions(found):
-                    versions(found)
-                }
-                if let error = sources.error {
-                    Section {
+        VStack(spacing: 0) {
+            SheetHeader(eyebrow: String(localized: "Cast to"), title: receiver.name, closeLabel: String(localized: "Cancel")) { dismiss() }
+            ScrollView {
+                VStack(alignment: .leading, spacing: CastleMetrics.space6) {
+                    if let error = sources.error {
                         Callout(tone: .error, symbol: "exclamationmark.triangle", title: error.title, message: error.message,
-                                actionTitle: error.action?.title, action: error.action.map { a in { perform(a) } })
-                            .listRowInsets(EdgeInsets())
-                            .listRowBackground(Color.clear)
+                                actionTitle: error.action?.title,
+                                action: error.action.map { a in { perform(a) } })
+                            .transition(.opacity)
+                    }
+                    switch sources.phase {
+                    case .choosing:
+                        choose
+                    case let .preparing(done, total):
+                        preparing(done: done, total: total)
+                    case .review:
+                        review
+                    case let .versions(found):
+                        versions(found)
                     }
                 }
+                .padding(.horizontal, LookMetrics.screenPadding)
+                .padding(.bottom, CastleMetrics.space8)
+                .frame(maxWidth: 640)
+                .frame(maxWidth: .infinity)
             }
-            .listStyle(.insetGrouped)
-            .scrollContentBackground(.hidden)
-            .background(CastleColor.background)
-            .navigationTitle(String(localized: "Cast to \(receiver.name)"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
-            }
-            .fileImporter(isPresented: $showFiles, allowedContentTypes: [.movie, .audio, .image], allowsMultipleSelection: true) { result in
-                switch result {
-                case let .success(urls): Task { await sources.importFiles(urls, model: model, receiver: receiver) }
-                case .failure: sources.error = SourcesModel.Problem(title: String(localized: "Couldn't open those files"), message: nil)
-                }
-            }
-            .onChange(of: photoSelection) { _, items in
-                guard !items.isEmpty else { return }
-                let picked = items
-                photoSelection = []
-                Task { await sources.importPhotos(picked, model: model, receiver: receiver) }
-            }
-            .task { await sources.loadCapabilities(model: model, receiver: receiver) }
-            .fullScreenCover(item: $sources.findVideo) { findVideo in
-                FindVideoView(model: findVideo)
-            }
-            .onChange(of: sources.didCast) { _, cast in if cast { dismiss() } }
+            .scrollBounceBehavior(.basedOnSize)
+            .scrollDismissesKeyboard(.interactively)
         }
+        .castleScreenBackground()
+        .animation(.castle(reduceMotion), value: sources.phase)
+        .fileImporter(isPresented: $showFiles, allowedContentTypes: [.movie, .audio, .image], allowsMultipleSelection: true) { result in
+            switch result {
+            case let .success(urls): Task { await sources.importFiles(urls, model: model, receiver: receiver) }
+            case .failure: sources.error = SourcesModel.Problem(title: String(localized: "Couldn't open those files"), message: nil)
+            }
+        }
+        .onChange(of: photoSelection) { _, items in
+            guard !items.isEmpty else { return }
+            let picked = items
+            photoSelection = []
+            Task { await sources.importPhotos(picked, model: model, receiver: receiver) }
+        }
+        .task { await sources.loadCapabilities(model: model, receiver: receiver) }
+        .fullScreenCover(item: $sources.findVideo) { findVideo in
+            FindVideoView(model: findVideo)
+        }
+        .onChange(of: sources.didCast) { _, cast in if cast { dismiss() } }
     }
 
     // MARK: Choose
 
     private var choose: some View {
-        Group {
-            Section {
+        // PhotosPicker builds its label in a nonisolated closure: everything it needs is captured as
+        // Sendable values here, and SourceTile has a nonisolated init.
+        let theme = self.theme
+        let photosTitle = String(localized: "Photos")
+        let photosDetail = String(localized: "Photos and videos from your library")
+        return VStack(alignment: .leading, spacing: CastleMetrics.space6) {
+            HStack(alignment: .top, spacing: CastleMetrics.space3) {
                 PhotosPicker(selection: $photoSelection, maxSelectionCount: 200, selectionBehavior: .ordered,
                              matching: sources.photoFilter, preferredItemEncoding: .compatible) {
-                    SourceLabel(title: String(localized: "Photos"), subtitle: String(localized: "Photos and videos from your library"), symbol: "photo.on.rectangle")
+                    SourceTile(title: photosTitle, subtitle: photosDetail, symbol: "photo.on.rectangle", theme: theme)
                 }
+                .buttonStyle(.castleCard)
                 Button { showFiles = true } label: {
-                    SourceLabel(title: String(localized: "Files"), subtitle: String(localized: "Videos, music and pictures in Files"), symbol: "folder")
+                    SourceTile(title: String(localized: "Files"), subtitle: String(localized: "Videos, music and pictures in Files"),
+                               symbol: "folder", theme: theme)
                 }
+                .buttonStyle(.castleCard)
             }
-            Section {
-                HStack {
-                    TextField("https://", text: $link)
-                        .keyboardType(.URL)
-                        .textContentType(.URL)
-                        .textInputAutocapitalization(.never)
-                        .autocorrectionDisabled()
-                        .submitLabel(.go)
-                        .focused($linkFocused)
-                        .onSubmit { castLink() }
-                        .accessibilityLabel("Video link")
+
+            VStack(alignment: .leading, spacing: CastleMetrics.space3) {
+                SectionTitle(String(localized: "Link"))
+                TextField("https://", text: $link)
+                    .keyboardType(.URL)
+                    .textContentType(.URL)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                    .submitLabel(.go)
+                    .focused($linkFocused)
+                    .onSubmit { castLink() }
+                    .castleField(focused: linkFocused)
+                    .accessibilityLabel("Video link")
+                HStack(spacing: CastleMetrics.space3) {
+                    Button("Cast link") { castLink() }
+                        .buttonStyle(.castlePrimary)
+                        .disabled(URL(string: link.trimmingCharacters(in: .whitespaces))?.scheme == nil)
+                    Button("Find video") {
+                        linkFocused = false
+                        sources.openFindVideo(FindVideoModel.url(fromAddress: link), model: model, receiver: receiver)
+                    }
+                    .buttonStyle(.castleSecondary)
                 }
-                Button("Cast link") { castLink() }
-                    .disabled(URL(string: link.trimmingCharacters(in: .whitespaces))?.scheme == nil)
-                Button("Find video") {
-                    linkFocused = false
-                    sources.openFindVideo(FindVideoModel.url(fromAddress: link), model: model, receiver: receiver)
-                }
-            } header: {
-                Text("Link")
-            } footer: {
                 Text("A video page, file or stream. If Castle can't find the video, use Find video: open the page, press play, and Castle lists what it plays.")
+                    .castleText(.bodyXs)
+                    .foregroundStyle(theme.quiet)
+                    .fixedSize(horizontal: false, vertical: true)
             }
+
             if let caps = sources.capabilities, !caps.kinds.contains(.image) {
-                Section {
-                    Text(receiver.endpoint(.airplay) != nil
-                         ? String(localized: "AirPlay from Castle plays videos and music. To show photos, use Screen Mirroring.")
-                         : String(localized: "This TV plays videos and music from Castle, not photos."))
-                        .castleText(.bodySm).foregroundStyle(CastleColor.onSurface2)
-                }
+                Callout(tone: .info, symbol: "photo",
+                        title: receiver.endpoint(.airplay) != nil
+                            ? String(localized: "AirPlay from Castle plays videos and music. To show photos, use Screen Mirroring.")
+                            : String(localized: "This TV plays videos and music from Castle, not photos."),
+                        message: nil)
             }
         }
     }
@@ -133,63 +143,93 @@ struct MediaSourcesSheet: View {
         }
     }
 
+    // MARK: Preparing
+
+    private func preparing(done: Int, total: Int) -> some View {
+        VStack(alignment: .leading, spacing: CastleMetrics.space4) {
+            HStack(spacing: CastleMetrics.space3) {
+                ProgressView().tint(theme.primary)
+                Text(total > 1 ? String(localized: "Preparing \(done) of \(total)…") : String(localized: "Getting it ready…"))
+                    .castleText(.headlineXs)
+                    .foregroundStyle(theme.text)
+            }
+            CastleProgressBar(fraction: Double(done) / Double(max(total, 1)))
+            Text("Castle checks each item against \(receiver.name) before anything is sent.")
+                .castleText(.bodyXs)
+                .foregroundStyle(theme.quiet)
+        }
+        .padding(.top, CastleMetrics.space6)
+        .accessibilityElement(children: .combine)
+    }
+
     // MARK: Versions
 
     /// Several finds on one page (qualities, formats, languages): best first, the person picks.
     private func versions(_ found: [ResolvedMedia]) -> some View {
-        Group {
-            Section {
-                ForEach(found) { media in
+        VStack(alignment: .leading, spacing: CastleMetrics.space4) {
+            VStack(alignment: .leading, spacing: CastleMetrics.space1) {
+                Text("Choose a version").castleEyebrow().foregroundStyle(theme.quiet)
+                Text(found.first?.title ?? String(localized: "This page has several"))
+                    .castleText(.headlineSm).foregroundStyle(theme.text)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            CastleSection(footer: String(localized: "The first one is the best this TV can play.")) {
+                ForEach(Array(found.enumerated()), id: \.element.id) { index, media in
                     Button {
                         Task { await sources.castResolved(media, model: model, receiver: receiver) }
                     } label: {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(media.displayName).castleText(.labelLg).foregroundStyle(CastleColor.onSurface)
-                            Text(media.url.host ?? "").castleText(.bodyXs).foregroundStyle(CastleColor.onSurface2).lineLimit(1)
+                        CastleRow(title: media.displayName, detail: media.url.host ?? "") {
+                            Text(String(format: "%02d", index + 1)).castleMono(12).foregroundStyle(theme.quiet)
+                                .accessibilityHidden(true)
+                        } trailing: {
+                            if index == 0 {
+                                Text("Best")
+                                    .castleText(.labelSm)
+                                    .foregroundStyle(theme.primaryText)
+                                    .padding(.horizontal, CastleMetrics.space2)
+                                    .frame(minHeight: LookMetrics.galleryBadge)
+                                    .background(theme.primarySoft, in: RoundedRectangle(cornerRadius: CastleMetrics.radiusXs, style: .continuous))
+                            }
+                            Image(systemName: "arrow.right").foregroundStyle(theme.quiet).accessibilityHidden(true)
                         }
-                        .frame(maxWidth: .infinity, minHeight: CastleMetrics.target, alignment: .leading)
-                        .contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.castleCard)
+                    .staggeredReveal(index)
                 }
-            } header: {
-                Text(found.first?.title ?? String(localized: "Choose a version"))
-            } footer: {
-                Text("The first one is the best this TV can play.")
             }
-            Section {
-                Button("Choose something else") { sources.reset() }
-            }
+            Button("Choose something else") { sources.reset() }
+                .buttonStyle(.castleQuiet)
         }
     }
 
     // MARK: Review
 
-    @ViewBuilder
     private var review: some View {
-        if !sources.playable.isEmpty {
-            Section {
+        VStack(alignment: .leading, spacing: CastleMetrics.space4) {
+            Text(sources.playable.isEmpty ? String(localized: "None of these can play on \(receiver.name)") : String(localized: "Some of these can't play here"))
+                .castleText(.headlineSm)
+                .foregroundStyle(theme.text)
+                .fixedSize(horizontal: false, vertical: true)
+            CastleSection(title: String(localized: "Left out")) {
+                ForEach(sources.refused) { entry in
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(entry.item.title).castleText(.labelLg).foregroundStyle(theme.text)
+                        Text(entry.reason.localized).castleText(.bodySm).foregroundStyle(theme.errorText)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .castleRowSurface()
+                    .accessibilityElement(children: .combine)
+                }
+            }
+            if !sources.playable.isEmpty {
                 Button(String(localized: "Cast the rest (\(sources.playable.count))")) {
                     Task { await sources.castNow(model: model, receiver: receiver) }
                 }
                 .buttonStyle(.castlePrimary)
-                .listRowInsets(EdgeInsets())
-                .listRowBackground(Color.clear)
             }
-        }
-        Section {
-            ForEach(sources.refused) { entry in
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(entry.item.title).castleText(.labelLg)
-                    Text(entry.reason.localized).castleText(.bodySm).foregroundStyle(CastleColor.error)
-                }
-                .accessibilityElement(children: .combine)
-            }
-        } header: {
-            Text(sources.playable.isEmpty ? String(localized: "None of these can play on \(receiver.name)") : String(localized: "Left out"))
-        }
-        Section {
             Button("Choose something else") { sources.reset() }
+                .buttonStyle(.castleQuiet)
         }
     }
 }
@@ -406,31 +446,40 @@ final class SourcesModel {
     }
 }
 
-/// A row label for a media source. A struct with a nonisolated init, because PhotosPicker builds its
-/// label in a nonisolated closure, where a main-actor method returning `some View` is not allowed.
-private struct SourceLabel: View {
+/// A source tile. A struct with a nonisolated init, because PhotosPicker builds its label in a
+/// nonisolated closure, where a main-actor method returning `some View` is not allowed. It takes the theme
+/// as a value for the same reason (no main-actor state is read while it is built).
+private struct SourceTile: View {
     let title: String
     let subtitle: String
     let symbol: String
+    let theme: CastleTheme
 
-    nonisolated init(title: String, subtitle: String, symbol: String) {
+    nonisolated init(title: String, subtitle: String, symbol: String, theme: CastleTheme) {
         self.title = title
         self.subtitle = subtitle
         self.symbol = symbol
+        self.theme = theme
     }
 
     var body: some View {
-        HStack(spacing: CastleMetrics.space3) {
+        VStack(alignment: .leading, spacing: CastleMetrics.space6) {
             Image(systemName: symbol)
-                .font(.title3)
-                .foregroundStyle(CastleColor.primary)
-                .frame(width: CastleMetrics.target, height: CastleMetrics.target)
+                .font(.system(size: CastleMetrics.iconXl))
+                .foregroundStyle(theme.primary)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).castleText(.labelLg).foregroundStyle(CastleColor.onSurface)
-                Text(subtitle).castleText(.bodyXs).foregroundStyle(CastleColor.onSurface2)
+                Text(title).castleText(.labelLg).foregroundStyle(theme.text)
+                Text(subtitle).castleText(.bodyXs).foregroundStyle(theme.quiet)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
+        .padding(CastleMetrics.space4 + 2)
+        .frame(maxWidth: .infinity, minHeight: 150, alignment: .topLeading)
+        .castleCard(radius: theme.look == .gallery ? 0 : CastleMetrics.radiusLg)
+        .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
     }
 }

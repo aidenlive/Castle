@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Idle: one composition per look (Cinema, Signal, Gallery). -->
 <component name="IdleScreen" extends="Group">
   <interface>
     <field id="receiverName" type="string" onChange="render" />
@@ -6,8 +7,12 @@
     <!-- { uri, px } from QrTask -->
     <field id="qr" type="assocarray" onChange="renderQr" />
     <field id="notice" type="string" onChange="render" />
+    <!-- set after m.global.appearance changes: rebuild for the new look and colour -->
+    <field id="restyle" type="boolean" alwaysNotify="true" onChange="onRestyle" />
   </interface>
   <script type="text/brightscript" uri="pkg:/source/generated/tokens.brs" />
+  <script type="text/brightscript" uri="pkg:/source/lib/util.brs" />
+  <script type="text/brightscript" uri="pkg:/source/lib/appearance.brs" />
   <script type="text/brightscript" uri="pkg:/components/common/ui.brs" />
   <script type="text/brightscript" uri="pkg:/components/screens/IdleScreen.brs" />
 </component>

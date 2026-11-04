@@ -9,8 +9,12 @@
     <!-- out: { action: rename | removeSender | forgetAll | close, ... } -->
     <field id="action" type="assocarray" alwaysNotify="true" />
     <field id="focusList" type="boolean" alwaysNotify="true" onChange="takeFocus" />
+    <!-- set after m.global.appearance changes -->
+    <field id="restyle" type="boolean" alwaysNotify="true" onChange="onRestyle" />
   </interface>
   <script type="text/brightscript" uri="pkg:/source/generated/tokens.brs" />
+  <script type="text/brightscript" uri="pkg:/source/lib/util.brs" />
+  <script type="text/brightscript" uri="pkg:/source/lib/appearance.brs" />
   <script type="text/brightscript" uri="pkg:/components/common/ui.brs" />
   <script type="text/brightscript" uri="pkg:/components/screens/SettingsScreen.brs" />
 </component>

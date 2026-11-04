@@ -5,6 +5,8 @@ import CastleKit
 struct AddByAddressSheet: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.castleTheme) private var theme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var address = ""
     @State private var state: SearchState = .idle
     @FocusState private var focused: Bool
@@ -14,9 +16,10 @@ struct AddByAddressSheet: View {
     }
 
     var body: some View {
-        NavigationStack {
-            Form {
-                Section {
+        VStack(spacing: 0) {
+            SheetHeader(eyebrow: String(localized: "Add a TV"), title: String(localized: "By address"), closeLabel: String(localized: "Cancel")) { dismiss() }
+            ScrollView {
+                VStack(alignment: .leading, spacing: CastleMetrics.space5) {
                     TextField("192.168.1.40", text: $address)
                         .keyboardType(.numbersAndPunctuation)
                         .textInputAutocapitalization(.never)
@@ -25,60 +28,59 @@ struct AddByAddressSheet: View {
                         .submitLabel(.search)
                         .focused($focused)
                         .onSubmit { Task { await search() } }
+                        .castleField(focused: focused, mono: true)
                         .accessibilityLabel("TV address")
-                } header: {
-                    Text("Address")
-                } footer: {
                     Text("The Castle screen on your TV shows its address in small type. You can add a port after a colon.")
-                }
+                        .castleText(.bodyXs)
+                        .foregroundStyle(theme.quiet)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Button(state == .searching ? String(localized: "Checking…") : String(localized: "Add")) {
+                        Task { await search() }
+                    }
+                    .buttonStyle(.castlePrimary)
+                    .disabled(parsed == nil || state == .searching)
 
-                switch state {
-                case .idle:
-                    EmptyView()
-                case .searching:
-                    Section {
-                        HStack(spacing: CastleMetrics.space3) {
-                            ProgressView()
-                            Text("Checking \(address)…")
+                    result
+                }
+                .padding(.horizontal, LookMetrics.screenPadding)
+                .padding(.bottom, CastleMetrics.space8)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+        }
+        .castleScreenBackground()
+        .animation(.castle(reduceMotion), value: state)
+        .onAppear { focused = true }
+    }
+
+    @ViewBuilder
+    private var result: some View {
+        switch state {
+        case .idle:
+            EmptyView()
+        case .searching:
+            CastleProgress(text: String(localized: "Checking \(address)…"))
+        case let .notFound(host):
+            Callout(tone: .warning, symbol: "questionmark.circle",
+                    title: String(localized: "Nothing answered at \(host)"),
+                    message: String(localized: "Check the address on the TV, and that the TV is on the same Wi-Fi as this phone."))
+        case let .found(receivers):
+            CastleSection(title: String(localized: "Found")) {
+                ForEach(Array(receivers.enumerated()), id: \.element.id) { index, r in
+                    Button {
+                        dismiss()
+                        model.select(r)
+                    } label: {
+                        CastleRow(title: r.name, detail: r.stateText) {
+                            ReceiverGlyph(kind: r.kind, endpointProtocol: r.bestEndpoint?.endpointProtocol ?? .dlna)
+                        } trailing: {
+                            if let p = r.bestEndpoint?.endpointProtocol { CategoryBadge(endpointProtocol: p) }
                         }
                     }
-                case let .notFound(host):
-                    Section {
-                        Callout(tone: .warning, symbol: "questionmark.circle",
-                                title: String(localized: "Nothing answered at \(host)"),
-                                message: String(localized: "Check the address on the TV, and that the TV is on the same Wi-Fi as this phone."))
-                        .listRowInsets(EdgeInsets())
-                        .listRowBackground(Color.clear)
-                    }
-                case let .found(receivers):
-                    Section("Found") {
-                        ForEach(receivers) { r in
-                            Button {
-                                dismiss()
-                                model.select(r)
-                            } label: {
-                                HStack {
-                                    ReceiverIcon(kind: r.kind, endpointProtocol: r.bestEndpoint?.endpointProtocol ?? .dlna)
-                                    VStack(alignment: .leading) {
-                                        Text(r.name).castleText(.labelLg)
-                                        Text(r.stateText).castleText(.bodyXs).foregroundStyle(CastleColor.onSurface2)
-                                    }
-                                }
-                            }
-                        }
-                    }
+                    .buttonStyle(.castleCard)
+                    .staggeredReveal(index)
+                    .accessibilityHint(String(localized: "Connects to this TV"))
                 }
             }
-            .navigationTitle("Add by address")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Add") { Task { await search() } }
-                        .disabled(parsed == nil || state == .searching)
-                }
-            }
-            .onAppear { focused = true }
         }
     }
 

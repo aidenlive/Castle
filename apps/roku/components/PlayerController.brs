@@ -136,7 +136,7 @@ sub startItem(e as object)
         m.audioCard.visible = true
         m.art.uri = ""
         if CrpIsUrl(item["artworkUrl"]) then m.art.uri = item["artworkUrl"]
-        m.audioTitle.text = item["title"]
+        UiText(m.audioTitle, item["title"])
     else
         m.audioCard.visible = false
         m.video.visible = true

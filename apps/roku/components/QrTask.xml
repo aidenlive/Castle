@@ -3,6 +3,8 @@
 <component name="QrTask" extends="Task">
   <interface>
     <field id="text" type="string" />
+    <!-- Largest image side, quiet zone included; the look's frame decides it -->
+    <field id="targetPx" type="integer" value="440" />
     <!-- { uri, px } where px is the image width and height -->
     <field id="image" type="assocarray" />
   </interface>

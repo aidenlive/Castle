@@ -18,5 +18,9 @@ Side-loading, ECP smoke commands, the conformance run and the device checklist a
 | `components/CrpServerTask` | Socket I/O for CRP |
 | `components/SsdpTask` | Discovery replies and NOTIFY |
 | `components/PlayerController` | Video, slideshow, status |
-| `components/MainScene`, `screens/` | Idle, Pairing, Player overlay, Queue, Error, Settings |
+| `components/MainScene`, `screens/` | Idle (one composition per look), Pairing, Player overlay, Queue, Error, Settings (Look, Colour, motion), Toast |
+| `components/common/ui.brs` | Tokens with the chosen primary, the looks' layout table, type, 9-patch boxes, header/footer, fades |
+| `source/lib/appearance.brs` | Look and colour: parsing, registry format, theme colours, font coverage (unit-tested) |
+| `images/`, `tools/make-images.js` | Channel icons, splash and the tintable UI bitmaps (glows, rings, mark, 9-patches), all generated |
+| `fonts/`, `tools/make-fonts.py` | DM Sans and JetBrains Mono cut from the Google Fonts sources (SIL OFL 1.1) |
 | `test/` | `brs` suites and `run.js` |
