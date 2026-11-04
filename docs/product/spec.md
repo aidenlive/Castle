@@ -98,6 +98,18 @@ Remote: OK play/pause, Left/Right seek ±10 s (hold for ×2 steps), Play/Pause k
 
 Public site at `public/`: landing, download per platform, compatibility directory, setup guides, troubleshooting, FAQ, release notes, privacy, terms, support and contact, developer documentation (CRP, adding a receiver adapter). Built to the Neue site shell, static, no tracking.
 
+## Appearance
+
+Castle has three looks ([ADR 0013](../decisions/0013-looks.md)); the design reference is [`docs/design/looks/`](../design/looks/). Settings › Appearance offers the look and the primary colour ([ADR 0012](../decisions/0012-color-system.md)); both apply instantly.
+
+| Look | Feel | Home | Now Playing | Roku idle |
+|---|---|---|---|---|
+| **Cinema** (default) | Dark, lit by content | Large title; the active or last-used TV as a hero card showing what is on it; other TVs as a two-column grid; ambient glow from the primary | Full-bleed artwork with a blurred, content-coloured backdrop; large white transport, glass chips | "Ready when you are." with an ambient glow and the QR card |
+| **Signal** | The cast itself | TVs placed on rings spreading from the phone, nearer rings for stronger signal; a bottom card for the selected TV with Cast | Artwork in a circle with progress as a ring around it; round controls | Rings spreading from the QR code; "<TV> is listening." |
+| **Gallery** | Neue at full strength | Huge "Screens" title; numbered hairline rows with category badges; one primary Cast button | Content full-bleed on top; big type; hairline scrubber; controls set as words | Editorial grid: "Cast something." with the QR in a hairline frame |
+
+Motion, in every look: TVs appear with a short stagger as they are found; the chosen TV card expands into Now Playing; a light haptic on Cast and on a successful pair. Reduced motion replaces all of these with cross-fades.
+
 ## Accessibility
 
 - WCAG 2.2 AA contrast on every surface in both themes.

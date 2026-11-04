@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>C · Gallery — Choose a screen</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500&amp;family=JetBrains+Mono:wght@500&amp;display=swap">
+<style>
+body{margin:0;background:#FAFAFA}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #FAFAFA; color: #171717; font-family: 'DM Sans', sans-serif; padding: 56px 24px 32px; display: flex; flex-direction: column">
+  <div style="display: flex; align-items: center; justify-content: space-between">
+    <div style="display: flex; align-items: center; gap: 10px">
+      <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 9h3V6h4v3h8V6h4v3h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2z" fill="{{accent}}"></path><circle cx="9" cy="22" r="1.6" fill="#FAFAFA"></circle><path d="M9 17.5a4.5 4.5 0 0 1 4.5 4.5M9 13a9 9 0 0 1 9 9" stroke="#FAFAFA" stroke-width="2.2" fill="none" stroke-linecap="round"></path></svg>
+      <span style="font-size: 17px; font-weight: 500">Castle</span>
+    </div>
+    <button aria-label="Settings" style="width: 44px; height: 44px; border-radius: 22px; display: grid; place-items: center; background: #FFFFFF; border: 1px solid #E5E5E5"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#171717" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3"></path></svg></button>
+  </div>
+
+  <h1 style="margin: 40px 0 0; font-size: 64px; line-height: 0.95; font-weight: 500; letter-spacing: -0.04em">Screens</h1>
+  <p style="margin: 14px 0 0; font-size: 15px; color: #525252">Hearth Wi‑Fi · found in 1.2 s</p>
+
+  <div style="margin-top: 32px; border-top: 1px solid #E5E5E5">
+    <button style="width: 100%; text-align: left; padding: 20px 0; border-bottom: 1px solid #E5E5E5; display: flex; align-items: center; gap: 14px">
+      <span style="width: 28px; height: 28px; border: 1px solid #E5E5E5; border-radius: 6px; display: grid; place-items: center; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #737373">01</span>
+      <span style="flex: 1"><span style="display: block; font-size: 22px; font-weight: 500; letter-spacing: -0.015em">Living Room</span><span style="display: block; font-size: 14px; color: #525252; margin-top: 2px">Roku Ultra · now showing Beach, July</span></span>
+      <span style="height: 24px; padding: 0 8px; border-radius: 6px; background: #F5F3FF; color: #7008E7; font-size: 13px; font-weight: 500; display: inline-flex; align-items: center">Roku</span>
+    </button>
+    <button style="width: 100%; text-align: left; padding: 20px 0; border-bottom: 1px solid #E5E5E5; display: flex; align-items: center; gap: 14px">
+      <span style="width: 28px; height: 28px; border: 1px solid #E5E5E5; border-radius: 6px; display: grid; place-items: center; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #737373">02</span>
+      <span style="flex: 1"><span style="display: block; font-size: 22px; font-weight: 500; letter-spacing: -0.015em">Bedroom</span><span style="display: block; font-size: 14px; color: #525252; margin-top: 2px">Chromecast with Google TV</span></span>
+      <span style="height: 24px; padding: 0 8px; border-radius: 6px; background: #F0FDFA; color: #00786F; font-size: 13px; font-weight: 500; display: inline-flex; align-items: center">Cast</span>
+    </button>
+    <button style="width: 100%; text-align: left; padding: 20px 0; border-bottom: 1px solid #E5E5E5; display: flex; align-items: center; gap: 14px">
+      <span style="width: 28px; height: 28px; border: 1px solid #E5E5E5; border-radius: 6px; display: grid; place-items: center; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #737373">03</span>
+      <span style="flex: 1"><span style="display: block; font-size: 22px; font-weight: 500; letter-spacing: -0.015em">Studio</span><span style="display: block; font-size: 14px; color: #525252; margin-top: 2px">Apple TV 4K</span></span>
+      <span style="height: 24px; padding: 0 8px; border-radius: 6px; background: #F0F9FF; color: #0069A8; font-size: 13px; font-weight: 500; display: inline-flex; align-items: center">AirPlay</span>
+    </button>
+    <button style="width: 100%; text-align: left; padding: 20px 0; border-bottom: 1px solid #E5E5E5; display: flex; align-items: center; gap: 14px">
+      <span style="width: 28px; height: 28px; border: 1px solid #E5E5E5; border-radius: 6px; display: grid; place-items: center; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #737373">04</span>
+      <span style="flex: 1"><span style="display: block; font-size: 22px; font-weight: 500; letter-spacing: -0.015em; color: #737373">Sony Bravia 85″</span><span style="display: block; font-size: 14px; color: #737373; margin-top: 2px">Asleep · wakes when you cast</span></span>
+      <span style="height: 24px; padding: 0 8px; border-radius: 6px; background: #FFF7ED; color: #CA3500; font-size: 13px; font-weight: 500; display: inline-flex; align-items: center">DLNA</span>
+    </button>
+  </div>
+
+  <div style="margin-top: auto; display: flex; gap: 10px">
+    <button style="flex: 1; height: 52px; border-radius: 26px; background: {{accent}}; color: #000000; font-size: 16px; font-weight: 500">Cast</button>
+    <button style="height: 52px; padding: 0 22px; border-radius: 26px; background: #FFFFFF; border: 1px solid #737373; font-size: 16px">Add</button>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#F6339A"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return { accent: this.props.accent ?? '#F6339A' };
+}
+}
+</script>
+</body>
+</html>

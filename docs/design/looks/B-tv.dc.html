@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>B · Signal — Roku home</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500&amp;family=JetBrains+Mono:wght@500&amp;display=swap">
+<style>body{margin:0;background:#000000}</style>
+</helmet>
+<div style="width: 1920px; height: 1080px; box-sizing: border-box; background: #000000; color: #FAFAFA; font-family: 'DM Sans', sans-serif; position: relative; overflow: hidden">
+  <svg width="1920" height="1080" viewBox="0 0 1920 1080" style="position: absolute; inset: 0" aria-hidden="true">
+    <circle cx="1380" cy="540" r="260" fill="none" stroke="{{signal}}" stroke-opacity="0.6" stroke-width="2"></circle>
+    <circle cx="1380" cy="540" r="400" fill="none" stroke="{{signal}}" stroke-opacity="0.35" stroke-width="2"></circle>
+    <circle cx="1380" cy="540" r="560" fill="none" stroke="{{signal}}" stroke-opacity="0.18" stroke-width="2"></circle>
+    <circle cx="1380" cy="540" r="740" fill="none" stroke="{{signal}}" stroke-opacity="0.08" stroke-width="2"></circle>
+  </svg>
+
+  <div style="position: absolute; left: 144px; top: 108px; display: flex; align-items: center; gap: 20px">
+    <svg width="64" height="64" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 9h3V6h4v3h8V6h4v3h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2z" fill="{{signal}}"></path><circle cx="9" cy="22" r="1.6" fill="#000000"></circle><path d="M9 17.5a4.5 4.5 0 0 1 4.5 4.5M9 13a9 9 0 0 1 9 9" stroke="#000000" stroke-width="2.2" fill="none" stroke-linecap="round"></path></svg>
+    <span style="font-size: 40px; font-weight: 500">Castle</span>
+  </div>
+
+  <div style="position: absolute; left: 144px; top: 380px; width: 760px">
+    <h1 style="margin: 0; font-size: 104px; line-height: 1.0; font-weight: 500; letter-spacing: -0.035em">Living Room<br>is listening.</h1>
+    <p style="margin: 36px 0 0; font-size: 34px; line-height: 1.4; color: #D4D4D4">Open Castle on any phone in the house and send something here.</p>
+  </div>
+
+  <div style="position: absolute; left: 1220px; top: 380px; width: 320px; height: 320px; border-radius: 40px; background: #FAFAFA; display: grid; place-items: center">
+    <svg width="256" height="256" viewBox="0 0 29 29" role="img" aria-label="Pairing code">
+      <defs><pattern id="qb" width="2" height="2" patternUnits="userSpaceOnUse"><rect width="1" height="1" fill="#000000"></rect><rect x="1" y="1" width="1" height="1" fill="#000000"></rect></pattern></defs>
+      <rect width="29" height="29" fill="url(#qb)" opacity="0.85"></rect>
+      <rect width="9" height="9" fill="#FAFAFA"></rect><rect x="20" width="9" height="9" fill="#FAFAFA"></rect><rect y="20" width="9" height="9" fill="#FAFAFA"></rect>
+      <rect x="0.5" y="0.5" width="7" height="7" fill="none" stroke="#000000"></rect><rect x="2" y="2" width="4" height="4" fill="#000000"></rect>
+      <rect x="21.5" y="0.5" width="7" height="7" fill="none" stroke="#000000"></rect><rect x="23" y="2" width="4" height="4" fill="#000000"></rect>
+      <rect x="0.5" y="21.5" width="7" height="7" fill="none" stroke="#000000"></rect><rect x="2" y="23" width="4" height="4" fill="#000000"></rect>
+    </svg>
+  </div>
+  <div style="position: absolute; left: 1220px; top: 730px; width: 320px; text-align: center; font-size: 28px; color: #D4D4D4">Scan to pair</div>
+
+  <div style="position: absolute; left: 144px; right: 144px; bottom: 96px; display: flex; justify-content: space-between; font-family: 'JetBrains Mono', monospace; font-size: 22px; letter-spacing: 0.06em; color: #A1A1A1">
+    <span>10.0.0.49</span>
+    <span>✱ SETTINGS</span>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"signal":{"editor":"color","default":"#FB64B6"},"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+renderVals() {
+return { signal: this.props.signal ?? '#FB64B6' };
+}
+}
+</script>
+</body>
+</html>

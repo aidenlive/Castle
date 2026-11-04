@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>B · Signal — Now playing</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500&amp;family=JetBrains+Mono:wght@500&amp;display=swap">
+<style>
+body{margin:0;background:#000000}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #000000; color: #FAFAFA; font-family: 'DM Sans', sans-serif; position: relative; overflow: hidden; padding: 56px 24px 36px; display: flex; flex-direction: column; align-items: center">
+  <div style="align-self: stretch; display: flex; align-items: center; justify-content: space-between">
+    <button aria-label="Close" style="width: 44px; height: 44px; border-radius: 22px; display: grid; place-items: center; border: 1px solid rgba(243,244,250,0.16)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FAFAFA" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>
+    <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: {{signal}}">● Live on Living Room</span>
+    <button aria-label="Queue" style="width: 44px; height: 44px; border-radius: 22px; display: grid; place-items: center; border: 1px solid rgba(243,244,250,0.16)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FAFAFA" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"></path></svg></button>
+  </div>
+
+  <div style="position: relative; width: 320px; height: 320px; margin-top: 48px">
+    <svg width="320" height="320" viewBox="0 0 320 320" style="position: absolute; inset: 0" role="img" aria-label="8 minutes 24 seconds of 22 minutes 5 seconds">
+      <circle cx="160" cy="160" r="150" fill="none" stroke="rgba(243,244,250,0.12)" stroke-width="6"></circle>
+      <circle cx="160" cy="160" r="150" fill="none" stroke="{{signal}}" stroke-width="6" stroke-linecap="round" stroke-dasharray="358 942" transform="rotate(-90 160 160)"></circle>
+      <circle cx="292" cy="88" r="10" fill="#FAFAFA"></circle>
+    </svg>
+    <div style="position: absolute; inset: 26px; border-radius: 50%; overflow: hidden; background: #74D4FF" aria-hidden="true">
+      <div style="position: absolute; left: 30px; bottom: -60px; width: 210px; height: 210px; border-radius: 50%; background: #F2B33D"></div>
+      <div style="position: absolute; right: -30px; top: 50px; width: 220px; height: 60px; border-radius: 30px; background: #E86A6A"></div>
+      <div style="position: absolute; left: 0; right: 0; bottom: 0; height: 70px; background: #009689"></div>
+    </div>
+  </div>
+
+  <div style="text-align: center; margin-top: 32px">
+    <div style="font-size: 28px; font-weight: 500; letter-spacing: -0.02em">Beach, July</div>
+    <div style="font-size: 15px; color: #D4D4D4; margin-top: 6px; font-variant-numeric: tabular-nums">8:24 of 22:05 · 2 of 14 from your phone</div>
+  </div>
+
+  <div style="margin-top: auto; display: flex; align-items: center; gap: 22px">
+    <button aria-label="Back 10 seconds" style="width: 56px; height: 56px; border-radius: 28px; border: 1px solid rgba(243,244,250,0.18); display: grid; place-items: center; font-size: 15px">−10</button>
+    <button aria-label="Pause" style="width: 88px; height: 88px; border-radius: 44px; background: {{signal}}; display: grid; place-items: center; box-shadow: 0 0 0 12px rgba(251,100,182,0.16)"><svg width="30" height="30" viewBox="0 0 24 24" fill="#000000" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"></rect><rect x="14" y="5" width="4" height="14" rx="1"></rect></svg></button>
+    <button aria-label="Forward 30 seconds" style="width: 56px; height: 56px; border-radius: 28px; border: 1px solid rgba(243,244,250,0.18); display: grid; place-items: center; font-size: 15px">+30</button>
+  </div>
+  <div style="margin-top: 22px; display: flex; gap: 8px">
+    <button style="height: 40px; padding: 0 16px; border-radius: 20px; border: 1px solid rgba(243,244,250,0.18); font-size: 14px">Previous</button>
+    <button style="height: 40px; padding: 0 16px; border-radius: 20px; border: 1px solid rgba(243,244,250,0.18); font-size: 14px">Next</button>
+    <button style="height: 40px; padding: 0 16px; border-radius: 20px; border: 1px solid rgba(243,244,250,0.18); font-size: 14px">Stop</button>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"signal":{"editor":"color","default":"#FB64B6"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return { signal: this.props.signal ?? '#FB64B6' };
+}
+}
+</script>
+</body>
+</html>

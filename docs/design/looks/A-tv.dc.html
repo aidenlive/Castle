@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>A · Cinema — Roku home</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500&amp;family=JetBrains+Mono:wght@500&amp;display=swap">
+<style>body{margin:0;background:#000000}</style>
+</helmet>
+<div style="width: 1920px; height: 1080px; box-sizing: border-box; background: #000000; color: #FAFAFA; font-family: 'DM Sans', sans-serif; position: relative; overflow: hidden">
+  <div style="position: absolute; left: -200px; bottom: -300px; width: 1100px; height: 1100px; border-radius: 50%; background: {{glow}}; opacity: 0.28; filter: blur(160px)" aria-hidden="true"></div>
+  <div style="position: absolute; right: 200px; top: -300px; width: 700px; height: 700px; border-radius: 50%; background: #FF8904; opacity: 0.16; filter: blur(160px)" aria-hidden="true"></div>
+
+  <div style="position: absolute; left: 144px; top: 108px; display: flex; align-items: center; gap: 20px">
+    <svg width="64" height="64" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 9h3V6h4v3h8V6h4v3h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2z" fill="#FB64B6"></path><circle cx="9" cy="22" r="1.6" fill="#000000"></circle><path d="M9 17.5a4.5 4.5 0 0 1 4.5 4.5M9 13a9 9 0 0 1 9 9" stroke="#000000" stroke-width="2.2" fill="none" stroke-linecap="round"></path></svg>
+    <span style="font-size: 40px; font-weight: 500; letter-spacing: -0.02em">Castle</span>
+  </div>
+
+  <div style="position: absolute; left: 144px; top: 360px; width: 980px">
+    <div style="font-family: 'JetBrains Mono', monospace; font-size: 22px; letter-spacing: 0.1em; text-transform: uppercase; color: #A1A1A1">This TV · Living Room</div>
+    <h1 style="margin: 24px 0 0; font-size: 112px; line-height: 1.0; font-weight: 500; letter-spacing: -0.035em">Ready when<br>you are.</h1>
+    <p style="margin: 36px 0 0; font-size: 34px; line-height: 1.4; color: #D4D4D4; max-width: 860px">Open Castle on your phone and choose Living Room. Photos, videos and streams play here.</p>
+  </div>
+
+  <div style="position: absolute; right: 144px; top: 300px; width: 480px; padding: 40px; box-sizing: border-box; border-radius: 40px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); display: flex; flex-direction: column; align-items: center; gap: 28px">
+    <svg width="320" height="320" viewBox="0 0 29 29" role="img" aria-label="Pairing code" style="background: #FAFAFA; border-radius: 24px; padding: 20px; box-sizing: border-box">
+      <defs><pattern id="qa" width="2" height="2" patternUnits="userSpaceOnUse"><rect width="1" height="1" fill="#000000"></rect><rect x="1" y="1" width="1" height="1" fill="#000000"></rect></pattern></defs>
+      <rect x="0" y="0" width="29" height="29" fill="url(#qa)" opacity="0.85"></rect>
+      <rect x="0" y="0" width="9" height="9" fill="#FAFAFA"></rect><rect x="20" y="0" width="9" height="9" fill="#FAFAFA"></rect><rect x="0" y="20" width="9" height="9" fill="#FAFAFA"></rect>
+      <rect x="0.5" y="0.5" width="7" height="7" fill="none" stroke="#000000"></rect><rect x="2" y="2" width="4" height="4" fill="#000000"></rect>
+      <rect x="21.5" y="0.5" width="7" height="7" fill="none" stroke="#000000"></rect><rect x="23" y="2" width="4" height="4" fill="#000000"></rect>
+      <rect x="0.5" y="21.5" width="7" height="7" fill="none" stroke="#000000"></rect><rect x="2" y="23" width="4" height="4" fill="#000000"></rect>
+    </svg>
+    <div style="text-align: center">
+      <div style="font-size: 30px; font-weight: 500">Scan to pair</div>
+      <div style="font-size: 24px; color: #A1A1A1; margin-top: 8px">with your phone's camera</div>
+    </div>
+  </div>
+
+  <div style="position: absolute; left: 144px; right: 144px; bottom: 96px; display: flex; justify-content: space-between; font-size: 24px; color: #A1A1A1">
+    <span>10.0.0.49</span>
+    <span>Press ✱ for settings</span>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"glow":{"editor":"color","default":"#F6339A"},"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+renderVals() {
+return { glow: this.props.glow ?? '#F6339A' };
+}
+}
+</script>
+</body>
+</html>
