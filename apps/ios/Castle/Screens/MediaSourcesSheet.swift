@@ -72,10 +72,10 @@ struct MediaSourcesSheet: View {
             Section {
                 PhotosPicker(selection: $photoSelection, maxSelectionCount: 200, selectionBehavior: .ordered,
                              matching: sources.photoFilter, preferredItemEncoding: .compatible) {
-                    sourceLabel(String(localized: "Photos"), String(localized: "Photos and videos from your library"), "photo.on.rectangle")
+                    SourceLabel(title: String(localized: "Photos"), subtitle: String(localized: "Photos and videos from your library"), symbol: "photo.on.rectangle")
                 }
                 Button { showFiles = true } label: {
-                    sourceLabel(String(localized: "Files"), String(localized: "Videos, music and pictures in Files"), "folder")
+                    SourceLabel(title: String(localized: "Files"), subtitle: String(localized: "Videos, music and pictures in Files"), symbol: "folder")
                 }
             }
             Section {
@@ -106,21 +106,6 @@ struct MediaSourcesSheet: View {
                 }
             }
         }
-    }
-
-    private func sourceLabel(_ title: String, _ subtitle: String, _ symbol: String) -> some View {
-        HStack(spacing: CastleMetrics.space3) {
-            Image(systemName: symbol)
-                .font(.title3)
-                .foregroundStyle(CastleColor.primary)
-                .frame(width: CastleMetrics.target, height: CastleMetrics.target)
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title).castleText(.labelLg).foregroundStyle(CastleColor.onSurface)
-                Text(subtitle).castleText(.bodyXs).foregroundStyle(CastleColor.onSurface2)
-            }
-        }
-        .accessibilityElement(children: .combine)
     }
 
     private func castLink() {
@@ -303,5 +288,34 @@ final class SourcesModel {
         } else {
             phase = .review
         }
+    }
+}
+
+/// A row label for a media source. A struct with a nonisolated init, because PhotosPicker builds its
+/// label in a nonisolated closure, where a main-actor method returning `some View` is not allowed.
+private struct SourceLabel: View {
+    let title: String
+    let subtitle: String
+    let symbol: String
+
+    nonisolated init(title: String, subtitle: String, symbol: String) {
+        self.title = title
+        self.subtitle = subtitle
+        self.symbol = symbol
+    }
+
+    var body: some View {
+        HStack(spacing: CastleMetrics.space3) {
+            Image(systemName: symbol)
+                .font(.title3)
+                .foregroundStyle(CastleColor.primary)
+                .frame(width: CastleMetrics.target, height: CastleMetrics.target)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).castleText(.labelLg).foregroundStyle(CastleColor.onSurface)
+                Text(subtitle).castleText(.bodyXs).foregroundStyle(CastleColor.onSurface2)
+            }
+        }
+        .accessibilityElement(children: .combine)
     }
 }
