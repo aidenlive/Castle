@@ -4,10 +4,10 @@
 import { sectionHead, a, button, pageHead, table } from '../lib/parts.mjs';
 
 const GROUPS = [
-  ['Brand', /^(primary|on-primary)/],
+  ['Primary', /^(primary|on-primary)/],
   ['Surfaces', /^(background|surface|inverse-surface)/],
-  ['Text', /^on-(surface|inverse)/],
-  ['Lines and focus', /^(outline|focus)/],
+  ['Text', /^(text|inverse-text)/],
+  ['Borders', /^border/],
   ['Status', /^(error|on-error|success|warning|info)/],
   ['Receiver categories', /^cat-/],
   ['Scrims', /^(scrim|overlay)/],
@@ -15,10 +15,10 @@ const GROUPS = [
 
 export default function design({ P, esc, docPath, tokens }) {
   const out = P.design;
-  const { json, hex, ratio } = tokens;
+  const { json, hex, ratio, hexOf } = tokens;
   const keys = Object.keys(json.color.light);
   const grouped = GROUPS.map(([name, re]) => [name, keys.filter((k) => re.test(k) && GROUPS.find(([, r]) => r.test(k))[0] === name)]);
-  const textRoles = { 'on-surface': 'surface', 'on-surface-2': 'surface', 'on-surface-3': 'surface', primary: 'surface', 'on-primary': 'primary', error: 'surface', success: 'success-surface', warning: 'warning-surface', info: 'info-surface', 'cat-roku': 'cat-roku-surface', 'cat-cast': 'cat-cast-surface', 'cat-airplay': 'cat-airplay-surface', 'cat-dlna': 'cat-dlna-surface' };
+  const textRoles = { text: 'surface', 'text-secondary': 'surface', 'text-muted': 'surface', 'primary-text': 'surface', primary: 'background', 'on-primary': 'primary', 'border-strong': 'surface', 'success-text': 'success-surface', 'warning-text': 'warning-surface', 'error-text': 'error-surface', 'info-text': 'info-surface', 'on-error': 'error', 'cat-roku': 'cat-roku-surface', 'cat-cast': 'cat-cast-surface', 'cat-airplay': 'cat-airplay-surface', 'cat-dlna': 'cat-dlna-surface' };
 
   const panel = (theme) => {
     const c = json.color[theme];
@@ -31,7 +31,7 @@ export default function design({ P, esc, docPath, tokens }) {
         })
         .join('')}</ul>`)
       .join('');
-    return `<section class="theme-panel" aria-labelledby="t-${theme}" style="background:${c.background};color:${c['on-surface']};border-color:${c.outline};--panel-muted:${c['on-surface-2']};--panel-chip-line:${c['outline-strong']}">
+    return `<section class="theme-panel" aria-labelledby="t-${theme}" style="background:${c.background};color:${c.text};border-color:${c.border};--panel-muted:${c['text-secondary']};--panel-chip-line:${c['border-strong']}">
   <h3 id="t-${theme}">${theme === 'light' ? 'Light' : 'Dark'}</h3>${groups}</section>`;
   };
 
@@ -44,27 +44,37 @@ export default function design({ P, esc, docPath, tokens }) {
     .join('');
   const space = Object.entries(json.space).map(([k, v]) => `<li class="space-row"><code>--spacing-${k}</code><span class="space-bar" style="width:var(--spacing-${k})"></span><span class="space-value">${v}px</span></li>`).join('');
   const radius = Object.entries(json.radius).map(([k, v]) => `<li class="radius-item"><span class="radius-box" style="border-radius:var(--rounded-${k})"></span><code>--rounded-${k}</code><span class="space-value">${v === 9999 ? 'full' : `${v}px`}</span></li>`).join('');
+  const palette = Object.entries(json.palette).map(([fam, shades]) => `<div class="palette-row"><span class="palette-name">${fam}</span>${Object.entries(shades).map(([k, v]) => `<span class="palette-chip" style="background:${v}" title="--${fam}-${k}: ${esc(v)}"><span class="palette-step">${k}</span></span>`).join('')}</div>`).join('');
+  const primaries = Object.entries(json.primarySets).map(([fam, s]) => `<li class="primary-item"><span class="primary-chip" style="background:${s.light.primary};color:${s.light['on-primary']}">Cast</span><span class="primary-chip" style="background:${s.dark.primary};color:${s.dark['on-primary']}">Cast</span><code>${fam}</code><span class="space-value">${hexOf(s.light.primary)} · ${hexOf(s.dark.primary)}</span></li>`).join('');
   const sizeRows = [...Object.entries(json.size).map(([k, v]) => [`<code>--size-${k}</code>`, `${v}px`]), ...Object.entries(json.motion).map(([k, v]) => [`<code>--motion-${k}</code>`, `${v}ms`])];
 
-  const main = `${pageHead('Design kit', `Castle’s tokens: Neue 2.0.0 roles with Castle’s overrides, generated for the web, Android, iOS and Roku from one file. This page is built from that file, so it always matches the site. Why: ${a(out, docPath('docs/decisions/0008-design-system.md'), 'ADR 0008')}.`, `<div class="actions">${button(out, P.tokens, 'Tokens')}</div>`)}
+  const main = `${pageHead('Design kit', `Castle’s tokens: the Color Standard palette and semantic roles on Neue 2.0.0’s type, space and shape, generated for the web, Android, iOS and Roku from one file. This page is built from that file, so it always matches the site. Why: ${a(out, docPath('docs/decisions/0012-color-system.md'), 'ADR 0012')}.`, `<div class="actions">${button(out, P.tokens, 'Tokens')}</div>`)}
 <section class="frame section-tight" aria-labelledby="colour">
-  ${sectionHead(1, 'Colour', 'colour', 'Colour codes status, receiver category and data, never decoration. Ratios are WCAG contrast against the surface each role is used on.')}
+  ${sectionHead(1, 'Colour', 'colour', 'Semantic roles, shown with the default primary. Neutrals carry the interface; colour marks the primary action, status and receiver kind. Ratios are WCAG contrast against the surface each role is used on.')}
   <div class="grid grid-2 theme-panels">${panel('light')}${panel('dark')}</div>
 </section>
+<section class="frame section-tight" aria-labelledby="palette">
+  ${sectionHead(2, 'Palette', 'palette', 'OKLCH only. Neutral runs from pure white (0) to pure black (950); fifteen families share the same eleven steps, 500 being each family’s canonical colour. Components never use these directly: they use the semantic roles above.')}
+  <div class="palette-scroll" tabindex="0" role="region" aria-label="Palette">${palette}</div>
+</section>
+<section class="frame section-tight" aria-labelledby="primaries">
+  ${sectionHead(3, 'Primary choices', 'primaries', `One primary per product: ${esc(json.primary.default)} by default. A person can choose any family below; each is stepped to a shade that passes contrast in both themes, and text on it is black or white, whichever reads better.`)}
+  <ul class="primary-list plain">${primaries}</ul>
+</section>
 <section class="frame section-tight" aria-labelledby="type">
-  ${sectionHead(2, 'Type roles', 'type', `${esc(json.fonts.sans)} at 400 and 500 for reading and interface text; ${esc(json.fonts.mono)} for machine text: addresses, code, protocol names. Size/line height in pixels.`)}
+  ${sectionHead(4, 'Type roles', 'type', `${esc(json.fonts.sans)} at 400 and 500 for reading and interface text; ${esc(json.fonts.mono)} for machine text: addresses, code, protocol names. Size/line height in pixels.`)}
   <ul class="type-list plain">${typeRows}</ul>
 </section>
 <section class="frame section-tight" aria-labelledby="space">
-  ${sectionHead(3, 'Space', 'space', 'A 4px base. Gutters are 16, 24 and 32px at narrow, medium and wide frames; the frame stops at 1280px.')}
+  ${sectionHead(5, 'Space', 'space', 'A 4px base. Gutters are 16, 24 and 32px at narrow, medium and wide frames; the frame stops at 1280px.')}
   <ul class="space-list plain">${space}</ul>
 </section>
 <section class="frame section-tight" aria-labelledby="radius">
-  ${sectionHead(4, 'Radius', 'radius', 'Controls and navigation islands are fully round; cards use md.')}
+  ${sectionHead(6, 'Radius', 'radius', 'Controls and navigation islands are fully round; cards use md.')}
   <ul class="radius-list plain">${radius}</ul>
 </section>
 <section class="frame section-tight" aria-labelledby="sizes">
-  ${sectionHead(5, 'Sizes and motion', 'sizes', 'Every hit area is at least 44px. Motion is off when the system asks for reduced motion.')}
+  ${sectionHead(7, 'Sizes and motion', 'sizes', 'Every hit area is at least 44px. Motion is off when the system asks for reduced motion.')}
   ${table('Size and motion tokens', ['Token', 'Value'], sizeRows)}
 </section>`;
   return { out, title: 'Design kit', description: 'Castle design tokens: colour roles in light and dark with contrast ratios, type roles, space, radius, sizes and motion.', section: 'developers', main };

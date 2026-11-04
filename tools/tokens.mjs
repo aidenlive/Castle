@@ -47,10 +47,65 @@ const lum = ({ r, g, b }) => {
 };
 export const contrast = (x, y) => { const [a, b] = [lum(x), lum(y)].sort((p, q) => q - p); return (a + 0.05) / (b + 0.05); };
 
+// --- resolution ------------------------------------------------------------
+// Semantic tokens reference palette entries by "family-shade". Primary comes from one family,
+// chosen per product and overridable per person (ADR 0012).
+const P = tokens.palette;
+const ref = (r) => { const i = r.lastIndexOf('-'); const v = P[r.slice(0, i)]?.[r.slice(i + 1)]; if (!v) throw new Error(`unknown palette ref ${r}`); return v; };
+const BLACK = P.neutral['950'], WHITE = P.neutral['0'];
+const onColor = (bg) => (contrast(rgbaOf(WHITE), rgbaOf(bg)) >= contrast(rgbaOf(BLACK), rgbaOf(bg)) ? WHITE : BLACK);
+const OVERLAYS = {
+  light: { scrim: 'oklch(0 0 0 / 0.05)', 'scrim-strong': 'oklch(0 0 0 / 0.09)', overlay: 'oklch(0 0 0 / 0.5)' },
+  dark: { scrim: 'oklch(1 0 0 / 0.07)', 'scrim-strong': 'oklch(1 0 0 / 0.12)', overlay: 'oklch(0 0 0 / 0.64)' },
+};
+
+const SHADES = ['50', '100', '200', '300', '400', '500', '600', '700', '800', '900', '950'];
+const shadeAt = (i) => SHADES[Math.max(0, Math.min(SHADES.length - 1, i))];
+
+/**
+ * A family's primary colours for a theme. Starts from the shades in tokens.primary and steps
+ * darker (light theme) or lighter (dark theme) until the colour clears 3:1 as a fill and the
+ * text shade clears 4.5:1, so every choosable family is accessible (ADR 0012).
+ */
+export function primarySet(family, theme) {
+  const cfg = tokens.primary[theme];
+  const ground = tokens.semantic[theme];
+  const bg = rgbaOf(ref(ground.background)), surface = rgbaOf(ref(ground.surface));
+  const dir = theme === 'light' ? 1 : -1;
+  const c = (shade) => rgbaOf(P[family][shade]);
+  let i = SHADES.indexOf(String(cfg.primary));
+  while (contrast(c(shadeAt(i)), bg) < 3 && i > 0 && i < SHADES.length - 1) i += dir;
+  let t = SHADES.indexOf(String(cfg['primary-text']));
+  while (Math.min(contrast(c(shadeAt(t)), bg), contrast(c(shadeAt(t)), surface)) < 4.5 && t > 0 && t < SHADES.length - 1) t += dir;
+  const out = {
+    primary: P[family][shadeAt(i)],
+    'primary-hover': P[family][shadeAt(i + dir)],
+    'primary-active': P[family][shadeAt(i + 2 * dir)],
+    'primary-text': P[family][shadeAt(t)],
+    'primary-soft': P[family][String(cfg['primary-soft'])],
+  };
+  out['on-primary'] = onColor(out.primary);
+  return out;
+}
+
+export function scheme(theme, family = tokens.primary.default) {
+  const sem = Object.fromEntries(Object.entries(tokens.semantic[theme]).map(([k, r]) => [k, ref(r)]));
+  const out = { ...sem, ...primarySet(family, theme), ...OVERLAYS[theme] };
+  const cs = tokens.categoryShades[theme];
+  for (const [name, fam] of Object.entries(tokens.categories)) {
+    out[`cat-${name}`] = P[fam][String(cs.ink)];
+    out[`cat-${name}-surface`] = P[fam][String(cs.surface)];
+  }
+  out['on-error'] = onColor(out.error);
+  for (const [alias, target] of Object.entries(tokens.aliases)) if (alias !== 'note' && target in out) out[alias] = out[target];
+  return out;
+}
+
 // --- targets ---------------------------------------------------------------
 function css() {
   const lines = [`/* ${HEADER} */`, ':root {', '  color-scheme: light dark;'];
-  for (const [k, v] of Object.entries(tokens.color.light)) lines.push(`  --color-${k}: ${v};`);
+  for (const [fam, shades] of Object.entries(P)) for (const [k, v] of Object.entries(shades)) lines.push(`  --${fam}-${k}: ${v};`);
+  for (const [k, v] of Object.entries(scheme('light'))) lines.push(`  --color-${k}: ${v};`);
   for (const [k, v] of Object.entries(tokens.space)) lines.push(`  --spacing-${k}: ${v}px;`);
   for (const [k, v] of Object.entries(tokens.radius)) lines.push(`  --rounded-${k}: ${v}px;`);
   for (const [k, v] of Object.entries(tokens.size)) lines.push(`  --size-${k}: ${v}px;`);
@@ -61,26 +116,33 @@ function css() {
     lines.push(`  --type-${k}-size: ${t.size}px;`, `  --type-${k}-weight: ${t.weight};`, `  --type-${k}-line: ${t.lineHeight};`, `  --type-${k}-tracking: ${t.tracking}em;`);
   }
   lines.push('}');
-  const dark = Object.entries(tokens.color.dark).map(([k, v]) => `    --color-${k}: ${v};`);
+  const dark = Object.entries(scheme('dark')).map(([k, v]) => `    --color-${k}: ${v};`);
   lines.push('@media (prefers-color-scheme: dark) {', '  :root:not([data-theme="light"]) {', ...dark, '  }', '}');
   lines.push(':root[data-theme="dark"] {', ...dark.map((l) => l.slice(2)), '}');
+  // Per-person primary: <html data-primary="teal">. Light values, then dark.
+  for (const fam of tokens.primary.options) {
+    const light = Object.entries(primarySet(fam, 'light')).map(([k, v]) => `  --color-${k}: ${v};`);
+    const darkP = Object.entries(primarySet(fam, 'dark')).map(([k, v]) => `--color-${k}: ${v};`);
+    lines.push(`:root[data-primary="${fam}"] {`, ...light, '}');
+    lines.push(`@media (prefers-color-scheme: dark) { :root[data-primary="${fam}"]:not([data-theme="light"]) { ${darkP.join(' ')} } }`);
+    lines.push(`:root[data-primary="${fam}"][data-theme="dark"] { ${darkP.join(' ')} }`);
+  }
   return lines.join('\n') + '\n';
 }
 
 function kotlin() {
   const col = (v) => { const { r, g, b, a } = rgbaOf(v); return `Color(0x${hex2(a)}${hex2(r)}${hex2(g)}${hex2(b)})`; };
-  const scheme = (name, set) => [
-    `    val ${name} = CastleColorScheme(`,
-    ...Object.entries(set).map(([k, v]) => `        ${camel(k)} = ${col(v)},`),
-    '    )',
-  ];
-  const fields = Object.keys(tokens.color.light).map((k) => `    val ${camel(k)}: Color,`);
+  const keys = Object.keys(scheme('light'));
+  const schemeLines = (name, set) => [`    val ${name} = CastleColorScheme(`, ...keys.map((k) => `        ${camel(k)} = ${col(set[k])},`), '    )'];
+  const pKeys = Object.keys(primarySet(tokens.primary.default, 'light'));
+  const pset = (fam, theme) => `CastlePrimaryColors(${pKeys.map((k) => `${camel(k)} = ${col(primarySet(fam, theme)[k])}`).join(', ')})`;
   const space = Object.entries(tokens.space).map(([k, v]) => `    val ${camel(k.replace('s-', 's'))} = ${v}.dp`);
   const radius = Object.entries(tokens.radius).map(([k, v]) => `    val ${camel(k)} = ${v}.dp`);
   const size = Object.entries(tokens.size).map(([k, v]) => `    val ${camel(k)} = ${v}.dp`);
   const motion = Object.entries(tokens.motion).map(([k, v]) => `    const val ${camel(k)} = ${v}`);
   const type = Object.entries(tokens.type).map(([k, t]) =>
     `    val ${camel(k)} = CastleTypeToken(size = ${t.size}.sp, weight = FontWeight(${t.weight}), lineHeight = ${t.lineHeight}f, trackingEm = ${t.tracking}f, mono = ${!!t.mono})`);
+  const palette = Object.entries(P).map(([fam, shades]) => `        "${fam}" to mapOf(${Object.entries(shades).map(([k, v]) => `${k} to ${col(v)}`).join(', ')}),`);
   return [
     `// ${HEADER}`,
     'package com.aidenlive.castle.ui.theme',
@@ -94,15 +156,43 @@ function kotlin() {
     '',
     '@Immutable',
     'data class CastleColorScheme(',
-    ...fields,
-    ')',
+    ...keys.map((k) => `    val ${camel(k)}: Color,`),
+    ') {',
+    '    /** The same scheme with a person\'s chosen primary family (ADR 0012). */',
+    '    fun withPrimary(p: CastlePrimaryColors): CastleColorScheme = copy(',
+    ...pKeys.map((k) => `        ${camel(k)} = p.${camel(k)},`),
+    ...Object.entries(tokens.aliases).filter(([a, t]) => a !== 'note' && pKeys.includes(t)).map(([a, t]) => `        ${camel(a)} = p.${camel(t)},`),
+    '    )',
+    '}',
+    '',
+    '@Immutable',
+    `data class CastlePrimaryColors(${pKeys.map((k) => `val ${camel(k)}: Color`).join(', ')})`,
     '',
     '@Immutable',
     'data class CastleTypeToken(val size: TextUnit, val weight: FontWeight, val lineHeight: Float, val trackingEm: Float, val mono: Boolean)',
     '',
     'object CastleColors {',
-    ...scheme('light', tokens.color.light),
-    ...scheme('dark', tokens.color.dark),
+    ...schemeLines('light', scheme('light')),
+    ...schemeLines('dark', scheme('dark')),
+    '}',
+    '',
+    '/** Primary families a person can choose; each passes contrast in both themes. */',
+    'object CastlePrimaryOptions {',
+    `    const val DEFAULT = "${tokens.primary.default}"`,
+    `    val families: List<String> = listOf(${tokens.primary.options.map((f) => `"${f}"`).join(', ')})`,
+    '    val light: Map<String, CastlePrimaryColors> = mapOf(',
+    ...tokens.primary.options.map((f) => `        "${f}" to ${pset(f, 'light')},`),
+    '    )',
+    '    val dark: Map<String, CastlePrimaryColors> = mapOf(',
+    ...tokens.primary.options.map((f) => `        "${f}" to ${pset(f, 'dark')},`),
+    '    )',
+    '}',
+    '',
+    '/** The full palette, for artwork and data only; components use CastleColorScheme. */',
+    'object CastlePalette {',
+    '    val families: Map<String, Map<Int, Color>> = mapOf(',
+    ...palette,
+    '    )',
     '}',
     '',
     'object CastleSpace {', ...space, '}',
@@ -120,14 +210,14 @@ function kotlin() {
 
 function swift() {
   const col = (v) => { const { r, g, b, a } = rgbaOf(v); return `CastleRGBA(${r}, ${g}, ${b}, ${a})`; };
-  const fields = Object.keys(tokens.color.light).map((k) => `    public let ${camel(k)}: CastleRGBA`);
-  const scheme = (name, set) => {
-    const args = Object.entries(set).map(([k, v]) => `        ${camel(k)}: ${col(v)}`);
-    return [`    public static let ${name} = CastleColorScheme(`, args.join(',\n'), '    )'];
-  };
+  const keys = Object.keys(scheme('light'));
+  const pKeys = Object.keys(primarySet(tokens.primary.default, 'light'));
+  const schemeLines = (name, set) => [`    public static let ${name} = CastleColorScheme(`, keys.map((k) => `        ${camel(k)}: ${col(set[k])}`).join(',\n'), '    )'];
+  const pset = (fam, theme) => `CastlePrimaryColors(${pKeys.map((k) => `${camel(k)}: ${col(primarySet(fam, theme)[k])}`).join(', ')})`;
   const nums = (title, obj, fmt = (k) => camel(k)) => [`public enum ${title} {`, ...Object.entries(obj).map(([k, v]) => `    public static let ${fmt(k)}: Double = ${v}`), '}'];
   const type = Object.entries(tokens.type).map(([k, t]) =>
     `    public static let ${camel(k)} = CastleTypeToken(size: ${t.size}, weight: ${t.weight}, lineHeight: ${t.lineHeight}, trackingEm: ${t.tracking}, mono: ${!!t.mono})`);
+  const aliasPrimary = Object.entries(tokens.aliases).filter(([a, t]) => a !== 'note' && pKeys.includes(t));
   return [
     `// ${HEADER}`,
     '// Platform-neutral values (no SwiftUI import) so CastleKit builds and tests on any Swift toolchain.',
@@ -143,13 +233,37 @@ function swift() {
     '    public let size: Double, weight: Int, lineHeight: Double, trackingEm: Double, mono: Bool',
     '}',
     '',
+    'public struct CastlePrimaryColors: Equatable, Sendable {',
+    ...pKeys.map((k) => `    public let ${camel(k)}: CastleRGBA`),
+    '}',
+    '',
     'public struct CastleColorScheme: Equatable, Sendable {',
-    ...fields,
+    ...keys.map((k) => `    public var ${camel(k)}: CastleRGBA`),
+    '',
+    '    /// The same scheme with a person\'s chosen primary family (ADR 0012).',
+    '    public func withPrimary(_ p: CastlePrimaryColors) -> CastleColorScheme {',
+    '        var s = self',
+    ...pKeys.map((k) => `        s.${camel(k)} = p.${camel(k)}`),
+    ...aliasPrimary.map(([a, t]) => `        s.${camel(a)} = p.${camel(t)}`),
+    '        return s',
+    '    }',
     '}',
     '',
     'public enum CastleColors {',
-    ...scheme('light', tokens.color.light),
-    ...scheme('dark', tokens.color.dark),
+    ...schemeLines('light', scheme('light')),
+    ...schemeLines('dark', scheme('dark')),
+    '}',
+    '',
+    '/// Primary families a person can choose; each passes contrast in both themes.',
+    'public enum CastlePrimaryOptions {',
+    `    public static let defaultFamily = "${tokens.primary.default}"`,
+    `    public static let families: [String] = [${tokens.primary.options.map((f) => `"${f}"`).join(', ')}]`,
+    '    public static let light: [String: CastlePrimaryColors] = [',
+    ...tokens.primary.options.map((f) => `        "${f}": ${pset(f, 'light')},`),
+    '    ]',
+    '    public static let dark: [String: CastlePrimaryColors] = [',
+    ...tokens.primary.options.map((f) => `        "${f}": ${pset(f, 'dark')},`),
+    '    ]',
     '}',
     '',
     ...nums('CastleSpace', tokens.space, (k) => camel(k.replace('s-', 's'))),
@@ -170,18 +284,23 @@ function swift() {
 function brightscript() {
   const col = (v) => { const { r, g, b, a } = rgbaOf(v); return `"0x${hex2(r)}${hex2(g)}${hex2(b)}${hex2(a)}"`; };
   // Roku is dark-first: the channel uses the dark scheme on a TV.
-  const colors = Object.entries(tokens.color.dark).map(([k, v]) => `        ${camel(k)}: ${col(v)}`);
+  const colors = Object.entries(scheme('dark')).map(([k, v]) => `        ${camel(k)}: ${col(v)}`);
+  const primaries = tokens.primary.options.map((f) => `        ${f}: { ${Object.entries(primarySet(f, 'dark')).map(([k, v]) => `${camel(k)}: ${col(v)}`).join(', ')} }`);
   const tv = Object.entries(tokens.tvType).map(([k, t]) => `        ${camel(k)}: { size: ${t.size}, bold: ${t.weight >= 500}, mono: ${!!t.mono} }`);
   const sp = Object.entries(tokens.tvSpace).map(([k, v]) => `        ${camel(k)}: ${v}`);
   const motion = Object.entries(tokens.motion).map(([k, v]) => `        ${camel(k)}: ${v}`);
   const radius = Object.entries(tokens.radius).map(([k, v]) => `        ${camel(k)}: ${v}`);
   return [
     `' ${HEADER}`,
-    "' Colours are SceneGraph 0xRRGGBBAA strings from the dark scheme.",
+    "' Colours are SceneGraph 0xRRGGBBAA strings from the dark scheme; primaries holds every choosable primary family.",
     'function CastleTokens() as object',
     '    return {',
     '      color: {',
     colors.join(',\n'),
+    '      },',
+    `      primaryDefault: "${tokens.primary.default}",`,
+    '      primaries: {',
+    primaries.join(',\n'),
     '      },',
     '      type: {',
     tv.join(',\n'),
@@ -208,22 +327,31 @@ export const targets = {
   'apps/roku/source/generated/tokens.brs': brightscript,
 };
 
-// Contrast pairs every scheme must meet (Neue Colors: Verification).
+// Contrast pairs every scheme must meet (Color Standard: accessible; Neue: Verification).
 const PAIRS = [
-  ['on-surface', 'surface', 4.5], ['on-surface', 'background', 4.5], ['on-surface-2', 'surface', 4.5],
-  ['on-surface-3', 'surface', 4.5], ['on-primary', 'primary', 4.5], ['on-error', 'error', 4.5],
-  ['outline-strong', 'surface', 3], ['focus-field', 'surface', 3],
-  ['error', 'error-surface', 4.5], ['success', 'success-surface', 4.5], ['warning', 'warning-surface', 4.5], ['info', 'info-surface', 4.5],
+  ['text', 'background', 4.5], ['text', 'surface', 4.5], ['text-secondary', 'surface', 4.5], ['text-secondary', 'background', 4.5],
+  ['text-muted', 'surface', 4.5], ['text-muted', 'background', 4.5], ['border-strong', 'surface', 3], ['inverse-text', 'inverse-surface', 4.5],
+  ['success-text', 'success-surface', 4.5], ['warning-text', 'warning-surface', 4.5], ['error-text', 'error-surface', 4.5], ['info-text', 'info-surface', 4.5],
+  ['on-error', 'error', 4.5],
   ['cat-roku', 'cat-roku-surface', 4.5], ['cat-cast', 'cat-cast-surface', 4.5], ['cat-airplay', 'cat-airplay-surface', 4.5], ['cat-dlna', 'cat-dlna-surface', 4.5],
 ];
+// Every choosable primary, both themes.
+const PRIMARY_PAIRS = [['on-primary', 'primary', 4.5], ['primary-text', 'background', 4.5], ['primary-text', 'surface', 4.5], ['primary', 'background', 3]];
 
 export function contrastFailures() {
   const out = [];
   for (const theme of ['light', 'dark']) {
-    const set = tokens.color[theme];
+    const set = scheme(theme);
     for (const [fg, bg, min] of PAIRS) {
       const ratio = contrast(rgbaOf(set[fg]), rgbaOf(set[bg]));
       if (ratio < min) out.push(`${theme}: ${fg} on ${bg} is ${ratio.toFixed(2)}:1, needs ${min}:1`);
+    }
+    for (const fam of tokens.primary.options) {
+      const s = { ...set, ...primarySet(fam, theme) };
+      for (const [fg, bg, min] of PRIMARY_PAIRS) {
+        const ratio = contrast(rgbaOf(s[fg]), rgbaOf(s[bg]));
+        if (ratio < min) out.push(`${theme} ${fam}: ${fg} on ${bg} is ${ratio.toFixed(2)}:1, needs ${min}:1`);
+      }
     }
   }
   return out;

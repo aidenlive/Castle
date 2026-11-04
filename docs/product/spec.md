@@ -32,10 +32,10 @@ A person with an Android phone or an iPhone opens Castle, sees their TV, taps it
 | Share sheet: a file | `ACTION_SEND` / `ACTION_SEND_MULTIPLE` with `video/*`, `audio/*`, `image/*` | Share extension, "Cast with Castle" |
 | Share sheet: a URL | `ACTION_SEND` `text/plain` | Share extension, URL type |
 | Pasted or typed URL | Yes | Yes |
-| Browser video | Share the page URL; Castle resolves direct media URLs (`.mp4`, `.m3u8`, `.mpd`) and `og:video` metadata; it does not scrape players | Same |
+| Web pages and browser video | Share or paste the page; Castle reads the page for media, then offers **Find video**, an in-app browser that catches the stream as it plays ([ADR 0011](../decisions/0011-find-every-playable-video.md)) | Same |
 | Network media (DLNA servers) | v1.1 | v1.1 |
 
-URL resolution never executes page scripts and never bypasses sign-in. A page with no directly playable media gets: "Castle couldn't find a video file on this page. Play it in the site's own app and use its cast button."
+Castle never casts DRM-protected media and never bypasses sign-in. Sites whose video exists only inside their own protected player (Netflix, Disney+, YouTube, Vimeo) get a named message pointing to that site's app and its AirPlay or Chromecast button.
 
 ## Receivers
 

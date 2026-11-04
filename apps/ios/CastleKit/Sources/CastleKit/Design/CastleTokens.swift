@@ -12,125 +12,229 @@ public struct CastleTypeToken: Equatable, Sendable {
     public let size: Double, weight: Int, lineHeight: Double, trackingEm: Double, mono: Bool
 }
 
-public struct CastleColorScheme: Equatable, Sendable {
+public struct CastlePrimaryColors: Equatable, Sendable {
     public let primary: CastleRGBA
     public let primaryHover: CastleRGBA
     public let primaryActive: CastleRGBA
+    public let primaryText: CastleRGBA
+    public let primarySoft: CastleRGBA
     public let onPrimary: CastleRGBA
-    public let background: CastleRGBA
-    public let surface: CastleRGBA
-    public let surface2: CastleRGBA
-    public let surface3: CastleRGBA
-    public let inverseSurface: CastleRGBA
-    public let onSurface: CastleRGBA
-    public let onSurface2: CastleRGBA
-    public let onSurface3: CastleRGBA
-    public let onInverseSurface: CastleRGBA
-    public let outline: CastleRGBA
-    public let outlineSoft: CastleRGBA
-    public let outlineStrong: CastleRGBA
-    public let focus: CastleRGBA
-    public let focusField: CastleRGBA
-    public let scrim: CastleRGBA
-    public let overlay: CastleRGBA
-    public let error: CastleRGBA
-    public let onError: CastleRGBA
-    public let success: CastleRGBA
-    public let warning: CastleRGBA
-    public let info: CastleRGBA
-    public let errorSurface: CastleRGBA
-    public let successSurface: CastleRGBA
-    public let warningSurface: CastleRGBA
-    public let infoSurface: CastleRGBA
-    public let catRoku: CastleRGBA
-    public let catRokuSurface: CastleRGBA
-    public let catCast: CastleRGBA
-    public let catCastSurface: CastleRGBA
-    public let catAirplay: CastleRGBA
-    public let catAirplaySurface: CastleRGBA
-    public let catDlna: CastleRGBA
-    public let catDlnaSurface: CastleRGBA
+}
+
+public struct CastleColorScheme: Equatable, Sendable {
+    public var background: CastleRGBA
+    public var surface: CastleRGBA
+    public var surface2: CastleRGBA
+    public var surface3: CastleRGBA
+    public var border: CastleRGBA
+    public var borderStrong: CastleRGBA
+    public var text: CastleRGBA
+    public var textSecondary: CastleRGBA
+    public var textMuted: CastleRGBA
+    public var textDisabled: CastleRGBA
+    public var inverseSurface: CastleRGBA
+    public var inverseText: CastleRGBA
+    public var success: CastleRGBA
+    public var warning: CastleRGBA
+    public var error: CastleRGBA
+    public var info: CastleRGBA
+    public var successText: CastleRGBA
+    public var warningText: CastleRGBA
+    public var errorText: CastleRGBA
+    public var infoText: CastleRGBA
+    public var successSurface: CastleRGBA
+    public var warningSurface: CastleRGBA
+    public var errorSurface: CastleRGBA
+    public var infoSurface: CastleRGBA
+    public var primary: CastleRGBA
+    public var primaryHover: CastleRGBA
+    public var primaryActive: CastleRGBA
+    public var primaryText: CastleRGBA
+    public var primarySoft: CastleRGBA
+    public var onPrimary: CastleRGBA
+    public var scrim: CastleRGBA
+    public var scrimStrong: CastleRGBA
+    public var overlay: CastleRGBA
+    public var catRoku: CastleRGBA
+    public var catRokuSurface: CastleRGBA
+    public var catCast: CastleRGBA
+    public var catCastSurface: CastleRGBA
+    public var catAirplay: CastleRGBA
+    public var catAirplaySurface: CastleRGBA
+    public var catDlna: CastleRGBA
+    public var catDlnaSurface: CastleRGBA
+    public var onError: CastleRGBA
+    public var onSurface: CastleRGBA
+    public var onSurface2: CastleRGBA
+    public var onSurface3: CastleRGBA
+    public var outline: CastleRGBA
+    public var outlineSoft: CastleRGBA
+    public var outlineStrong: CastleRGBA
+    public var onInverseSurface: CastleRGBA
+    public var focus: CastleRGBA
+    public var focusField: CastleRGBA
+
+    /// The same scheme with a person's chosen primary family (ADR 0012).
+    public func withPrimary(_ p: CastlePrimaryColors) -> CastleColorScheme {
+        var s = self
+        s.primary = p.primary
+        s.primaryHover = p.primaryHover
+        s.primaryActive = p.primaryActive
+        s.primaryText = p.primaryText
+        s.primarySoft = p.primarySoft
+        s.onPrimary = p.onPrimary
+        s.focusField = p.primary
+        return s
+    }
 }
 
 public enum CastleColors {
     public static let light = CastleColorScheme(
-        primary: CastleRGBA(30, 89, 205, 255),
-        primaryHover: CastleRGBA(14, 73, 188, 255),
-        primaryActive: CastleRGBA(3, 59, 166, 255),
-        onPrimary: CastleRGBA(252, 252, 252, 255),
-        background: CastleRGBA(243, 243, 243, 255),
+        background: CastleRGBA(250, 250, 250, 255),
         surface: CastleRGBA(255, 255, 255, 255),
-        surface2: CastleRGBA(248, 248, 248, 255),
-        surface3: CastleRGBA(238, 238, 238, 255),
-        inverseSurface: CastleRGBA(18, 18, 18, 255),
-        onSurface: CastleRGBA(18, 18, 18, 255),
-        onSurface2: CastleRGBA(66, 66, 66, 255),
-        onSurface3: CastleRGBA(105, 105, 105, 255),
-        onInverseSurface: CastleRGBA(248, 248, 248, 255),
-        outline: CastleRGBA(228, 228, 228, 255),
-        outlineSoft: CastleRGBA(238, 238, 238, 255),
-        outlineStrong: CastleRGBA(134, 134, 134, 255),
-        focus: CastleRGBA(18, 18, 18, 255),
-        focusField: CastleRGBA(4, 98, 211, 255),
-        scrim: CastleRGBA(18, 18, 18, 13),
-        overlay: CastleRGBA(9, 9, 9, 112),
-        error: CastleRGBA(194, 23, 37, 255),
-        onError: CastleRGBA(255, 255, 255, 255),
-        success: CastleRGBA(19, 119, 56, 255),
-        warning: CastleRGBA(135, 88, 0, 255),
-        info: CastleRGBA(0, 100, 185, 255),
-        errorSurface: CastleRGBA(255, 237, 235, 255),
-        successSurface: CastleRGBA(233, 246, 235, 255),
-        warningSurface: CastleRGBA(254, 239, 220, 255),
-        infoSurface: CastleRGBA(232, 243, 255, 255),
-        catRoku: CastleRGBA(87, 64, 161, 255),
-        catRokuSurface: CastleRGBA(239, 238, 254, 255),
-        catCast: CastleRGBA(5, 99, 91, 255),
-        catCastSurface: CastleRGBA(215, 248, 243, 255),
-        catAirplay: CastleRGBA(5, 94, 124, 255),
-        catAirplaySurface: CastleRGBA(224, 244, 254, 255),
-        catDlna: CastleRGBA(135, 61, 2, 255),
-        catDlnaSurface: CastleRGBA(255, 236, 226, 255)
+        surface2: CastleRGBA(245, 245, 245, 255),
+        surface3: CastleRGBA(229, 229, 229, 255),
+        border: CastleRGBA(212, 212, 212, 255),
+        borderStrong: CastleRGBA(115, 115, 115, 255),
+        text: CastleRGBA(23, 23, 23, 255),
+        textSecondary: CastleRGBA(82, 82, 82, 255),
+        textMuted: CastleRGBA(115, 115, 115, 255),
+        textDisabled: CastleRGBA(161, 161, 161, 255),
+        inverseSurface: CastleRGBA(23, 23, 23, 255),
+        inverseText: CastleRGBA(250, 250, 250, 255),
+        success: CastleRGBA(0, 201, 80, 255),
+        warning: CastleRGBA(254, 154, 0, 255),
+        error: CastleRGBA(251, 44, 54, 255),
+        info: CastleRGBA(43, 127, 255, 255),
+        successText: CastleRGBA(0, 130, 54, 255),
+        warningText: CastleRGBA(151, 60, 0, 255),
+        errorText: CastleRGBA(193, 0, 7, 255),
+        infoText: CastleRGBA(20, 71, 230, 255),
+        successSurface: CastleRGBA(240, 253, 244, 255),
+        warningSurface: CastleRGBA(255, 251, 235, 255),
+        errorSurface: CastleRGBA(254, 242, 242, 255),
+        infoSurface: CastleRGBA(239, 246, 255, 255),
+        primary: CastleRGBA(246, 51, 154, 255),
+        primaryHover: CastleRGBA(230, 0, 118, 255),
+        primaryActive: CastleRGBA(198, 0, 92, 255),
+        primaryText: CastleRGBA(198, 0, 92, 255),
+        primarySoft: CastleRGBA(253, 242, 248, 255),
+        onPrimary: CastleRGBA(0, 0, 0, 255),
+        scrim: CastleRGBA(0, 0, 0, 13),
+        scrimStrong: CastleRGBA(0, 0, 0, 23),
+        overlay: CastleRGBA(0, 0, 0, 128),
+        catRoku: CastleRGBA(112, 8, 231, 255),
+        catRokuSurface: CastleRGBA(245, 243, 255, 255),
+        catCast: CastleRGBA(0, 120, 111, 255),
+        catCastSurface: CastleRGBA(240, 253, 250, 255),
+        catAirplay: CastleRGBA(0, 105, 168, 255),
+        catAirplaySurface: CastleRGBA(240, 249, 255, 255),
+        catDlna: CastleRGBA(202, 53, 0, 255),
+        catDlnaSurface: CastleRGBA(255, 247, 237, 255),
+        onError: CastleRGBA(0, 0, 0, 255),
+        onSurface: CastleRGBA(23, 23, 23, 255),
+        onSurface2: CastleRGBA(82, 82, 82, 255),
+        onSurface3: CastleRGBA(115, 115, 115, 255),
+        outline: CastleRGBA(212, 212, 212, 255),
+        outlineSoft: CastleRGBA(229, 229, 229, 255),
+        outlineStrong: CastleRGBA(115, 115, 115, 255),
+        onInverseSurface: CastleRGBA(250, 250, 250, 255),
+        focus: CastleRGBA(23, 23, 23, 255),
+        focusField: CastleRGBA(246, 51, 154, 255)
     )
     public static let dark = CastleColorScheme(
-        primary: CastleRGBA(141, 183, 255, 255),
-        primaryHover: CastleRGBA(164, 200, 255, 255),
-        primaryActive: CastleRGBA(187, 216, 255, 255),
-        onPrimary: CastleRGBA(15, 15, 15, 255),
-        background: CastleRGBA(9, 9, 9, 255),
-        surface: CastleRGBA(18, 18, 18, 255),
-        surface2: CastleRGBA(24, 24, 24, 255),
-        surface3: CastleRGBA(31, 31, 31, 255),
-        inverseSurface: CastleRGBA(238, 238, 238, 255),
-        onSurface: CastleRGBA(245, 245, 245, 255),
-        onSurface2: CastleRGBA(190, 190, 190, 255),
-        onSurface3: CastleRGBA(152, 152, 152, 255),
-        onInverseSurface: CastleRGBA(18, 18, 18, 255),
-        outline: CastleRGBA(41, 41, 41, 255),
-        outlineSoft: CastleRGBA(31, 31, 31, 255),
-        outlineStrong: CastleRGBA(111, 111, 111, 255),
-        focus: CastleRGBA(245, 245, 245, 255),
-        focusField: CastleRGBA(112, 166, 245, 255),
+        background: CastleRGBA(0, 0, 0, 255),
+        surface: CastleRGBA(23, 23, 23, 255),
+        surface2: CastleRGBA(38, 38, 38, 255),
+        surface3: CastleRGBA(64, 64, 64, 255),
+        border: CastleRGBA(38, 38, 38, 255),
+        borderStrong: CastleRGBA(115, 115, 115, 255),
+        text: CastleRGBA(250, 250, 250, 255),
+        textSecondary: CastleRGBA(212, 212, 212, 255),
+        textMuted: CastleRGBA(161, 161, 161, 255),
+        textDisabled: CastleRGBA(82, 82, 82, 255),
+        inverseSurface: CastleRGBA(245, 245, 245, 255),
+        inverseText: CastleRGBA(23, 23, 23, 255),
+        success: CastleRGBA(0, 201, 80, 255),
+        warning: CastleRGBA(254, 154, 0, 255),
+        error: CastleRGBA(251, 44, 54, 255),
+        info: CastleRGBA(43, 127, 255, 255),
+        successText: CastleRGBA(123, 241, 168, 255),
+        warningText: CastleRGBA(255, 210, 48, 255),
+        errorText: CastleRGBA(255, 162, 162, 255),
+        infoText: CastleRGBA(142, 197, 255, 255),
+        successSurface: CastleRGBA(3, 46, 21, 255),
+        warningSurface: CastleRGBA(70, 25, 1, 255),
+        errorSurface: CastleRGBA(70, 8, 9, 255),
+        infoSurface: CastleRGBA(22, 36, 86, 255),
+        primary: CastleRGBA(251, 100, 182, 255),
+        primaryHover: CastleRGBA(253, 165, 213, 255),
+        primaryActive: CastleRGBA(252, 206, 232, 255),
+        primaryText: CastleRGBA(253, 165, 213, 255),
+        primarySoft: CastleRGBA(81, 4, 36, 255),
+        onPrimary: CastleRGBA(0, 0, 0, 255),
         scrim: CastleRGBA(255, 255, 255, 18),
-        overlay: CastleRGBA(2, 2, 2, 163),
-        error: CastleRGBA(253, 115, 109, 255),
-        onError: CastleRGBA(15, 15, 15, 255),
-        success: CastleRGBA(95, 211, 127, 255),
-        warning: CastleRGBA(249, 186, 95, 255),
-        info: CastleRGBA(109, 182, 255, 255),
-        errorSurface: CastleRGBA(60, 23, 21, 255),
-        successSurface: CastleRGBA(16, 43, 23, 255),
-        warningSurface: CastleRGBA(50, 32, 4, 255),
-        infoSurface: CastleRGBA(15, 37, 59, 255),
-        catRoku: CastleRGBA(208, 201, 255, 255),
-        catRokuSurface: CastleRGBA(43, 37, 71, 255),
-        catCast: CastleRGBA(114, 233, 218, 255),
-        catCastSurface: CastleRGBA(2, 51, 47, 255),
-        catAirplay: CastleRGBA(149, 220, 255, 255),
-        catAirplaySurface: CastleRGBA(0, 48, 66, 255),
-        catDlna: CastleRGBA(255, 194, 160, 255),
-        catDlnaSurface: CastleRGBA(67, 33, 13, 255)
+        scrimStrong: CastleRGBA(255, 255, 255, 31),
+        overlay: CastleRGBA(0, 0, 0, 163),
+        catRoku: CastleRGBA(196, 180, 255, 255),
+        catRokuSurface: CastleRGBA(47, 13, 104, 255),
+        catCast: CastleRGBA(70, 236, 213, 255),
+        catCastSurface: CastleRGBA(2, 47, 46, 255),
+        catAirplay: CastleRGBA(116, 212, 255, 255),
+        catAirplaySurface: CastleRGBA(5, 47, 74, 255),
+        catDlna: CastleRGBA(255, 184, 106, 255),
+        catDlnaSurface: CastleRGBA(68, 19, 6, 255),
+        onError: CastleRGBA(0, 0, 0, 255),
+        onSurface: CastleRGBA(250, 250, 250, 255),
+        onSurface2: CastleRGBA(212, 212, 212, 255),
+        onSurface3: CastleRGBA(161, 161, 161, 255),
+        outline: CastleRGBA(38, 38, 38, 255),
+        outlineSoft: CastleRGBA(64, 64, 64, 255),
+        outlineStrong: CastleRGBA(115, 115, 115, 255),
+        onInverseSurface: CastleRGBA(23, 23, 23, 255),
+        focus: CastleRGBA(250, 250, 250, 255),
+        focusField: CastleRGBA(251, 100, 182, 255)
     )
+}
+
+/// Primary families a person can choose; each passes contrast in both themes.
+public enum CastlePrimaryOptions {
+    public static let defaultFamily = "pink"
+    public static let families: [String] = ["pink", "red", "orange", "amber", "yellow", "lime", "green", "emerald", "teal", "cyan", "sky", "blue", "indigo", "violet", "purple"]
+    public static let light: [String: CastlePrimaryColors] = [
+        "pink": CastlePrimaryColors(primary: CastleRGBA(246, 51, 154, 255), primaryHover: CastleRGBA(230, 0, 118, 255), primaryActive: CastleRGBA(198, 0, 92, 255), primaryText: CastleRGBA(198, 0, 92, 255), primarySoft: CastleRGBA(253, 242, 248, 255), onPrimary: CastleRGBA(0, 0, 0, 255)),
+        "red": CastlePrimaryColors(primary: CastleRGBA(251, 44, 54, 255), primaryHover: CastleRGBA(231, 0, 11, 255), primaryActive: CastleRGBA(193, 0, 7, 255), primaryText: CastleRGBA(193, 0, 7, 255), primarySoft: CastleRGBA(254, 242, 242, 255), onPrimary: CastleRGBA(0, 0, 0, 255)),
+        "orange": CastlePrimaryColors(primary: CastleRGBA(245, 73, 0, 255), primaryHover: CastleRGBA(202, 53, 0, 255), primaryActive: CastleRGBA(159, 45, 0, 255), primaryText: CastleRGBA(202, 53, 0, 255), primarySoft: CastleRGBA(255, 247, 237, 255), onPrimary: CastleRGBA(0, 0, 0, 255)),
+        "amber": CastlePrimaryColors(primary: CastleRGBA(225, 113, 0, 255), primaryHover: CastleRGBA(187, 77, 0, 255), primaryActive: CastleRGBA(151, 60, 0, 255), primaryText: CastleRGBA(187, 77, 0, 255), primarySoft: CastleRGBA(255, 251, 235, 255), onPrimary: CastleRGBA(0, 0, 0, 255)),
+        "yellow": CastlePrimaryColors(primary: CastleRGBA(166, 95, 0, 255), primaryHover: CastleRGBA(137, 75, 0, 255), primaryActive: CastleRGBA(115, 62, 10, 255), primaryText: CastleRGBA(166, 95, 0, 255), primarySoft: CastleRGBA(254, 252, 232, 255), onPrimary: CastleRGBA(255, 255, 255, 255)),
+        "lime": CastlePrimaryColors(primary: CastleRGBA(73, 125, 0, 255), primaryHover: CastleRGBA(60, 99, 0, 255), primaryActive: CastleRGBA(53, 83, 14, 255), primaryText: CastleRGBA(73, 125, 0, 255), primarySoft: CastleRGBA(247, 254, 231, 255), onPrimary: CastleRGBA(255, 255, 255, 255)),
+        "green": CastlePrimaryColors(primary: CastleRGBA(0, 166, 62, 255), primaryHover: CastleRGBA(0, 130, 54, 255), primaryActive: CastleRGBA(1, 102, 48, 255), primaryText: CastleRGBA(0, 130, 54, 255), primarySoft: CastleRGBA(240, 253, 244, 255), onPrimary: CastleRGBA(0, 0, 0, 255)),
+        "emerald": CastlePrimaryColors(primary: CastleRGBA(0, 153, 102, 255), primaryHover: CastleRGBA(0, 122, 85, 255), primaryActive: CastleRGBA(0, 96, 69, 255), primaryText: CastleRGBA(0, 122, 85, 255), primarySoft: CastleRGBA(236, 253, 245, 255), onPrimary: CastleRGBA(0, 0, 0, 255)),
+        "teal": CastlePrimaryColors(primary: CastleRGBA(0, 150, 137, 255), primaryHover: CastleRGBA(0, 120, 111, 255), primaryActive: CastleRGBA(0, 95, 90, 255), primaryText: CastleRGBA(0, 120, 111, 255), primarySoft: CastleRGBA(240, 253, 250, 255), onPrimary: CastleRGBA(0, 0, 0, 255)),
+        "cyan": CastlePrimaryColors(primary: CastleRGBA(0, 146, 184, 255), primaryHover: CastleRGBA(0, 117, 149, 255), primaryActive: CastleRGBA(0, 95, 120, 255), primaryText: CastleRGBA(0, 117, 149, 255), primarySoft: CastleRGBA(236, 254, 255, 255), onPrimary: CastleRGBA(0, 0, 0, 255)),
+        "sky": CastlePrimaryColors(primary: CastleRGBA(0, 132, 209, 255), primaryHover: CastleRGBA(0, 105, 168, 255), primaryActive: CastleRGBA(0, 89, 138, 255), primaryText: CastleRGBA(0, 105, 168, 255), primarySoft: CastleRGBA(240, 249, 255, 255), onPrimary: CastleRGBA(0, 0, 0, 255)),
+        "blue": CastlePrimaryColors(primary: CastleRGBA(43, 127, 255, 255), primaryHover: CastleRGBA(21, 93, 252, 255), primaryActive: CastleRGBA(20, 71, 230, 255), primaryText: CastleRGBA(20, 71, 230, 255), primarySoft: CastleRGBA(239, 246, 255, 255), onPrimary: CastleRGBA(0, 0, 0, 255)),
+        "indigo": CastlePrimaryColors(primary: CastleRGBA(97, 95, 255, 255), primaryHover: CastleRGBA(79, 57, 246, 255), primaryActive: CastleRGBA(67, 45, 215, 255), primaryText: CastleRGBA(67, 45, 215, 255), primarySoft: CastleRGBA(238, 242, 255, 255), onPrimary: CastleRGBA(0, 0, 0, 255)),
+        "violet": CastlePrimaryColors(primary: CastleRGBA(142, 81, 255, 255), primaryHover: CastleRGBA(127, 34, 254, 255), primaryActive: CastleRGBA(112, 8, 231, 255), primaryText: CastleRGBA(112, 8, 231, 255), primarySoft: CastleRGBA(245, 243, 255, 255), onPrimary: CastleRGBA(0, 0, 0, 255)),
+        "purple": CastlePrimaryColors(primary: CastleRGBA(173, 70, 255, 255), primaryHover: CastleRGBA(152, 16, 250, 255), primaryActive: CastleRGBA(130, 0, 219, 255), primaryText: CastleRGBA(130, 0, 219, 255), primarySoft: CastleRGBA(250, 245, 255, 255), onPrimary: CastleRGBA(0, 0, 0, 255)),
+    ]
+    public static let dark: [String: CastlePrimaryColors] = [
+        "pink": CastlePrimaryColors(primary: CastleRGBA(251, 100, 182, 255), primaryHover: CastleRGBA(253, 165, 213, 255), primaryActive: CastleRGBA(252, 206, 232, 255), primaryText: CastleRGBA(253, 165, 213, 255), primarySoft: CastleRGBA(81, 4, 36, 255), onPrimary: CastleRGBA(0, 0, 0, 255)),
+        "red": CastlePrimaryColors(primary: CastleRGBA(255, 100, 103, 255), primaryHover: CastleRGBA(255, 162, 162, 255), primaryActive: CastleRGBA(255, 201, 201, 255), primaryText: CastleRGBA(255, 162, 162, 255), primarySoft: CastleRGBA(70, 8, 9, 255), onPrimary: CastleRGBA(0, 0, 0, 255)),
+        "orange": CastlePrimaryColors(primary: CastleRGBA(255, 137, 4, 255), primaryHover: CastleRGBA(255, 184, 106, 255), primaryActive: CastleRGBA(255, 214, 167, 255), primaryText: CastleRGBA(255, 184, 106, 255), primarySoft: CastleRGBA(68, 19, 6, 255), onPrimary: CastleRGBA(0, 0, 0, 255)),
+        "amber": CastlePrimaryColors(primary: CastleRGBA(255, 185, 0, 255), primaryHover: CastleRGBA(255, 210, 48, 255), primaryActive: CastleRGBA(254, 230, 133, 255), primaryText: CastleRGBA(255, 210, 48, 255), primarySoft: CastleRGBA(70, 25, 1, 255), onPrimary: CastleRGBA(0, 0, 0, 255)),
+        "yellow": CastlePrimaryColors(primary: CastleRGBA(253, 199, 0, 255), primaryHover: CastleRGBA(255, 223, 32, 255), primaryActive: CastleRGBA(255, 240, 133, 255), primaryText: CastleRGBA(255, 223, 32, 255), primarySoft: CastleRGBA(67, 32, 4, 255), onPrimary: CastleRGBA(0, 0, 0, 255)),
+        "lime": CastlePrimaryColors(primary: CastleRGBA(154, 230, 0, 255), primaryHover: CastleRGBA(187, 244, 81, 255), primaryActive: CastleRGBA(216, 249, 153, 255), primaryText: CastleRGBA(187, 244, 81, 255), primarySoft: CastleRGBA(25, 46, 3, 255), onPrimary: CastleRGBA(0, 0, 0, 255)),
+        "green": CastlePrimaryColors(primary: CastleRGBA(5, 223, 114, 255), primaryHover: CastleRGBA(123, 241, 168, 255), primaryActive: CastleRGBA(185, 248, 207, 255), primaryText: CastleRGBA(123, 241, 168, 255), primarySoft: CastleRGBA(3, 46, 21, 255), onPrimary: CastleRGBA(0, 0, 0, 255)),
+        "emerald": CastlePrimaryColors(primary: CastleRGBA(0, 212, 146, 255), primaryHover: CastleRGBA(94, 233, 181, 255), primaryActive: CastleRGBA(164, 244, 207, 255), primaryText: CastleRGBA(94, 233, 181, 255), primarySoft: CastleRGBA(0, 44, 34, 255), onPrimary: CastleRGBA(0, 0, 0, 255)),
+        "teal": CastlePrimaryColors(primary: CastleRGBA(0, 213, 190, 255), primaryHover: CastleRGBA(70, 236, 213, 255), primaryActive: CastleRGBA(150, 247, 228, 255), primaryText: CastleRGBA(70, 236, 213, 255), primarySoft: CastleRGBA(2, 47, 46, 255), onPrimary: CastleRGBA(0, 0, 0, 255)),
+        "cyan": CastlePrimaryColors(primary: CastleRGBA(0, 211, 242, 255), primaryHover: CastleRGBA(83, 234, 253, 255), primaryActive: CastleRGBA(162, 244, 253, 255), primaryText: CastleRGBA(83, 234, 253, 255), primarySoft: CastleRGBA(5, 51, 69, 255), onPrimary: CastleRGBA(0, 0, 0, 255)),
+        "sky": CastlePrimaryColors(primary: CastleRGBA(0, 188, 255, 255), primaryHover: CastleRGBA(116, 212, 255, 255), primaryActive: CastleRGBA(184, 230, 254, 255), primaryText: CastleRGBA(116, 212, 255, 255), primarySoft: CastleRGBA(5, 47, 74, 255), onPrimary: CastleRGBA(0, 0, 0, 255)),
+        "blue": CastlePrimaryColors(primary: CastleRGBA(81, 162, 255, 255), primaryHover: CastleRGBA(142, 197, 255, 255), primaryActive: CastleRGBA(190, 219, 255, 255), primaryText: CastleRGBA(142, 197, 255, 255), primarySoft: CastleRGBA(22, 36, 86, 255), onPrimary: CastleRGBA(0, 0, 0, 255)),
+        "indigo": CastlePrimaryColors(primary: CastleRGBA(124, 134, 255, 255), primaryHover: CastleRGBA(163, 179, 255, 255), primaryActive: CastleRGBA(198, 210, 255, 255), primaryText: CastleRGBA(163, 179, 255, 255), primarySoft: CastleRGBA(30, 26, 77, 255), onPrimary: CastleRGBA(0, 0, 0, 255)),
+        "violet": CastlePrimaryColors(primary: CastleRGBA(166, 132, 255, 255), primaryHover: CastleRGBA(196, 180, 255, 255), primaryActive: CastleRGBA(221, 214, 255, 255), primaryText: CastleRGBA(196, 180, 255, 255), primarySoft: CastleRGBA(47, 13, 104, 255), onPrimary: CastleRGBA(0, 0, 0, 255)),
+        "purple": CastlePrimaryColors(primary: CastleRGBA(194, 122, 255, 255), primaryHover: CastleRGBA(218, 178, 255, 255), primaryActive: CastleRGBA(233, 212, 255, 255), primaryText: CastleRGBA(218, 178, 255, 255), primarySoft: CastleRGBA(60, 3, 102, 255), onPrimary: CastleRGBA(0, 0, 0, 255)),
+    ]
 }
 
 public enum CastleSpace {
