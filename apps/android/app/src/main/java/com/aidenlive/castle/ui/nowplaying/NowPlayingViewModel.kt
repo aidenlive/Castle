@@ -135,7 +135,11 @@ class NowPlayingViewModel(private val session: CastSession, private val artworkL
         viewModelScope.launch { session.block() }
     }
 
-    fun playPause() = act { if (state.value.playing) pause() else play() }
+    fun playPause() {
+        // Read the screen state here: inside act {} the receiver is CastSession, whose own `state` would shadow this one.
+        val playing = state.value.playing
+        act { if (playing) pause() else play() }
+    }
     fun back10() = act { seekBy(-10_000) }
     fun forward30() = act { seekBy(30_000) }
     fun seekTo(ms: Long) = act { seekTo(ms) }
