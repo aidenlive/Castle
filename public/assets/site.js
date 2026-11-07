@@ -53,6 +53,61 @@
     }
   }
 
+
+  // Landing page: look tabs (all panels show without JavaScript).
+  var tablist = document.querySelector('.look-tabs');
+  if (tablist) {
+    doc.classList.add('js');
+    var tabs = Array.prototype.slice.call(tablist.querySelectorAll('[role="tab"]'));
+    var select = function (tab, focus) {
+      tabs.forEach(function (t) {
+        var on = t === tab;
+        t.setAttribute('aria-selected', on ? 'true' : 'false');
+        t.tabIndex = on ? 0 : -1;
+        var panel = document.getElementById(t.getAttribute('aria-controls'));
+        if (panel) panel.hidden = !on;
+      });
+      if (focus) tab.focus();
+    };
+    tabs.forEach(function (t, i) {
+      t.addEventListener('click', function () { select(t, false); });
+      t.addEventListener('keydown', function (e) {
+        var n = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1 : null;
+        if (n === null) return;
+        e.preventDefault();
+        select(tabs[(n + tabs.length) % tabs.length], true);
+      });
+    });
+    select(tabs[0], false);
+  }
+
+  // Primary colour: any page; the landing page offers the picker. Kept on this device.
+  var PKEY = 'castle-primary';
+  var name = document.querySelector('[data-primary-name]');
+  var choices = Array.prototype.slice.call(document.querySelectorAll('[data-primary-choice]'));
+  function applyPrimary(fam) {
+    if (fam && fam !== 'pink') doc.setAttribute('data-primary', fam); else doc.removeAttribute('data-primary');
+    choices.forEach(function (c) { var on = c.getAttribute('data-primary-choice') === (fam || 'pink'); c.setAttribute('aria-checked', on ? 'true' : 'false'); c.tabIndex = on ? 0 : -1; });
+    if (name) name.textContent = (fam || 'pink').charAt(0).toUpperCase() + (fam || 'pink').slice(1);
+  }
+  var saved = null;
+  try { saved = localStorage.getItem(PKEY); } catch (e) { /* storage blocked */ }
+  if (choices.length || saved) applyPrimary(saved);
+  choices.forEach(function (c, i) {
+    c.addEventListener('click', function () {
+      var fam = c.getAttribute('data-primary-choice');
+      applyPrimary(fam);
+      try { localStorage.setItem(PKEY, fam); } catch (e) { /* the choice lasts for this page */ }
+    });
+    c.addEventListener('keydown', function (e) {
+      var n = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? i + 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? i - 1 : null;
+      if (n === null) return;
+      e.preventDefault();
+      var next = choices[(n + choices.length) % choices.length];
+      next.focus(); next.click();
+    });
+  });
+
   // Docs disclosures: close after choosing a link on the same page.
   document.querySelectorAll('[data-docs-disclosure]').forEach(function (d) {
     d.addEventListener('click', function (e) {

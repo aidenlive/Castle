@@ -119,6 +119,9 @@ function css() {
   const dark = Object.entries(scheme('dark')).map(([k, v]) => `    --color-${k}: ${v};`);
   lines.push('@media (prefers-color-scheme: dark) {', '  :root:not([data-theme="light"]) {', ...dark, '  }', '}');
   lines.push(':root[data-theme="dark"] {', ...dark.map((l) => l.slice(2)), '}');
+  // Scopes for a section that is always light or always dark, whatever the page theme (looks, ADR 0013).
+  lines.push('.theme-dark {', '  color-scheme: dark;', ...dark.map((l) => l.slice(2)), '}');
+  lines.push('.theme-light {', '  color-scheme: light;', ...Object.entries(scheme('light')).map(([k, v]) => `  --color-${k}: ${v};`), '}');
   // Per-person primary: <html data-primary="teal">. Light values, then dark.
   for (const fam of tokens.primary.options) {
     const light = Object.entries(primarySet(fam, 'light')).map(([k, v]) => `  --color-${k}: ${v};`);
@@ -126,6 +129,8 @@ function css() {
     lines.push(`:root[data-primary="${fam}"] {`, ...light, '}');
     lines.push(`@media (prefers-color-scheme: dark) { :root[data-primary="${fam}"]:not([data-theme="light"]) { ${darkP.join(' ')} } }`);
     lines.push(`:root[data-primary="${fam}"][data-theme="dark"] { ${darkP.join(' ')} }`);
+    lines.push(`:root[data-primary="${fam}"] .theme-dark { ${darkP.join(' ')} }`);
+    lines.push(`:root[data-primary="${fam}"] .theme-light { ${light.map((l) => l.trim()).join(' ')} }`);
   }
   return lines.join('\n') + '\n';
 }

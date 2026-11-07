@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Castle: universal casting for phones and TVs</title>
-<meta name="description" content="Castle plays photos, videos and web streams from Android and iPhone on Roku, Google Cast, AirPlay and DLNA TVs. No account, no ads, nothing leaves your network.">
+<meta name="description" content="Castle plays photos, videos and web streams from Android and iPhone on Roku, Google Cast, AirPlay and DLNA TVs. Three looks, your colour, no account, no ads, nothing leaves your network.">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="design/tokens.css">
@@ -16,7 +16,7 @@
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="site-header">
   <div class="frame header-row">
-    <a class="island island-brand" href="index.html" aria-label="Castle home"><svg class="mark" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><rect x="3" y="4.5" width="18" height="15" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="14.5" r="1.75" fill="currentColor"/><path d="M8.25 12.25a5.25 5.25 0 0 1 7.5 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="brand-name" aria-hidden="true">Castle</span></a>
+    <a class="island island-brand" href="index.html" aria-label="Castle home"><svg class="mark" viewBox="0 0 32 32" width="24" height="24" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M3 5h6v4h4V5h6v4h4V5h6v20a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM7.8 21.5a1.7 1.7 0 1 0 3.4 0a1.7 1.7 0 1 0-3.4 0zM9.5 15.35A6.15 6.15 0 0 1 15.65 21.5A1.15 1.15 0 0 1 13.35 21.5A3.85 3.85 0 0 0 9.5 17.65A1.15 1.15 0 0 1 9.5 15.35zM9.5 10.35A11.15 11.15 0 0 1 20.65 21.5A1.15 1.15 0 0 1 18.35 21.5A8.85 8.85 0 0 0 9.5 12.65A1.15 1.15 0 0 1 9.5 10.35z"/></svg><span class="brand-name" aria-hidden="true">Castle</span></a>
     <nav class="island island-links" aria-label="Primary"><ul><li><a href="download/index.html">Download</a></li><li><a href="devices/index.html">Devices</a></li><li><a href="docs/index.html">Docs</a></li><li><a href="developers/index.html">Developers</a></li><li><a href="support/index.html">Support</a></li></ul></nav>
     <div class="island island-utility">
       <a class="icon-button" href="search/index.html" aria-label="Search"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.4-4.4"/></svg></a>
@@ -26,48 +26,214 @@
 </header>
 <main id="main" tabindex="-1">
 
-<section class="frame hero" aria-labelledby="hero-title">
-  <div class="hero-copy">
-    <p class="eyebrow"><span class="badge">v0.1.0</span> In development. No store releases yet.</p>
-    <h1 id="hero-title" class="display">Cast from any phone to any TV in your home.</h1>
-    <p class="lead">Castle finds the TVs on your Wi-Fi (Roku, Chromecast and Google TV, Apple TV, and DLNA smart TVs) and plays your photos, videos and web streams on them from an Android phone or an iPhone. There is no account and no ads, and nothing you cast leaves your home network.</p>
-    <div class="actions"><a class="btn btn-primary" href="download/index.html">Start</a><a class="btn" href="docs/index.html">Docs</a></div>
+<section class="stage theme-dark hero-stage" aria-labelledby="hero-title">
+  <span class="stage-glow stage-glow-a" aria-hidden="true"></span><span class="stage-glow stage-glow-b" aria-hidden="true"></span>
+  <div class="frame hero-grid">
+    <div class="hero-copy">
+      <p class="eyebrow"><span class="badge">v0.1.0</span> In development. No store releases yet.</p>
+      <h1 id="hero-title" class="display">Every TV in your home, one tap away.</h1>
+      <p class="lead">Castle finds the TVs on your Wi‑Fi (Roku, Chromecast and Google TV, Apple TV and DLNA smart TVs) and plays your photos, videos and web streams on them from an Android phone or an iPhone. No account, no ads, and nothing leaves your home network.</p>
+      <div class="actions"><a class="btn btn-primary" href="download/index.html">Start</a><a class="btn" href="#looks">Looks</a></div>
+    </div>
+    <div class="hero-scene">
+      <figure class="m-device m-tv hero-tv"><div class="m-tv-frame" aria-hidden="true"><div class="m-tv-scale"><div class="m-tv-screen m-cinema theme-dark">
+  <span class="m-glow m-glow-tv-a"></span><span class="m-glow m-glow-tv-b"></span>
+  <div class="m-tv-brand"><svg class="m-mark m-mark-tv" viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M3 5h6v4h4V5h6v4h4V5h6v20a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM7.8 21.5a1.7 1.7 0 1 0 3.4 0a1.7 1.7 0 1 0-3.4 0zM9.5 15.35A6.15 6.15 0 0 1 15.65 21.5A1.15 1.15 0 0 1 13.35 21.5A3.85 3.85 0 0 0 9.5 17.65A1.15 1.15 0 0 1 9.5 15.35zM9.5 10.35A11.15 11.15 0 0 1 20.65 21.5A1.15 1.15 0 0 1 18.35 21.5A8.85 8.85 0 0 0 9.5 12.65A1.15 1.15 0 0 1 9.5 10.35z"/></svg>Castle</div>
+  <div class="m-tv-copy"><div class="m-tv-eyebrow">This TV · Living Room</div><div class="m-tv-title">Ready when<br>you are.</div><div class="m-tv-lead">Open Castle on your phone and choose Living Room. Photos, videos and streams play here.</div></div>
+  <div class="m-tv-qr"><svg class="m-qr" viewBox="0 0 29 29" aria-hidden="true"><defs><pattern id="mq" width="3" height="3" patternUnits="userSpaceOnUse"><rect width="1" height="1"/><rect x="2" y="1" width="1" height="1"/><rect x="1" y="2" width="1" height="1"/></pattern></defs><rect class="m-qr-bg" width="29" height="29"/><rect width="29" height="29" fill="url(#mq)"/><g class="m-qr-finder"><rect class="m-qr-bg" width="9" height="9"/><rect class="m-qr-bg" x="20" width="9" height="9"/><rect class="m-qr-bg" y="20" width="9" height="9"/><rect x=".5" y=".5" width="7" height="7" fill="none" stroke-width="1"/><rect x="2" y="2" width="4" height="4"/><rect x="21.5" y=".5" width="7" height="7" fill="none" stroke-width="1"/><rect x="23" y="2" width="4" height="4"/><rect x=".5" y="21.5" width="7" height="7" fill="none" stroke-width="1"/><rect x="2" y="23" width="4" height="4"/></g></svg><div class="m-tv-qr-title">Scan to pair</div><div class="m-tv-qr-sub">with your phone’s camera</div></div>
+  <div class="m-tv-foot"><span>10.0.0.49</span><span>Press ✱ for settings</span></div>
+</div></div></div><figcaption class="visually-hidden">The Castle channel on a TV: “Ready when you are.” with a QR code to pair.</figcaption></figure>
+      <figure class="m-device m-phone hero-phone"><div class="m-phone-frame" aria-hidden="true"><div class="m-phone-scale"><div class="m-screen m-cinema theme-dark"><div class="m-status"><span>9:41</span><span class="m-status-icons"><i></i><i></i><i></i></span></div>
+  <span class="m-glow m-glow-a"></span>
+  <div class="m-pad">
+    <div class="m-bar"><span class="m-brand"><svg class="m-mark" viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M3 5h6v4h4V5h6v4h4V5h6v20a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM7.8 21.5a1.7 1.7 0 1 0 3.4 0a1.7 1.7 0 1 0-3.4 0zM9.5 15.35A6.15 6.15 0 0 1 15.65 21.5A1.15 1.15 0 0 1 13.35 21.5A3.85 3.85 0 0 0 9.5 17.65A1.15 1.15 0 0 1 9.5 15.35zM9.5 10.35A11.15 11.15 0 0 1 20.65 21.5A1.15 1.15 0 0 1 18.35 21.5A8.85 8.85 0 0 0 9.5 12.65A1.15 1.15 0 0 1 9.5 10.35z"/></svg>Castle</span><span class="m-icons"><span class="m-circle"><svg class="m-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span class="m-circle"><svg class="m-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6zM12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></span></span></div>
+    <div class="m-title-xl">Choose<br>a screen</div>
+    <div class="m-sub">4 screens on Hearth Wi‑Fi</div>
+    <div class="m-hero-card">
+      <div class="m-art m-art-card"><span class="m-art-sun"></span><span class="m-art-cloud"></span><span class="m-art-sea"></span></div>
+      <span class="m-chip m-chip-on-art">Now showing · Beach, July</span>
+      <div class="m-hero-foot"><div><div class="m-name">Living Room</div><div class="m-meta">Roku Ultra · Castle</div></div><span class="m-pill-primary">Open</span></div>
+    </div>
+    <div class="m-grid">
+      <div class="m-tile"><svg class="m-ico m-ico-lg m-cat-cast" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 5.5h17a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-17a1 1 0 0 1-1-1v-10a1 1 0 0 1 1-1zM8 20.5h8"/></svg><div><div class="m-name-sm">Bedroom</div><div class="m-meta">Chromecast</div></div></div><div class="m-tile"><svg class="m-ico m-ico-lg m-cat-airplay" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 5.5h17a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-17a1 1 0 0 1-1-1v-10a1 1 0 0 1 1-1zM8 20.5h8"/></svg><div><div class="m-name-sm">Studio</div><div class="m-meta">Apple TV · AirPlay</div></div></div>
+      <div class="m-tile m-tile-wide"><svg class="m-ico m-ico-lg m-cat-dlna" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 5.5h17a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-17a1 1 0 0 1-1-1v-10a1 1 0 0 1 1-1zM8 20.5h8"/></svg><div class="m-grow"><div class="m-name-sm">Sony Bravia 85″</div><div class="m-meta">Google Cast · DLNA</div></div><span class="m-meta">Asleep</span></div>
+    </div>
   </div>
-  <div class="hero-art"><svg class="art art-hero" viewBox="0 0 520 420" role="img" aria-labelledby="art-hero-t"><title id="art-hero-t">One phone lists four kinds of TV: Roku, Google Cast, AirPlay and DLNA. One connection is active.</title>
-<rect class="a-body" x="44" y="70" width="144" height="300" rx="28"/><rect class="a-screen" x="54" y="92" width="124" height="256" rx="16"/><rect class="a-ink" x="96" y="80" width="40" height="5" rx="2.5"/>
-<rect class="a-faint" x="64" y="108" width="62" height="8" rx="4"/>
-<rect class="a-row" x="62" y="134" width="108" height="40" rx="10"/><circle class="a-roku-dot" cx="81" cy="154" r="8"/><rect class="a-faint" x="96" y="147" width="56" height="6" rx="3"/><rect class="a-faint" x="96" y="157" width="34" height="5" rx="2.5"/><rect class="a-row" x="62" y="184" width="108" height="40" rx="10"/><circle class="a-cast-dot" cx="81" cy="204" r="8"/><rect class="a-faint" x="96" y="197" width="56" height="6" rx="3"/><rect class="a-faint" x="96" y="207" width="34" height="5" rx="2.5"/><rect class="a-row" x="62" y="234" width="108" height="40" rx="10"/><circle class="a-airplay-dot" cx="81" cy="254" r="8"/><rect class="a-faint" x="96" y="247" width="56" height="6" rx="3"/><rect class="a-faint" x="96" y="257" width="34" height="5" rx="2.5"/><rect class="a-row" x="62" y="284" width="108" height="40" rx="10"/><circle class="a-dlna-dot" cx="81" cy="304" r="8"/><rect class="a-faint" x="96" y="297" width="56" height="6" rx="3"/><rect class="a-faint" x="96" y="307" width="34" height="5" rx="2.5"/><path class="a-link-active" d="M178 154C248 154 248 72 312 72"/><path class="a-dash" d="M178 204C248 204 248 166 312 166"/><path class="a-dash" d="M178 254C248 254 248 260 312 260"/><path class="a-dash" d="M178 304C248 304 248 354 312 354"/><rect class="a-roku-tv" x="318" y="36" width="172" height="72" rx="12"/><rect class="a-roku-ink" x="388" y="62" width="32" height="20" rx="5"/><rect class="a-cast-tv" x="318" y="130" width="172" height="72" rx="12"/><path class="a-cast-line" d="M395.7 157.8A10 10 0 0 1 395.7 174.2"/><path class="a-cast-line" d="M401.5 149.6A20 20 0 0 1 401.5 182.4"/><circle class="a-cast-ink" cx="390" cy="166" r="3.5"/><rect class="a-airplay-tv" x="318" y="224" width="172" height="72" rx="12"/><path class="a-airplay-line" d="M388 264V248H420V264"/><path class="a-airplay-ink" d="M404 258L415 273H393Z"/><rect class="a-dlna-tv" x="318" y="318" width="172" height="72" rx="12"/><rect class="a-dlna-ink" x="388" y="343" width="32" height="5" rx="2.5"/><rect class="a-dlna-ink" x="388" y="352" width="24" height="5" rx="2.5"/><rect class="a-dlna-ink" x="388" y="361" width="14" height="5" rx="2.5"/>
-</svg></div>
+</div></div></div><figcaption class="visually-hidden">Castle on a phone, listing the TVs in the home with Living Room ready.</figcaption></figure>
+    </div>
+  </div>
+  <ul class="frame hero-facts" aria-label="At a glance">
+    <li><strong>4</strong> kinds of TV: Roku, Google Cast, AirPlay, DLNA</li>
+    <li><strong>2</strong> phones: Android and iPhone</li>
+    <li><strong>0</strong> accounts, ads or servers</li>
+  </ul>
 </section>
 
-<section class="frame section" aria-labelledby="how">
-  <div class="section-head"><span class="marker" aria-hidden="true">01</span><h2 id="how">How it works</h2></div><p class="section-lead">Three steps from opening the app to the first frame on the TV. The target is under 15 seconds for a TV you have used before.</p>
-  <ol class="steps">
-    <li class="card step"><div class="step-art"><svg class="art" viewBox="0 0 240 150" role="img" aria-labelledby="art-discover-t"><title id="art-discover-t">A phone sends out signal arcs and two TVs answer.</title>
-<rect class="a-body" x="24" y="25" width="60" height="100" rx="12"/><rect class="a-screen" x="30" y="35" width="48" height="80" rx="6"/>
-<path class="a-accent-line" d="M105.4 60.1A20 20 0 0 1 105.4 89.9"/><path class="a-accent-line" d="M116.1 48.2A36 36 0 0 1 116.1 101.8"/><path class="a-faint-line" d="M126.8 36.4A52 52 0 0 1 126.8 113.6"/>
-<rect class="a-body" x="152" y="22" width="68" height="42" rx="8"/><rect class="a-screen" x="159" y="29" width="54" height="28" rx="4"/><rect class="a-body" x="152" y="86" width="68" height="42" rx="8"/><rect class="a-screen" x="159" y="93" width="54" height="28" rx="4"/>
-<circle class="a-accent" cx="186" cy="43" r="6"/><rect class="a-faint" x="171" y="104" width="30" height="6" rx="3"/>
-</svg></div><h3>Discover</h3><p>Open Castle and the device list is the first screen. TVs appear as they answer, sorted into <strong>Ready</strong> and <strong>Nearby</strong>. A TV that speaks several protocols is listed once.</p></li>
-    <li class="card step"><div class="step-art"><svg class="art" viewBox="0 0 240 150" role="img" aria-labelledby="art-connect-t"><title id="art-connect-t">A TV shows a four-digit PIN; the phone fills four matching boxes.</title>
-<rect class="a-body" x="24" y="25" width="60" height="100" rx="12"/><rect class="a-screen" x="30" y="35" width="48" height="80" rx="6"/><rect class="a-accent" x="33" y="68" width="8" height="12" rx="2"/><rect class="a-accent" x="44" y="68" width="8" height="12" rx="2"/><rect class="a-accent" x="55" y="68" width="8" height="12" rx="2"/><rect class="a-cell" x="66" y="68" width="8" height="12" rx="2"/>
-<path class="a-dash" d="M90 75C104 75 106 62 118 62"/>
-<rect class="a-body" x="122" y="28" width="98" height="66" rx="8"/><rect class="a-screen" x="129" y="35" width="84" height="52" rx="4"/><rect class="a-ink" x="159" y="94" width="24" height="6"/><rect class="a-ink" x="145" y="100" width="52" height="4" rx="2"/>
-<text class="a-pin" x="171" y="68" text-anchor="middle">4 7 2 9</text>
-</svg></div><h3>Connect</h3><p>Tap a TV. Google Cast, AirPlay and DLNA TVs connect at once. A Roku shows a 4-digit PIN to type once, or a QR code to scan with the camera.</p></li>
-    <li class="card step"><div class="step-art"><svg class="art" viewBox="0 0 240 150" role="img" aria-labelledby="art-play-t"><title id="art-play-t">A TV plays a video with a progress bar; the phone shows the same position.</title>
-<rect class="a-body" x="74" y="16" width="146" height="92" rx="8"/><rect class="a-screen" x="81" y="23" width="132" height="78" rx="4"/><rect class="a-ink" x="135" y="108" width="24" height="6"/><rect class="a-ink" x="121" y="114" width="52" height="4" rx="2"/>
-<path class="a-accent" d="M139 44L161 58L139 72Z"/>
-<rect class="a-faint" x="92" y="86" width="110" height="4" rx="2"/><rect class="a-accent" x="92" y="86" width="44" height="4" rx="2"/><circle class="a-accent" cx="136" cy="88" r="5"/>
-<rect class="a-body" x="20" y="58" width="44" height="78" rx="10"/><rect class="a-screen" x="26" y="68" width="32" height="58" rx="4"/>
-<rect class="a-ink" x="34" y="88" width="5" height="14" rx="1.5"/><rect class="a-ink" x="45" y="88" width="5" height="14" rx="1.5"/>
-<rect class="a-faint" x="30" y="114" width="24" height="3" rx="1.5"/><rect class="a-accent" x="30" y="114" width="10" height="3" rx="1.5"/>
-</svg></div><h3>Play</h3><p>Choose photos, files or a link. Castle checks each item against what the TV can decode and names the reason when it can’t. Controls follow you to the lock screen.</p></li>
-  </ol>
+<section class="frame section" id="looks" aria-labelledby="looks-title">
+  <div class="section-head"><span class="marker" aria-hidden="true">01</span><h2 id="looks-title">Three looks. Pick the one that feels like yours.</h2></div><p class="section-lead">The same app, three ways to see it. Change the look any time in Settings › Appearance; the TV has the same three.</p>
+  <div class="look-tabs" role="tablist" aria-label="Looks"><button type="button" role="tab" class="look-tab" id="tab-cinema" aria-controls="look-cinema" aria-selected="true" tabindex="0"><span class="look-tab-name">Cinema</span><span class="look-tab-tag">The default</span></button><button type="button" role="tab" class="look-tab" id="tab-signal" aria-controls="look-signal" aria-selected="false" tabindex="-1"><span class="look-tab-name">Signal</span><span class="look-tab-tag">The cast is the interface</span></button><button type="button" role="tab" class="look-tab" id="tab-gallery" aria-controls="look-gallery" aria-selected="false" tabindex="-1"><span class="look-tab-name">Gallery</span><span class="look-tab-tag">Quiet and typographic</span></button></div>
+  <div class="look-panels"><div class="look-panel" role="tabpanel" id="look-cinema" aria-labelledby="tab-cinema" data-look-panel>
+      <div class="look-copy"><h3>Cinema</h3><p>Dark and lit by what’s playing. The TV you cast to shows what’s on it, and Now Playing glows with the colours of the video.</p></div>
+      <div class="look-devices"><figure class="m-device m-phone "><div class="m-phone-frame" aria-hidden="true"><div class="m-phone-scale"><div class="m-screen m-cinema theme-dark"><div class="m-status"><span>9:41</span><span class="m-status-icons"><i></i><i></i><i></i></span></div>
+  <span class="m-glow m-glow-a"></span>
+  <div class="m-pad">
+    <div class="m-bar"><span class="m-brand"><svg class="m-mark" viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M3 5h6v4h4V5h6v4h4V5h6v20a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM7.8 21.5a1.7 1.7 0 1 0 3.4 0a1.7 1.7 0 1 0-3.4 0zM9.5 15.35A6.15 6.15 0 0 1 15.65 21.5A1.15 1.15 0 0 1 13.35 21.5A3.85 3.85 0 0 0 9.5 17.65A1.15 1.15 0 0 1 9.5 15.35zM9.5 10.35A11.15 11.15 0 0 1 20.65 21.5A1.15 1.15 0 0 1 18.35 21.5A8.85 8.85 0 0 0 9.5 12.65A1.15 1.15 0 0 1 9.5 10.35z"/></svg>Castle</span><span class="m-icons"><span class="m-circle"><svg class="m-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span class="m-circle"><svg class="m-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6zM12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></span></span></div>
+    <div class="m-title-xl">Choose<br>a screen</div>
+    <div class="m-sub">4 screens on Hearth Wi‑Fi</div>
+    <div class="m-hero-card">
+      <div class="m-art m-art-card"><span class="m-art-sun"></span><span class="m-art-cloud"></span><span class="m-art-sea"></span></div>
+      <span class="m-chip m-chip-on-art">Now showing · Beach, July</span>
+      <div class="m-hero-foot"><div><div class="m-name">Living Room</div><div class="m-meta">Roku Ultra · Castle</div></div><span class="m-pill-primary">Open</span></div>
+    </div>
+    <div class="m-grid">
+      <div class="m-tile"><svg class="m-ico m-ico-lg m-cat-cast" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 5.5h17a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-17a1 1 0 0 1-1-1v-10a1 1 0 0 1 1-1zM8 20.5h8"/></svg><div><div class="m-name-sm">Bedroom</div><div class="m-meta">Chromecast</div></div></div><div class="m-tile"><svg class="m-ico m-ico-lg m-cat-airplay" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 5.5h17a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-17a1 1 0 0 1-1-1v-10a1 1 0 0 1 1-1zM8 20.5h8"/></svg><div><div class="m-name-sm">Studio</div><div class="m-meta">Apple TV · AirPlay</div></div></div>
+      <div class="m-tile m-tile-wide"><svg class="m-ico m-ico-lg m-cat-dlna" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 5.5h17a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-17a1 1 0 0 1-1-1v-10a1 1 0 0 1 1-1zM8 20.5h8"/></svg><div class="m-grow"><div class="m-name-sm">Sony Bravia 85″</div><div class="m-meta">Google Cast · DLNA</div></div><span class="m-meta">Asleep</span></div>
+    </div>
+  </div>
+</div></div></div><figcaption class="visually-hidden">Cinema home: a large “Choose a screen” title, the Living Room Roku as a card showing Beach, July, and Bedroom, Studio and Sony TVs below.</figcaption></figure><figure class="m-device m-phone m-phone-offset"><div class="m-phone-frame" aria-hidden="true"><div class="m-phone-scale"><div class="m-screen m-cinema theme-dark"><div class="m-status"><span>9:41</span><span class="m-status-icons"><i></i><i></i><i></i></span></div>
+  <div class="m-backdrop"><div class="m-art m-art-fill"><span class="m-art-sun"></span><span class="m-art-cloud"></span><span class="m-art-sea"></span></div></div>
+  <div class="m-pad m-col">
+    <div class="m-bar"><span class="m-circle m-glass"><svg class="m-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span><span class="m-chip m-glass"><i class="m-live"></i>Living Room</span><span class="m-circle m-glass"><svg class="m-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span></div>
+    <div class="m-art m-art-square"><span class="m-art-sun"></span><span class="m-art-cloud"></span><span class="m-art-sea"></span></div>
+    <div class="m-eyebrow">From your phone · 2 of 14</div>
+    <div class="m-title-lg">Beach, July</div>
+    <div class="m-scrub"><span class="m-scrub-fill" style="width:38%"></span><span class="m-scrub-knob" style="left:38%"></span></div>
+    <div class="m-times"><span>8:24</span><span>−13:41</span></div>
+    <div class="m-transport"><span class="m-tbtn"><svg class="m-ico m-ico-fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></span><span class="m-tbtn">10</span><span class="m-play m-play-white"><i></i><i></i></span><span class="m-tbtn">30</span><span class="m-tbtn"><svg class="m-ico m-ico-fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></span></div>
+    <div class="m-chips"><span class="m-chip m-glass">Subtitles</span><span class="m-chip m-glass">Stop</span></div>
+  </div>
+</div></div></div><figcaption class="visually-hidden">Cinema Now Playing: the video’s artwork full size over a soft blurred copy of itself, a scrubber at 8:24, and large white controls.</figcaption></figure></div>
+    </div><div class="look-panel" role="tabpanel" id="look-signal" aria-labelledby="tab-signal" data-look-panel>
+      <div class="look-copy"><h3>Signal</h3><p>Your TVs sit on rings that spread out from your phone. Tap one and send it; progress runs around the artwork.</p></div>
+      <div class="look-devices"><figure class="m-device m-phone "><div class="m-phone-frame" aria-hidden="true"><div class="m-phone-scale"><div class="m-screen m-signal theme-dark"><div class="m-status"><span>9:41</span><span class="m-status-icons"><i></i><i></i><i></i></span></div>
+  <svg class="m-rings" viewBox="0 0 390 844" aria-hidden="true">
+    <circle cx="195" cy="560" r="90"/><circle cx="195" cy="560" r="170"/><circle cx="195" cy="560" r="260"/><circle cx="195" cy="560" r="360"/>
+    <path d="M195 560 L94 392"/>
+  </svg>
+  <div class="m-pad">
+    <div class="m-bar"><span class="m-brand"><svg class="m-mark" viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M3 5h6v4h4V5h6v4h4V5h6v20a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM7.8 21.5a1.7 1.7 0 1 0 3.4 0a1.7 1.7 0 1 0-3.4 0zM9.5 15.35A6.15 6.15 0 0 1 15.65 21.5A1.15 1.15 0 0 1 13.35 21.5A3.85 3.85 0 0 0 9.5 17.65A1.15 1.15 0 0 1 9.5 15.35zM9.5 10.35A11.15 11.15 0 0 1 20.65 21.5A1.15 1.15 0 0 1 18.35 21.5A8.85 8.85 0 0 0 9.5 12.65A1.15 1.15 0 0 1 9.5 10.35z"/></svg>Castle</span><span class="m-circle m-outline"><svg class="m-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6zM12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></span></div>
+    <div class="m-title-l">4 screens<br>around you</div>
+  </div>
+  <span class="m-node m-node-on" style="left:62px;top:356px"><span class="m-node-dot"><svg class="m-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 5.5h17a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-17a1 1 0 0 1-1-1v-10a1 1 0 0 1 1-1zM8 20.5h8"/></svg></span>Living Room</span>
+  <span class="m-node" style="left:250px;top:330px"><span class="m-node-dot m-cat-cast"><svg class="m-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 5.5h17a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-17a1 1 0 0 1-1-1v-10a1 1 0 0 1 1-1zM8 20.5h8"/></svg></span>Bedroom</span>
+  <span class="m-node" style="left:278px;top:520px"><span class="m-node-dot m-cat-airplay"><svg class="m-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 5.5h17a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-17a1 1 0 0 1-1-1v-10a1 1 0 0 1 1-1zM8 20.5h8"/></svg></span>Studio</span>
+  <span class="m-node m-node-off" style="left:6px;top:596px"><span class="m-node-dot"><svg class="m-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 5.5h17a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-17a1 1 0 0 1-1-1v-10a1 1 0 0 1 1-1zM8 20.5h8"/></svg></span>Sony 85″ · asleep</span>
+  <span class="m-phone-dot"><svg class="m-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8a1.5 1.5 0 0 1 1.5 1.5v15A1.5 1.5 0 0 1 16 21H8a1.5 1.5 0 0 1-1.5-1.5v-15A1.5 1.5 0 0 1 8 3z"/></svg></span>
+  <div class="m-sheet theme-light"><div><div class="m-eyebrow">Roku · Castle · paired</div><div class="m-name">Living Room</div></div><span class="m-pill-ink">Cast</span></div>
+</div></div></div><figcaption class="visually-hidden">Signal home: TVs placed on rings around the phone, Living Room highlighted, a card at the bottom with a Cast button.</figcaption></figure><figure class="m-device m-phone m-phone-offset"><div class="m-phone-frame" aria-hidden="true"><div class="m-phone-scale"><div class="m-screen m-signal theme-dark"><div class="m-status"><span>9:41</span><span class="m-status-icons"><i></i><i></i><i></i></span></div>
+  <div class="m-pad m-col m-center">
+    <div class="m-bar m-stretch"><span class="m-circle m-outline"><svg class="m-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span><span class="m-eyebrow m-primary-text">● Live on Living Room</span><span class="m-circle m-outline"><svg class="m-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span></div>
+    <div class="m-orbit">
+      <svg viewBox="0 0 320 320" aria-hidden="true"><circle class="m-orbit-track" cx="160" cy="160" r="150"/><circle class="m-orbit-fill" cx="160" cy="160" r="150" stroke-dasharray="358 942" transform="rotate(-90 160 160)"/><circle class="m-orbit-knob" cx="292" cy="88" r="10"/></svg>
+      <div class="m-art m-art-round"><span class="m-art-sun"></span><span class="m-art-cloud"></span><span class="m-art-sea"></span></div>
+    </div>
+    <div class="m-title-md m-text-center">Beach, July</div>
+    <div class="m-meta m-text-center">8:24 of 22:05 · 2 of 14 from your phone</div>
+    <div class="m-transport m-transport-tight"><span class="m-round">−10</span><span class="m-play m-play-primary"><i></i><i></i></span><span class="m-round">+30</span></div>
+  </div>
+</div></div></div><figcaption class="visually-hidden">Signal Now Playing: round artwork with progress drawn as a ring around it, and round controls below.</figcaption></figure></div>
+    </div><div class="look-panel" role="tabpanel" id="look-gallery" aria-labelledby="tab-gallery" data-look-panel>
+      <div class="look-copy"><h3>Gallery</h3><p>Paper, big type and hairlines. Numbered screens, controls set as words, and the picture given the room.</p></div>
+      <div class="look-devices"><figure class="m-device m-phone "><div class="m-phone-frame" aria-hidden="true"><div class="m-phone-scale"><div class="m-screen m-gallery theme-light"><div class="m-status"><span>9:41</span><span class="m-status-icons"><i></i><i></i><i></i></span></div>
+  <div class="m-pad m-col">
+    <div class="m-bar"><span class="m-brand"><svg class="m-mark" viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M3 5h6v4h4V5h6v4h4V5h6v20a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM7.8 21.5a1.7 1.7 0 1 0 3.4 0a1.7 1.7 0 1 0-3.4 0zM9.5 15.35A6.15 6.15 0 0 1 15.65 21.5A1.15 1.15 0 0 1 13.35 21.5A3.85 3.85 0 0 0 9.5 17.65A1.15 1.15 0 0 1 9.5 15.35zM9.5 10.35A11.15 11.15 0 0 1 20.65 21.5A1.15 1.15 0 0 1 18.35 21.5A8.85 8.85 0 0 0 9.5 12.65A1.15 1.15 0 0 1 9.5 10.35z"/></svg>Castle</span><span class="m-circle m-paper"><svg class="m-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6zM12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></span></div>
+    <div class="m-title-giant">Screens</div>
+    <div class="m-sub">Hearth Wi‑Fi · found in 1.2 s</div>
+    <ol class="m-rows"><li class=""><span class="m-num">01</span><span class="m-grow"><span class="m-name">Living Room</span><span class="m-meta">Roku Ultra · now showing Beach, July</span></span><span class="m-badge m-badge-roku">Roku</span></li><li class=""><span class="m-num">02</span><span class="m-grow"><span class="m-name">Bedroom</span><span class="m-meta">Chromecast with Google TV</span></span><span class="m-badge m-badge-cast">Cast</span></li><li class=""><span class="m-num">03</span><span class="m-grow"><span class="m-name">Studio</span><span class="m-meta">Apple TV 4K</span></span><span class="m-badge m-badge-airplay">AirPlay</span></li><li class="m-dim"><span class="m-num">04</span><span class="m-grow"><span class="m-name">Sony Bravia 85″</span><span class="m-meta">Asleep · wakes when you cast</span></span><span class="m-badge m-badge-dlna">DLNA</span></li></ol>
+    <div class="m-foot-actions"><span class="m-pill-primary m-wide">Cast</span><span class="m-pill-outline">Add</span></div>
+  </div>
+</div></div></div><figcaption class="visually-hidden">Gallery home: a large “Screens” title and four numbered rows, each with its receiver type.</figcaption></figure><figure class="m-device m-phone m-phone-offset"><div class="m-phone-frame" aria-hidden="true"><div class="m-phone-scale"><div class="m-screen m-gallery theme-light">
+  <div class="m-art m-art-top"><span class="m-art-sun"></span><span class="m-art-cloud"></span><span class="m-art-sea"></span></div>
+  <div class="m-pad m-col m-pad-top">
+    <div class="m-bar"><span class="m-eyebrow">02 / 14 · Living Room</span><span class="m-badge m-badge-roku">Roku</span></div>
+    <div class="m-title-gallery">Beach, July</div>
+    <div class="m-hair"><span style="width:38%"></span></div>
+    <div class="m-times m-mono"><span>08:24</span><span>22:05</span></div>
+    <div class="m-words"><span>Previous</span><span>−10</span><span class="m-play m-play-primary"><i></i><i></i></span><span>+30</span><span>Next</span></div>
+    <div class="m-words m-words-quiet"><span>Queue · 12 more</span><span>Subtitles</span><span>Stop</span></div>
+  </div>
+</div></div></div><figcaption class="visually-hidden">Gallery Now Playing: the artwork across the top, a large title, a hairline scrubber, and controls written as words.</figcaption></figure></div>
+    </div></div>
+</section>
+
+<section class="stage theme-dark colour-stage" aria-labelledby="colour-title">
+  <div class="frame colour-grid">
+    <div>
+      <div class="section-head"><span class="marker" aria-hidden="true">02</span><h2 id="colour-title">Your colour, everywhere.</h2></div><p class="section-lead">Pick one of fifteen colours and Castle wears it on your phone, and on your TV once paired. Every one is tested to stay readable in light and dark. Try it: this page changes with you.</p>
+      <div class="swatch-row" role="radiogroup" aria-label="Colour"><button type="button" role="radio" class="swatch-button" data-primary-choice="pink" aria-checked="true" aria-label="Pink" style="--swatch: var(--pink-500)"><span aria-hidden="true"></span></button><button type="button" role="radio" class="swatch-button" data-primary-choice="red" aria-checked="false" aria-label="Red" style="--swatch: var(--red-500)"><span aria-hidden="true"></span></button><button type="button" role="radio" class="swatch-button" data-primary-choice="orange" aria-checked="false" aria-label="Orange" style="--swatch: var(--orange-500)"><span aria-hidden="true"></span></button><button type="button" role="radio" class="swatch-button" data-primary-choice="amber" aria-checked="false" aria-label="Amber" style="--swatch: var(--amber-500)"><span aria-hidden="true"></span></button><button type="button" role="radio" class="swatch-button" data-primary-choice="yellow" aria-checked="false" aria-label="Yellow" style="--swatch: var(--yellow-500)"><span aria-hidden="true"></span></button><button type="button" role="radio" class="swatch-button" data-primary-choice="lime" aria-checked="false" aria-label="Lime" style="--swatch: var(--lime-500)"><span aria-hidden="true"></span></button><button type="button" role="radio" class="swatch-button" data-primary-choice="green" aria-checked="false" aria-label="Green" style="--swatch: var(--green-500)"><span aria-hidden="true"></span></button><button type="button" role="radio" class="swatch-button" data-primary-choice="emerald" aria-checked="false" aria-label="Emerald" style="--swatch: var(--emerald-500)"><span aria-hidden="true"></span></button><button type="button" role="radio" class="swatch-button" data-primary-choice="teal" aria-checked="false" aria-label="Teal" style="--swatch: var(--teal-500)"><span aria-hidden="true"></span></button><button type="button" role="radio" class="swatch-button" data-primary-choice="cyan" aria-checked="false" aria-label="Cyan" style="--swatch: var(--cyan-500)"><span aria-hidden="true"></span></button><button type="button" role="radio" class="swatch-button" data-primary-choice="sky" aria-checked="false" aria-label="Sky" style="--swatch: var(--sky-500)"><span aria-hidden="true"></span></button><button type="button" role="radio" class="swatch-button" data-primary-choice="blue" aria-checked="false" aria-label="Blue" style="--swatch: var(--blue-500)"><span aria-hidden="true"></span></button><button type="button" role="radio" class="swatch-button" data-primary-choice="indigo" aria-checked="false" aria-label="Indigo" style="--swatch: var(--indigo-500)"><span aria-hidden="true"></span></button><button type="button" role="radio" class="swatch-button" data-primary-choice="violet" aria-checked="false" aria-label="Violet" style="--swatch: var(--violet-500)"><span aria-hidden="true"></span></button><button type="button" role="radio" class="swatch-button" data-primary-choice="purple" aria-checked="false" aria-label="Purple" style="--swatch: var(--purple-500)"><span aria-hidden="true"></span></button></div>
+      <p class="swatch-note" data-primary-name aria-live="polite">Pink</p>
+    </div>
+    <figure class="m-device m-phone colour-phone"><div class="m-phone-frame" aria-hidden="true"><div class="m-phone-scale"><div class="m-screen m-cinema theme-dark"><div class="m-status"><span>9:41</span><span class="m-status-icons"><i></i><i></i><i></i></span></div>
+  <span class="m-glow m-glow-a"></span>
+  <div class="m-pad">
+    <div class="m-bar"><span class="m-brand"><svg class="m-mark" viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M3 5h6v4h4V5h6v4h4V5h6v20a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM7.8 21.5a1.7 1.7 0 1 0 3.4 0a1.7 1.7 0 1 0-3.4 0zM9.5 15.35A6.15 6.15 0 0 1 15.65 21.5A1.15 1.15 0 0 1 13.35 21.5A3.85 3.85 0 0 0 9.5 17.65A1.15 1.15 0 0 1 9.5 15.35zM9.5 10.35A11.15 11.15 0 0 1 20.65 21.5A1.15 1.15 0 0 1 18.35 21.5A8.85 8.85 0 0 0 9.5 12.65A1.15 1.15 0 0 1 9.5 10.35z"/></svg>Castle</span><span class="m-icons"><span class="m-circle"><svg class="m-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span class="m-circle"><svg class="m-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6zM12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></span></span></div>
+    <div class="m-title-xl">Choose<br>a screen</div>
+    <div class="m-sub">4 screens on Hearth Wi‑Fi</div>
+    <div class="m-hero-card">
+      <div class="m-art m-art-card"><span class="m-art-sun"></span><span class="m-art-cloud"></span><span class="m-art-sea"></span></div>
+      <span class="m-chip m-chip-on-art">Now showing · Beach, July</span>
+      <div class="m-hero-foot"><div><div class="m-name">Living Room</div><div class="m-meta">Roku Ultra · Castle</div></div><span class="m-pill-primary">Open</span></div>
+    </div>
+    <div class="m-grid">
+      <div class="m-tile"><svg class="m-ico m-ico-lg m-cat-cast" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 5.5h17a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-17a1 1 0 0 1-1-1v-10a1 1 0 0 1 1-1zM8 20.5h8"/></svg><div><div class="m-name-sm">Bedroom</div><div class="m-meta">Chromecast</div></div></div><div class="m-tile"><svg class="m-ico m-ico-lg m-cat-airplay" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 5.5h17a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-17a1 1 0 0 1-1-1v-10a1 1 0 0 1 1-1zM8 20.5h8"/></svg><div><div class="m-name-sm">Studio</div><div class="m-meta">Apple TV · AirPlay</div></div></div>
+      <div class="m-tile m-tile-wide"><svg class="m-ico m-ico-lg m-cat-dlna" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 5.5h17a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-17a1 1 0 0 1-1-1v-10a1 1 0 0 1 1-1zM8 20.5h8"/></svg><div class="m-grow"><div class="m-name-sm">Sony Bravia 85″</div><div class="m-meta">Google Cast · DLNA</div></div><span class="m-meta">Asleep</span></div>
+    </div>
+  </div>
+</div></div></div><figcaption class="visually-hidden">Castle’s home screen in the colour you choose.</figcaption></figure>
+  </div>
+</section>
+
+<section class="frame section" aria-labelledby="find-title">
+  <div class="feature-grid">
+    <figure class="m-device m-phone feature-phone"><div class="m-phone-frame" aria-hidden="true"><div class="m-phone-scale"><div class="m-screen m-cinema theme-dark"><div class="m-status"><span>9:41</span><span class="m-status-icons"><i></i><i></i><i></i></span></div>
+  <div class="m-pad m-col">
+    <div class="m-bar"><span class="m-circle m-glass"><svg class="m-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></span><span class="m-url">harbourfilms.example/premiere</span><span class="m-circle m-glass"><svg class="m-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/></svg></span></div>
+    <div class="m-page theme-light">
+      <div class="m-page-kicker">Festival · Short film</div>
+      <div class="m-page-title">The Lighthouse Keeper’s Daughter</div>
+      <div class="m-player"><div class="m-art m-art-fill"><span class="m-art-sun"></span><span class="m-art-cloud"></span><span class="m-art-sea"></span></div><span class="m-player-play"></span></div>
+      <span class="m-line"></span><span class="m-line"></span><span class="m-line m-line-short"></span>
+    </div>
+    <div class="m-found">
+      <div class="m-found-head"><span class="m-name-sm">Found 2 videos</span><span class="m-meta">Press play to find more</span></div>
+      <div class="m-found-row"><span class="m-grow"><span class="m-name-sm">HLS · up to 1080p</span><span class="m-meta">Best for Living Room</span></span><span class="m-pill-primary">Cast this</span></div>
+      <div class="m-found-row"><span class="m-grow"><span class="m-name-sm">MP4 · 720p</span><span class="m-meta">Plays on every TV</span></span><span class="m-pill-outline">Cast this</span></div>
+    </div>
+  </div>
+</div></div></div><figcaption class="visually-hidden">Find video: a film festival page opened inside Castle, with two videos found and a Cast this button for each.</figcaption></figure>
+    <div>
+      <div class="section-head"><span class="marker" aria-hidden="true">03</span><h2 id="find-title">If a page plays video, Castle can find it.</h2></div>
+      <ul class="feature-list">
+        <li><strong>Share a link or paste it.</strong> Castle reads the page for the video file and offers every version, best for your TV first.</li>
+        <li><strong>Find video.</strong> For sites with their own player, the page opens inside Castle. Press play and the stream appears with <em>Cast this</em>, sign-ins and all.</li>
+        <li><strong>Honest about the rest.</strong> Netflix, YouTube, Vimeo and other protected services play only in their own apps; Castle tells you so and opens them for you.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="stage theme-dark tv-stage" aria-labelledby="tv-title">
+  <div class="frame feature-grid feature-grid-tv">
+    <div>
+      <div class="section-head"><span class="marker" aria-hidden="true">04</span><h2 id="tv-title">Castle on your TV.</h2></div>
+      <ul class="feature-list">
+        <li><strong>Pair once.</strong> Type the four digits the TV shows, or scan its QR code with your camera.</li>
+        <li><strong>Played by the TV itself.</strong> Video plays in the TV’s own player at full quality; your phone stays a remote.</li>
+        <li><strong>The same looks.</strong> Cinema, Signal and Gallery, in your colour, on a 10‑foot screen.</li>
+      </ul>
+    </div>
+    <figure class="m-device m-tv feature-tv"><div class="m-tv-frame" aria-hidden="true"><div class="m-tv-scale"><div class="m-tv-screen m-cinema theme-dark">
+  <span class="m-glow m-glow-tv-a"></span>
+  <div class="m-tv-brand"><svg class="m-mark m-mark-tv" viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M3 5h6v4h4V5h6v4h4V5h6v20a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM7.8 21.5a1.7 1.7 0 1 0 3.4 0a1.7 1.7 0 1 0-3.4 0zM9.5 15.35A6.15 6.15 0 0 1 15.65 21.5A1.15 1.15 0 0 1 13.35 21.5A3.85 3.85 0 0 0 9.5 17.65A1.15 1.15 0 0 1 9.5 15.35zM9.5 10.35A11.15 11.15 0 0 1 20.65 21.5A1.15 1.15 0 0 1 18.35 21.5A8.85 8.85 0 0 0 9.5 12.65A1.15 1.15 0 0 1 9.5 10.35z"/></svg>Castle</div>
+  <div class="m-tv-pair"><div class="m-tv-eyebrow">Pixel 9 wants to cast</div><div class="m-tv-title m-tv-title-sm">Type this PIN on your phone</div>
+    <div class="m-pin"><span>4</span><span>0</span><span>2</span><span>7</span></div>
+    <div class="m-countdown"><span style="width:64%"></span></div><div class="m-tv-qr-sub">Expires in 1:17 · Back to cancel</div></div>
+</div></div></div><figcaption class="visually-hidden">The Castle channel showing a four-digit PIN, 4027, for a phone named Pixel 9.</figcaption></figure>
+  </div>
 </section>
 
 <section class="frame section" aria-labelledby="receivers">
-  <div class="section-head"><span class="marker" aria-hidden="true">02</span><h2 id="receivers">Supported TVs</h2></div><p class="section-lead">Every receiver family in one list, from either phone. Where a platform can’t do something, Castle says so instead of failing quietly.</p>
+  <div class="section-head"><span class="marker" aria-hidden="true">05</span><h2 id="receivers">Works with the TVs you already have</h2></div><p class="section-lead">Every receiver family in one list, from either phone. Where a platform can’t do something, Castle says so instead of failing quietly.</p>
   <div class="table-scroll" tabindex="0" role="region" aria-label="Receivers Castle supports, by phone"><table>
 <caption>Receivers Castle supports, by phone</caption>
 <thead><tr><th scope="col" class="col-name">Receiver</th><th scope="col">Android</th><th scope="col">iPhone &amp; iPad</th><th scope="col">Queue</th></tr></thead>
@@ -80,17 +246,17 @@
 </section>
 
 <section class="frame section" aria-labelledby="privacy">
-  <div class="section-head"><span class="marker" aria-hidden="true">03</span><h2 id="privacy">Nothing leaves your network</h2></div>
+  <div class="section-head"><span class="marker" aria-hidden="true">06</span><h2 id="privacy">Nothing leaves your network</h2></div>
   <div class="grid grid-3">
     <div class="card fact"><h3>No account, no tracking</h3><p>No sign-in, no analytics, no ads and no Castle server. There is nowhere for your data to go.</p></div>
     <div class="card fact"><h3>Secrets stay on two devices</h3><p>Pairing a Roku creates a secret kept only in the phone’s secure storage and on that TV. Every command after pairing is signed with it.</p></div>
-    <div class="card fact"><h3>Media goes the short way</h3><p>The TV fetches web links straight from the site. Files from your phone are served to the TV over your Wi-Fi, at addresses that expire with the session.</p></div>
+    <div class="card fact"><h3>Media goes the short way</h3><p>The TV fetches web links straight from the site. Files from your phone are served to the TV over your Wi‑Fi, at addresses that expire with the session.</p></div>
   </div>
   <p class="after-table"><a href="privacy/index.html">Read the privacy policy</a>.</p>
 </section>
 
 <section class="frame section" aria-labelledby="developers">
-  <div class="section-head"><span class="marker" aria-hidden="true">04</span><h2 id="developers">For developers: an open receiver protocol</h2></div>
+  <div class="section-head"><span class="marker" aria-hidden="true">07</span><h2 id="developers">For developers: an open receiver protocol</h2></div>
   <div class="split">
     <div class="prose">
       <p>The Castle Receiver Protocol (CRP) is how the phone apps talk to the Castle channel on Roku: HTTP/1.1 and JSON on port 47630, pairing by PIN or QR code, HMAC-SHA256 signed requests and long-poll status. Any device that can listen on TCP can become a Castle receiver without a new phone release.</p>
