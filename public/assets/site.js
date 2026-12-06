@@ -72,7 +72,7 @@
     tabs.forEach(function (t, i) {
       t.addEventListener('click', function () { select(t, false); });
       t.addEventListener('keydown', function (e) {
-        var n = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1 : null;
+        var n = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? i + 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? i - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1 : null;
         if (n === null) return;
         e.preventDefault();
         select(tabs[(n + tabs.length) % tabs.length], true);
@@ -107,6 +107,65 @@
       next.focus(); next.click();
     });
   });
+
+
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Navigation over dark stages: take the dark theme while a .stage.theme-dark is under the header or dock.
+  var stages = Array.prototype.slice.call(document.querySelectorAll('.stage.theme-dark'));
+  var header = document.querySelector('.site-header');
+  var dock = document.querySelector('.dock');
+  if (stages.length && (header || dock)) {
+    var over = function (y) {
+      return stages.some(function (st) { var r = st.getBoundingClientRect(); return r.top <= y && r.bottom >= y; });
+    };
+    var ticking = false;
+    var update = function () {
+      ticking = false;
+      if (header) header.classList.toggle('theme-dark', over(header.getBoundingClientRect().top + header.offsetHeight / 2));
+      if (dock) dock.classList.toggle('theme-dark', over(window.innerHeight - 40));
+    };
+    window.addEventListener('scroll', function () { if (!ticking) { ticking = true; window.requestAnimationFrame(update); } }, { passive: true });
+    window.addEventListener('resize', update);
+    update();
+  }
+
+  // Reveal on scroll, first time only.
+  var revealables = document.querySelectorAll('[data-reveal], .reveal-device');
+  if (revealables.length && !reduce && 'IntersectionObserver' in window) {
+    doc.classList.add('js', 'reveal-ready');
+    var rio = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); rio.unobserve(e.target); } });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
+    revealables.forEach(function (el) { rio.observe(el); });
+  }
+
+  // Hero demo: choose a TV, tap, play; loops until paused. Still (first step) under reduced motion.
+  var scene = document.querySelector('[data-demo]');
+  if (scene && !reduce) {
+    var toggle = scene.querySelector('[data-demo-toggle]');
+    var labelEl = scene.querySelector('[data-demo-label]');
+    var steps = [[0, 2600], [1, 700], [2, 5200]];
+    var at = 0, timer = null, paused = false;
+    var run = function () {
+      var st = steps[at];
+      scene.setAttribute('data-demo-step', String(st[0]));
+      timer = window.setTimeout(function () { at = (at + 1) % steps.length; run(); }, st[1]);
+    };
+    var setPaused = function (p) {
+      paused = p;
+      if (toggle) { toggle.setAttribute('aria-pressed', p ? 'true' : 'false'); if (labelEl) labelEl.textContent = p ? 'Play' : 'Pause'; }
+      window.clearTimeout(timer);
+      if (!p) run();
+    };
+    if (toggle) { toggle.hidden = false; toggle.addEventListener('click', function () { setPaused(!paused); }); }
+    // Only animate while the hero is on screen.
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) { if (paused) return; window.clearTimeout(timer); if (e.isIntersecting) run(); });
+      }).observe(scene);
+    } else { run(); }
+  }
 
   // Docs disclosures: close after choosing a link on the same page.
   document.querySelectorAll('[data-docs-disclosure]').forEach(function (d) {

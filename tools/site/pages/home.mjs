@@ -1,7 +1,7 @@
 // public/index.html: the landing page. The product first: the apps in their three looks on a phone and
 // a TV, the colour choice live on the page, Find video, the Roku channel; then receivers, privacy, developers.
 import { sectionHead, pill, kind, button, a, table } from '../lib/parts.mjs';
-import { screens as S, phone, tv } from '../lib/mockups.mjs';
+import { screens as S, demo, phone, tv } from '../lib/mockups.mjs';
 
 const LOOKS = [
   {
@@ -40,9 +40,9 @@ export default function home({ P, site, esc, docPath, receivers, endpoints, toke
     .filter((r) => r.id !== 'roku-plain')
     .map((r) => [`${kind(r.kind, r.kindLabel)}<span class="cell-sub">${esc(r.examples)}</span>`, pill(r.android), pill(r.ios), pill(r.queue)]);
 
-  const tabs = LOOKS.map((l, i) => `<button type="button" role="tab" class="look-tab" id="tab-${l.id}" aria-controls="look-${l.id}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}"><span class="look-tab-name">${l.name}</span><span class="look-tab-tag">${l.tag}</span></button>`).join('');
+  const tabs = LOOKS.map((l, i) => `<button type="button" role="tab" class="look-tab" id="tab-${l.id}" aria-controls="look-${l.id}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}"><span class="look-tab-head"><span class="look-tab-name">${l.name}</span><span class="look-tab-tag">${l.tag}</span></span><span class="look-tab-lead">${l.lead}</span></button>`).join('');
   const panels = LOOKS.map((l) => `<div class="look-panel" role="tabpanel" id="look-${l.id}" aria-labelledby="tab-${l.id}" data-look-panel>
-      <div class="look-copy"><h3>${l.name}</h3><p>${l.lead}</p></div>
+      <h3 class="look-panel-title">${l.name}</h3>
       <div class="look-devices">${phone(l.home(), l.alt[0])}${phone(l.np(), l.alt[1], 'm-phone-offset')}</div>
     </div>`).join('');
   const swatches = families.map((f) => `<button type="button" role="radio" class="swatch-button" data-primary-choice="${f}" aria-checked="${f === tokens.json.primary.default}" aria-label="${f[0].toUpperCase() + f.slice(1)}" style="--swatch: var(--${f}-500)"><span aria-hidden="true"></span></button>`).join('');
@@ -52,14 +52,15 @@ export default function home({ P, site, esc, docPath, receivers, endpoints, toke
   <span class="stage-glow stage-glow-a" aria-hidden="true"></span><span class="stage-glow stage-glow-b" aria-hidden="true"></span>
   <div class="frame hero-grid">
     <div class="hero-copy">
-      <p class="eyebrow"><span class="badge">v${site.version}</span> ${esc(site.statusLine)}</p>
-      <h1 id="hero-title" class="display">Every TV in your home, one tap away.</h1>
-      <p class="lead">Castle finds the TVs on your Wi‑Fi (Roku, Chromecast and Google TV, Apple TV and DLNA smart TVs) and plays your photos, videos and web streams on them from an Android phone or an iPhone. No account, no ads, and nothing leaves your home network.</p>
-      <div class="actions">${button(out, P.download, 'Start', { primary: true })}<a class="btn" href="#looks">Looks</a></div>
+      <p class="eyebrow" data-reveal><span class="badge">v${site.version}</span> ${esc(site.statusLine)}</p>
+      <h1 id="hero-title" class="display" data-reveal>Every TV in your home, one tap away.</h1>
+      <p class="lead" data-reveal>Castle finds the TVs on your Wi‑Fi (Roku, Chromecast and Google TV, Apple TV and DLNA smart TVs) and plays your photos, videos and web streams on them from an Android phone or an iPhone. No account, no ads, and nothing leaves your home network.</p>
+      <div class="actions" data-reveal>${button(out, P.download, 'Start', { primary: true })}<a class="btn" href="#looks">Looks</a></div>
     </div>
-    <div class="hero-scene">
-      ${tv(S.tvIdle(), 'The Castle channel on a TV: “Ready when you are.” with a QR code to pair.', 'hero-tv')}
-      ${phone(S.cinemaHome(), 'Castle on a phone, listing the TVs in the home with Living Room ready.', 'hero-phone')}
+    <div class="hero-scene" data-demo data-demo-step="0">
+      ${tv(demo.tv(), 'The Castle channel on a TV, waiting with a QR code to pair; then playing Beach, July sent from a phone.', 'hero-tv')}
+      ${phone(demo.phone(), 'Castle on a phone: choose Living Room, and Now Playing shows Beach, July with its controls.', 'hero-phone')}
+      <button type="button" class="demo-toggle" data-demo-toggle aria-pressed="false" hidden><span class="demo-toggle-icon" aria-hidden="true"></span><span data-demo-label>Pause</span></button>
     </div>
   </div>
   <ul class="frame hero-facts" aria-label="At a glance">
@@ -70,26 +71,28 @@ export default function home({ P, site, esc, docPath, receivers, endpoints, toke
 </section>
 
 <section class="frame section" id="looks" aria-labelledby="looks-title">
-  ${sectionHead(1, 'Three looks. Pick the one that feels like yours.', 'looks-title', 'The same app, three ways to see it. Change the look any time in Settings › Appearance; the TV has the same three.')}
-  <div class="look-tabs" role="tablist" aria-label="Looks">${tabs}</div>
-  <div class="look-panels">${panels}</div>
+  <div data-reveal>${sectionHead(1, 'Three looks. Pick the one that feels like yours.', 'looks-title', 'The same app, three ways to see it. Change the look any time in Settings › Appearance; the TV has the same three.')}</div>
+  <div class="looks-grid">
+    <div class="look-tabs" role="tablist" aria-label="Looks" aria-orientation="vertical" data-reveal>${tabs}</div>
+    <div class="look-panels" data-reveal>${panels}</div>
+  </div>
 </section>
 
 <section class="stage theme-dark colour-stage" aria-labelledby="colour-title">
   <div class="frame colour-grid">
-    <div>
+    <div data-reveal>
       ${sectionHead(2, 'Your colour, everywhere.', 'colour-title', 'Pick one of fifteen colours and Castle wears it on your phone, and on your TV once paired. Every one is tested to stay readable in light and dark. Try it: this page changes with you.')}
       <div class="swatch-row" role="radiogroup" aria-label="Colour">${swatches}</div>
       <p class="swatch-note" data-primary-name aria-live="polite">Pink</p>
     </div>
-    ${phone(S.cinemaHome(), 'Castle’s home screen in the colour you choose.', 'colour-phone')}
+    ${phone(S.cinemaHome(), 'Castle’s home screen in the colour you choose.', 'colour-phone reveal-device')}
   </div>
 </section>
 
 <section class="frame section" aria-labelledby="find-title">
   <div class="feature-grid">
-    ${phone(S.findVideo(), 'Find video: a film festival page opened inside Castle, with two videos found and a Cast this button for each.', 'feature-phone')}
-    <div>
+    ${phone(S.findVideo(), 'Find video: a film festival page opened inside Castle, with two videos found and a Cast this button for each.', 'feature-phone reveal-device')}
+    <div data-reveal>
       ${sectionHead(3, 'If a page plays video, Castle can find it.', 'find-title')}
       <ul class="feature-list">
         <li><strong>Share a link or paste it.</strong> Castle reads the page for the video file and offers every version, best for your TV first.</li>
@@ -102,7 +105,7 @@ export default function home({ P, site, esc, docPath, receivers, endpoints, toke
 
 <section class="stage theme-dark tv-stage" aria-labelledby="tv-title">
   <div class="frame feature-grid feature-grid-tv">
-    <div>
+    <div data-reveal>
       ${sectionHead(4, 'Castle on your TV.', 'tv-title')}
       <ul class="feature-list">
         <li><strong>Pair once.</strong> Type the four digits the TV shows, or scan its QR code with your camera.</li>
@@ -110,19 +113,19 @@ export default function home({ P, site, esc, docPath, receivers, endpoints, toke
         <li><strong>The same looks.</strong> Cinema, Signal and Gallery, in your colour, on a 10‑foot screen.</li>
       </ul>
     </div>
-    ${tv(S.tvPairing(), 'The Castle channel showing a four-digit PIN, 4027, for a phone named Pixel 9.', 'feature-tv')}
+    ${tv(S.tvPairing(), 'The Castle channel showing a four-digit PIN, 4027, for a phone named Pixel 9.', 'feature-tv reveal-device')}
   </div>
 </section>
 
 <section class="frame section" aria-labelledby="receivers">
-  ${sectionHead(5, 'Works with the TVs you already have', 'receivers', 'Every receiver family in one list, from either phone. Where a platform can’t do something, Castle says so instead of failing quietly.')}
+  <div data-reveal>${sectionHead(5, 'Works with the TVs you already have', 'receivers', 'Every receiver family in one list, from either phone. Where a platform can’t do something, Castle says so instead of failing quietly.')}</div>
   ${table('Receivers Castle supports, by phone', ['Receiver', 'Android', 'iPhone &amp; iPad', 'Queue'], rows)}
   <p class="after-table">A Roku without the Castle channel is listed with <strong>Get Castle for Roku</strong>. ${a(out, P.devices, 'See every receiver, feature and known limit')}.</p>
 </section>
 
 <section class="frame section" aria-labelledby="privacy">
   ${sectionHead(6, 'Nothing leaves your network', 'privacy')}
-  <div class="grid grid-3">
+  <div class="grid grid-3" data-reveal>
     <div class="card fact"><h3>No account, no tracking</h3><p>No sign-in, no analytics, no ads and no Castle server. There is nowhere for your data to go.</p></div>
     <div class="card fact"><h3>Secrets stay on two devices</h3><p>Pairing a Roku creates a secret kept only in the phone’s secure storage and on that TV. Every command after pairing is signed with it.</p></div>
     <div class="card fact"><h3>Media goes the short way</h3><p>The TV fetches web links straight from the site. Files from your phone are served to the TV over your Wi‑Fi, at addresses that expire with the session.</p></div>

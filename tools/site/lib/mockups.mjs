@@ -35,7 +35,7 @@ function cinemaHome() {
     <div class="m-bar"><span class="m-brand">${mk()}Castle</span><span class="m-icons"><span class="m-circle">${ico(PLUS)}</span><span class="m-circle">${ico(GEAR)}</span></span></div>
     <div class="m-title-xl">Choose<br>a screen</div>
     <div class="m-sub">4 screens on Hearth Wi‑Fi</div>
-    <div class="m-hero-card">
+    <div class="m-hero-card"><span class="m-tap" aria-hidden="true"></span>
       ${art('m-art-card')}
       <span class="m-chip m-chip-on-art">Now showing · Beach, July</span>
       <div class="m-hero-foot"><div><div class="m-name">${hero.name}</div><div class="m-meta">${hero.model} · Castle</div></div><span class="m-pill-primary">Open</span></div>
@@ -162,6 +162,17 @@ function tvIdle() {
 </div>`;
 }
 
+function tvPlaying() {
+  return `<div class="m-tv-screen m-tv-playing theme-dark">
+  ${art('m-art-fill m-art-tv')}
+  <div class="m-tv-overlay">
+    <div class="m-tv-overlay-meta"><span class="m-tv-eyebrow">${mk('m-mark m-mark-tv-sm')}Living Room · from Pixel 9</span><div class="m-tv-overlay-title">Beach, July</div></div>
+    <div class="m-tv-scrub"><span class="m-tv-scrub-fill"></span></div>
+    <div class="m-tv-times"><span>8:24</span><span>22:05</span></div>
+  </div>
+</div>`;
+}
+
 function tvPairing() {
   return `<div class="m-tv-screen m-cinema theme-dark">
   <span class="m-glow m-glow-tv-a"></span>
@@ -177,5 +188,12 @@ const phone = (screen, label, cls = '') =>
 const tv = (screen, label, cls = '') =>
   `<figure class="m-device m-tv ${cls}"><div class="m-tv-frame" aria-hidden="true"><div class="m-tv-scale">${screen}</div></div><figcaption class="visually-hidden">${label}</figcaption></figure>`;
 
-export const screens = { cinemaHome, cinemaNowPlaying, signalHome, signalNowPlaying, galleryHome, galleryNowPlaying, findVideo, tvIdle, tvPairing };
+export const screens = { cinemaHome, cinemaNowPlaying, signalHome, signalNowPlaying, galleryHome, galleryNowPlaying, findVideo, tvIdle, tvPlaying, tvPairing };
+
+// Two screens in one device, swapped by the hero demo (site.js): data-demo-step 0 = choose, 1 = tap, 2 = playing.
+const stack = (a, b) => `<div class="m-swap"><div class="m-swap-a">${a}</div><div class="m-swap-b">${b}</div></div>`;
+export const demo = {
+  phone: () => stack(cinemaHome(), cinemaNowPlaying()),
+  tv: () => stack(tvIdle(), tvPlaying()),
+};
 export { phone, tv };

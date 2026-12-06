@@ -181,7 +181,7 @@ CASTLE_SIM=1 apps/android/tools/local-core-test/run.sh  # plus the CRP end-to-en
 <p><strong>Verification status of the UI.</strong> The <code>:app</code> UI layer has not been compiled with the Android Gradle plugin in the authoring sandbox. It was type-checked with <code>kotlinc</code> 2.2.21 against hand-written stubs of the Compose, AndroidX and data-layer APIs it uses (frontend clean, including <code>ScreensUiTest</code>), which catches unresolved references, imports, named arguments, types and opt-ins, but not Compose-compiler rules or differences between the stubs and the real libraries. The first Android Studio build is the real check.</p>
 <p>Dependencies are wired by hand in <code>AppContainer</code> (no DI framework).</p>
 <h3 id="finding-video-in-web-pages-adr-0011">Finding video in web pages (ADR 0011)</h3>
-<p><a href="../decisions/0011-find-every-playable-video.html">ADR 0011</a> in three steps, stopping at the first that finds media. Known protected hosts (<code>core.media.ProtectedSites</code>: YouTube, Vimeo, Netflix, Disney+, Max, Hulu, Prime Video, Apple TV, Peacock, Paramount+) are decided first: &quot;<Site> plays only in its own app…&quot; with <strong>Open <Site></strong> (an <code>ACTION_VIEW</code> of the link, so the site&#39;s app takes it when installed).</p>
+<p><a href="../decisions/0011-find-every-playable-video.html">ADR 0011</a> in three steps, stopping at the first that finds media. Known protected hosts (<code>core.media.ProtectedSites</code>: YouTube, Vimeo, Netflix, Disney+, Max, Hulu, Prime Video, Apple TV, Peacock, Paramount+) are decided first: &quot;&lt;Site&gt; plays only in its own app…&quot; with <strong>Open &lt;Site&gt;</strong> (an <code>ACTION_VIEW</code> of the link, so the site&#39;s app takes it when installed).</p>
 <ol>
 <li><strong>Direct media</strong>: extension or <code>Content-Type</code> (<code>UrlResolver.fromUrl</code> / <code>fromResponse</code>).</li>
 <li><strong>Page reading</strong> (<code>PageReader</code>, no scripts): media tags, JSON-LD, <code>og:</code>/<code>twitter:</code> metas, <code>&lt;link rel=&quot;alternate&quot;&gt;</code>, inline player configs and <code>data-*</code> JSON, <code>loadSource(…)</code>. Finds are deduplicated and ranked (<code>MediaRanking</code>: HLS, DASH, tallest MP4, other video, audio), then the receiver&#39;s supported types move first. Several finds open a chooser in the picker sheet. The rules and the cross-platform cases live in <code>packages/contracts/fixtures/pages/</code> (<code>cases.json</code>, <code>README.md</code>); <code>PageFixturesTest</code> runs every case.</li>
@@ -207,7 +207,7 @@ CASTLE_SIM=1 apps/android/tools/local-core-test/run.sh  # plus the CRP end-to-en
 </tr>
 <tr>
 <td>Visits</td>
-<td><code>PickerViewModel.onLink</code> (typed, pasted, shared in, and taps on the lists), <code>FindVideoViewModel.onPageStarted</code>. Titles: <code>og:title</code> or <code>&lt;title&gt;</code> when <code>MediaResolver.fromLink</code> reads the page (<code>UrlResolver.pageTitle</code>), the WebView title in Find video</td>
+<td><code>PickerViewModel.onLink</code> (typed, pasted, shared in, and taps on the lists), <code>FindVideoViewModel.onPageStarted</code>. Titles: <code>og:title</code> or <code>&amp;lt;title&amp;gt;</code> when <code>MediaResolver.fromLink</code> reads the page (<code>UrlResolver.pageTitle</code>), the WebView title in Find video</td>
 </tr>
 <tr>
 <td>Sources › Link</td>
@@ -320,7 +320,7 @@ CASTLE_SIM=1 apps/android/tools/local-core-test/run.sh  # plus the CRP end-to-en
 </tr>
 <tr>
 <td>Protected sites</td>
-<td>A YouTube, Vimeo and Netflix link shows &quot;<Site> plays only in its own app…&quot;; <strong>Open <Site></strong> opens the installed app (or the browser)</td>
+<td>A YouTube, Vimeo and Netflix link shows &quot;&lt;Site&gt; plays only in its own app…&quot;; <strong>Open &lt;Site&gt;</strong> opens the installed app (or the browser)</td>
 </tr>
 <tr>
 <td>Find video</td>
@@ -352,7 +352,7 @@ CASTLE_SIM=1 apps/android/tools/local-core-test/run.sh  # plus the CRP end-to-en
 </tr>
 <tr>
 <td>Links, accessibility</td>
-<td>TalkBack reads each row as &quot;title, site, 2 h ago, 3 visits&quot;; the row&#39;s ⋯ is &quot;More for <title>&quot;; every control is at least 48 dp; each look</td>
+<td>TalkBack reads each row as &quot;title, site, 2 h ago, 3 visits&quot;; the row&#39;s ⋯ is &quot;More for &lt;title&gt;&quot;; every control is at least 48 dp; each look</td>
 </tr>
 <tr>
 <td>Foreground service</td>
@@ -380,7 +380,7 @@ CASTLE_SIM=1 apps/android/tools/local-core-test/run.sh  # plus the CRP end-to-en
 </tr>
 <tr>
 <td>Accessibility</td>
-<td>TalkBack reads every row and control; the scrubber (and Signal&#39;s ring) is adjustable and speaks time; font scale 200% truncates no actions; all targets at least 48 dp; each look; colour swatches read &quot;<colour>, selected&quot;</td>
+<td>TalkBack reads every row and control; the scrubber (and Signal&#39;s ring) is adjustable and speaks time; font scale 200% truncates no actions; all targets at least 48 dp; each look; colour swatches read &quot;&lt;colour&gt;, selected&quot;</td>
 </tr>
 <tr>
 <td>Looks</td>
