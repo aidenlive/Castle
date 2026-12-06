@@ -14,7 +14,9 @@ import com.aidenlive.castle.core.media.StreamHeaders
 import com.aidenlive.castle.core.media.StreamSniffer
 import com.aidenlive.castle.core.media.UrlResolver
 import com.aidenlive.castle.data.adapters.AdapterException
+import com.aidenlive.castle.core.links.LinkLibrary
 import com.aidenlive.castle.data.discovery.DiscoveryRepository
+import com.aidenlive.castle.data.links.LinksRepository
 import com.aidenlive.castle.data.media.HeaderPlan
 import com.aidenlive.castle.data.media.MediaResolver
 import com.aidenlive.castle.data.media.Resolved
@@ -69,6 +71,8 @@ class FindVideoViewModel(
     private val discovery: DiscoveryRepository,
     private val resolver: MediaResolver,
     private val session: CastSession,
+    /** Recent links and favourites (ADR 0014): every page load is a visit; the star saves the page. Null only in tests. */
+    private val links: LinksRepository? = null,
 ) : ViewModel() {
     private val name = discovery.find(receiverId)?.name ?: "TV"
     private val streams = SniffedStreams()
@@ -82,6 +86,15 @@ class FindVideoViewModel(
     private val _state = MutableStateFlow(FindVideoUi(name, startUrl))
     val state: StateFlow<FindVideoUi> = _state.asStateFlow()
 
+    /** The lists, for the top bar's star. */
+    val library: StateFlow<LinkLibrary> = links?.library ?: MutableStateFlow(LinkLibrary()).asStateFlow()
+
+    /** The star: save the page as a favourite with its title, or remove it. */
+    fun toggleFavorite() {
+        val st = _state.value
+        links?.toggleFavorite(st.pageUrl, st.pageTitle)
+    }
+
     /** The URL the WebView should open first. */
     val startUrl: String = startUrl
 
@@ -91,6 +104,8 @@ class FindVideoViewModel(
 
     /** A new top-level page started loading: its streams replace the last page's. */
     fun onPageStarted(url: String) {
+        // A page load in Find video is a visit (ADR 0014); the title follows in onTitle.
+        links?.visit(url)
         if (url == pageUrl && _state.value.streams.isNotEmpty()) return
         pageUrl = url
         streams.clear()
@@ -100,7 +115,9 @@ class FindVideoViewModel(
     }
 
     fun onTitle(title: String?) {
-        _state.update { it.copy(pageTitle = title?.trim()?.take(200)?.takeIf { t -> t.isNotEmpty() && !t.startsWith("http") }) }
+        val clean = title?.trim()?.take(200)?.takeIf { t -> t.isNotEmpty() && !t.startsWith("http") }
+        _state.update { it.copy(pageTitle = clean) }
+        if (clean != null) links?.retitle(pageUrl, clean)
     }
 
     /** Every request the page makes (WebViewClient.shouldInterceptRequest). Observes only. */

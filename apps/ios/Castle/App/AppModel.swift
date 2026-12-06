@@ -48,6 +48,8 @@ final class AppModel {
         set { if !newValue { notice = nil } }
     }
     let airPlay = AirPlayRouteMonitor()
+    /// Recent links and favourites (ADR 0014).
+    let links: LinksStore
 
     // Services
     @ObservationIgnored let registry = ReceiverRegistry()
@@ -64,6 +66,7 @@ final class AppModel {
 
     init() {
         sender = SenderProfile.current()
+        links = LinksStore()
         discovery = DiscoveryService(registry: registry, pairingStore: pairingStore)
         discovery.onSignal = { [weak self] signal in self?.handle(signal) }
     }
@@ -112,6 +115,7 @@ final class AppModel {
 
     func sceneDidBecomeActive() {
         endBackgroundTask()
+        links.reload()
         ingestShareInbox()
         airPlay.refresh()
         if started { discovery.scan() }
@@ -288,8 +292,11 @@ final class AppModel {
     // MARK: Found media (ADR 0011)
 
     /// Opens Find video without a TV: "Cast this" plays on the current session's TV, or waits for one.
-    func openFindVideo(_ url: URL?) {
-        findVideo = FindVideoModel(initialURL: url, receiverName: session?.phase == .active ? session?.receiver.name : nil) { [weak self] item in
+    /// `alreadyRecorded`: the link's visit is in Recent already (the share extension recorded it), so the
+    /// first load only brings the page title.
+    func openFindVideo(_ url: URL?, alreadyRecorded: Bool = false) {
+        findVideo = FindVideoModel(initialURL: url, receiverName: session?.phase == .active ? session?.receiver.name : nil,
+                                   links: links, initialAlreadyRecorded: alreadyRecorded) { [weak self] item in
             guard let self else { return .refused(String(localized: "Castle is closing.")) }
             return await self.castFoundAnywhere(item)
         }
@@ -386,7 +393,8 @@ final class AppModel {
             case let .needsBrowser(page)?:
                 guard findVideo == nil else { continue }
                 pendingShare.removeAll { $0.id == entry.id }
-                openFindVideo(page)
+                // The extension recorded the shared link (ADR 0014).
+                openFindVideo(page, alreadyRecorded: true)
             case let .protectedSite(site)?:
                 pendingShare.removeAll { $0.id == entry.id }
                 notice = Notice(title: String(localized: "\(site.name) plays only in its own app"),

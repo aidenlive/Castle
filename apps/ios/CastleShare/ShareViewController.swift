@@ -39,6 +39,10 @@ final class ShareViewController: UIViewController {
         var note: ShareState.LinkNote?
         if entries.count == 1, entries[0].kind == .url, let url = entries[0].url {
             let resolution = await withTimeout(.seconds(6)) { try? await UrlResolver().resolveLink(url) }
+            // Shared links go to Recent (ADR 0014), titled by the page when it was read.
+            var pageTitle: String?
+            if case let .media(found)? = resolution { pageTitle = found.first?.pageTitle }
+            await Self.recordLinks([url], title: pageTitle)
             switch resolution {
             case let .protectedSite(site)?:
                 state.phase = .protectedSite(site.name)
@@ -52,6 +56,8 @@ final class ShareViewController: UIViewController {
             case .media?, nil:
                 break
             }
+        } else {
+            await Self.recordLinks(entries.compactMap { $0.kind == .url ? $0.url : nil }, title: nil)
         }
         do {
             guard !entries.isEmpty else {
@@ -66,6 +72,12 @@ final class ShareViewController: UIViewController {
     }
 
     private static let fileTypes: [UTType] = [.movie, .image, .audio]
+
+    /// Into `links.json` in the app group, off the main actor; the app reloads it when it becomes active.
+    private static func recordLinks(_ urls: [URL], title: String?) async {
+        guard !urls.isEmpty else { return }
+        await Task.detached(priority: .utility) { LinksFile.recordVisits(urls, title: title) }.value
+    }
 
     private static func entry(from provider: NSItemProvider) async -> ShareInbox.Entry? {
         for type in fileTypes where provider.hasItemConformingToTypeIdentifier(type.identifier) {

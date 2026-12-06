@@ -28,6 +28,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -45,6 +46,7 @@ import com.aidenlive.castle.ui.common.resolve
 import com.aidenlive.castle.ui.components.ButtonKind
 import com.aidenlive.castle.ui.components.Caption
 import com.aidenlive.castle.ui.components.CastleButton
+import com.aidenlive.castle.ui.components.CastleIconButton
 import com.aidenlive.castle.ui.components.CastleNotice
 import com.aidenlive.castle.ui.components.Hairline
 import com.aidenlive.castle.ui.components.NoticeTone
@@ -52,12 +54,14 @@ import com.aidenlive.castle.ui.components.NumberCell
 import com.aidenlive.castle.ui.components.ScreenTopBar
 import com.aidenlive.castle.ui.components.StateArt
 import com.aidenlive.castle.ui.components.StateIllustration
+import com.aidenlive.castle.ui.components.rememberHaptics
 import com.aidenlive.castle.ui.theme.CastleThemeExt
 
 /** Find video: the page on top, the streams it plays below (ADR 0011 step 3). */
 @Composable
 fun FindVideoRoute(vm: FindVideoViewModel, onClose: () -> Unit, onStarted: () -> Unit, modifier: Modifier = Modifier) {
     val state by vm.state.collectAsStateWithLifecycle()
+    val library by vm.library.collectAsStateWithLifecycle()
     LaunchedEffect(state.started) { if (state.started) onStarted() }
     var web by remember { mutableStateOf<WebView?>(null) }
     var canGoBack by remember { mutableStateOf(false) }
@@ -71,6 +75,8 @@ fun FindVideoRoute(vm: FindVideoViewModel, onClose: () -> Unit, onStarted: () ->
         onKeep = vm::keep,
         onDismissMessage = vm::messageShown,
         modifier = modifier,
+        saved = library.isFavorite(state.pageUrl),
+        onToggleSaved = vm::toggleFavorite,
         page = { m ->
             AndroidView(
                 factory = { ctx ->
@@ -96,15 +102,33 @@ fun FindVideoScreen(
     onKeep: () -> Unit,
     onDismissMessage: () -> Unit,
     modifier: Modifier = Modifier,
+    /** The page is a favourite (ADR 0014): the star is filled. */
+    saved: Boolean = false,
+    /** The star; null hides it. */
+    onToggleSaved: (() -> Unit)? = null,
     page: @Composable (Modifier) -> Unit,
 ) {
     val c = CastleThemeExt.colors
+    val haptics = rememberHaptics()
     Column(modifier.fillMaxSize().background(c.background).windowInsetsPadding(WindowInsets.safeDrawing)) {
         ScreenTopBar(
             title = stringResource(R.string.find_title),
             subtitle = state.pageTitle ?: state.pageUrl,
             onBack = onClose,
             backLabel = stringResource(R.string.close),
+            trailing = {
+                if (onToggleSaved != null) {
+                    CastleIconButton(
+                        painterResource(if (saved) R.drawable.ic_star_fill else R.drawable.ic_star),
+                        stringResource(if (saved) R.string.links_unsave_cd else R.string.links_save_cd),
+                        {
+                            haptics.confirm()
+                            onToggleSaved()
+                        },
+                        tint = if (saved) c.primary else null,
+                    )
+                }
+            },
         )
         page(Modifier.weight(1f).fillMaxWidth())
         StreamsPanel(state, onCast, onReplace, onKeep, onDismissMessage)

@@ -15,6 +15,7 @@ import com.aidenlive.castle.data.discovery.SsdpSource
 import com.aidenlive.castle.data.discovery.SweepSource
 import com.aidenlive.castle.data.discovery.EndpointProber
 import com.aidenlive.castle.data.intent.IncomingRequests
+import com.aidenlive.castle.data.links.LinksRepository
 import com.aidenlive.castle.data.media.ArtworkLoader
 import com.aidenlive.castle.data.media.MediaResolver
 import com.aidenlive.castle.data.network.NetworkMonitor
@@ -30,6 +31,7 @@ import com.aidenlive.castle.data.settings.SettingsRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import java.io.File
 
 /** Manual dependency container. Every object here lives as long as the process. */
 class AppContainer(context: Context) {
@@ -67,6 +69,9 @@ class AppContainer(context: Context) {
 
     /** Find video's WebView data (ADR 0011), clearable in Settings. */
     val browserData = BrowserData(app)
+
+    /** Recent links and favourites (ADR 0014): `files/links.json`, separate from browser data. */
+    val links = LinksRepository(File(app.filesDir, LinksRepository.FILE_NAME), appScope)
 
     private val adapters: Map<Protocol, ReceiverAdapter> = mapOf(
         Protocol.CRP to CrpAdapter(pairingStore, settings),

@@ -90,6 +90,7 @@ struct FindVideoWebView: UIViewRepresentable {
 
         func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
             model.sync(from: webView, addressToo: true)
+            model.pageFinished(webView)
         }
 
         func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: any Error) {

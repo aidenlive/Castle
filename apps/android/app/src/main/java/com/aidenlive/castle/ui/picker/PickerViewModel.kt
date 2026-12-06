@@ -12,7 +12,9 @@ import com.aidenlive.castle.core.media.MediaDraft
 import com.aidenlive.castle.core.media.MediaRanking
 import com.aidenlive.castle.core.media.UrlResolver
 import com.aidenlive.castle.data.adapters.AdapterException
+import com.aidenlive.castle.core.links.LinkLibrary
 import com.aidenlive.castle.data.discovery.DiscoveryRepository
+import com.aidenlive.castle.data.links.LinksRepository
 import com.aidenlive.castle.data.media.MediaResolver
 import com.aidenlive.castle.data.media.RefusalReason
 import com.aidenlive.castle.data.media.Resolved
@@ -51,8 +53,11 @@ sealed interface PickerUi {
     data class Failed(override val name: String, val text: UiText, val leftOut: List<LeftOut> = emptyList()) : PickerUi
     data class Started(override val name: String) : PickerUi
 
-    /** Several videos on the page: best first, the ones this TV can't play last and marked. */
-    data class Choices(override val name: String, val choices: List<StreamChoice>) : PickerUi
+    /**
+     * Several videos on the page: best first, the ones this TV can't play last and marked.
+     * [pageUrl] is the page they came from, offered for Save (ADR 0014).
+     */
+    data class Choices(override val name: String, val choices: List<StreamChoice>, val pageUrl: String? = null) : PickerUi
 
     /** Nothing found without running the page: offer Find video. [autoOpen] for shared links. */
     data class NeedsBrowser(override val name: String, val pageUrl: String, val autoOpen: Boolean) : PickerUi
@@ -70,10 +75,15 @@ class PickerViewModel(
     private val resolver: MediaResolver,
     private val session: CastSession,
     private val settings: SettingsRepository,
+    /** Recent links and favourites (ADR 0014); null only in tests. */
+    private val links: LinksRepository? = null,
 ) : ViewModel() {
     private val name = discovery.find(receiverId)?.name ?: "TV"
     private val _state = MutableStateFlow<PickerUi>(PickerUi.Choose(name))
     val state: StateFlow<PickerUi> = _state.asStateFlow()
+
+    /** The Link section's Favourites and Recent. */
+    val library: StateFlow<LinkLibrary> = links?.library ?: MutableStateFlow(LinkLibrary()).asStateFlow()
 
     fun onPicked(uris: List<Uri>) {
         if (uris.isEmpty()) return
@@ -90,7 +100,32 @@ class PickerViewModel(
     private fun onLink(text: String, fromShare: Boolean) {
         if (text.isBlank()) return
         linkFromShare = fromShare
-        process { listOf(resolver.fromLink(text)) }
+        // Every web link that enters the link flow is a visit (ADR 0014), whatever comes of it.
+        val url = UrlResolver.extractUrl(text)
+        if (url != null) links?.visit(url)
+        process {
+            listOf(resolver.fromLink(text) { title -> if (url != null) links?.retitle(url, title) })
+        }
+    }
+
+    /** A tap on a favourite or a recent link: the normal link flow. */
+    fun openSaved(url: String) = onLink(url, fromShare = false)
+
+    /** Save or unsave a link (row menu, the chooser's and the protected-site message's Save). */
+    fun toggleFavorite(url: String) {
+        links?.toggleFavorite(url)
+    }
+
+    fun renameFavorite(url: String, name: String) {
+        links?.rename(url, name)
+    }
+
+    fun removeRecent(url: String) {
+        links?.removeRecent(url)
+    }
+
+    fun moveFavorite(url: String, to: Int) {
+        links?.move(url, to)
     }
 
     fun sendShared(pending: PendingShare) = when (pending) {
@@ -139,7 +174,9 @@ class PickerViewModel(
             when (val single = resolved.singleOrNull()) {
                 is Resolved.Choices -> {
                     choices = MediaRanking.preferSupported(single.finds, caps)
-                    _state.value = PickerUi.Choices(name, choices.map { StreamChoice(streamLabel(it), streamDetail(it.url), MediaRanking.supports(it, caps)) })
+                    _state.value = PickerUi.Choices(
+                        name, choices.map { StreamChoice(streamLabel(it), streamDetail(it.url), MediaRanking.supports(it, caps)) }, single.pageUrl,
+                    )
                     return@launch
                 }
                 is Resolved.NeedsBrowser -> {

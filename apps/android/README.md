@@ -15,7 +15,7 @@ The Android sender: finds TVs on the Wi-Fi and plays photos, videos, music and w
 tools/local-core-test/run.sh     # core tests with kotlinc only, no Gradle
 ```
 
-- `core/` — pure Kotlin, no third-party dependencies: CRP models, JSON, signing, client; SSDP; Roku ECP; DLNA; receiver registry; app queue; compatibility check; URL resolver, page reader and stream sniffer (ADR 0011); local media server and header relay. Tested against `packages/contracts` fixtures.
+- `core/` — pure Kotlin, no third-party dependencies: CRP models, JSON, signing, client; SSDP; Roku ECP; DLNA; receiver registry; app queue; compatibility check; URL resolver, page reader and stream sniffer (ADR 0011); recent links and favourites (ADR 0014); local media server and header relay. Tested against `packages/contracts` fixtures.
 - `app/` — Compose UI, discovery, adapters, pairing storage, session, foreground media service, Find video (in-app WebView).
 
 Guide (permissions, code map, device checklist): [docs/guides/android.md](../../docs/guides/android.md). Protocol: [CRP v1](../../docs/protocol/crp-v1.md).

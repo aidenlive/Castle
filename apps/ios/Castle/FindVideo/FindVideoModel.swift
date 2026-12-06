@@ -80,13 +80,23 @@ final class FindVideoModel: Identifiable {
     @ObservationIgnored private weak var webView: WKWebView?
     @ObservationIgnored private var pendingLoad: URL?
     private let onCast: @MainActor (MediaItem) async -> FindVideoCastOutcome
+    /// Recent links and favourites (ADR 0014): every page loaded here is a visit; the star saves the page.
+    let links: LinksStore?
+    /// Normalised links whose visit was already recorded where they entered the flow (typed, shared): their
+    /// first load here only brings the page title, so one open counts once.
+    @ObservationIgnored private var recordedElsewhere: Set<String> = []
+    /// The page last recorded, so a reload or a late title doesn't count again.
+    @ObservationIgnored private var lastRecorded: String?
 
-    init(initialURL: URL?, receiverName: String?, onCast: @escaping @MainActor (MediaItem) async -> FindVideoCastOutcome) {
+    init(initialURL: URL?, receiverName: String?, links: LinksStore? = nil, initialAlreadyRecorded: Bool = false,
+         onCast: @escaping @MainActor (MediaItem) async -> FindVideoCastOutcome) {
         self.receiverName = receiverName
         self.onCast = onCast
+        self.links = links
         address = initialURL?.absoluteString ?? ""
         pendingLoad = initialURL
         protectedSite = initialURL.flatMap(ProtectedSites.match)
+        if initialAlreadyRecorded, let initialURL, let key = LinkNormalizer.normalize(initialURL) { recordedElsewhere.insert(key) }
     }
 
     // MARK: Browser
@@ -124,7 +134,13 @@ final class FindVideoModel: Identifiable {
         isLoading = webView.isLoading
         progress = webView.estimatedProgress
         canGoBack = webView.canGoBack
-        if let title = webView.title, !title.isEmpty { pageTitle = title }
+        if let title = webView.title, !title.isEmpty, title != pageTitle {
+            pageTitle = title
+            // A title that arrives after the load finished (set by the page's scripts).
+            if let url = pageURL, lastRecorded != nil, lastRecorded == LinkNormalizer.normalize(url) {
+                links?.refreshTitle(url, title: title)
+            }
+        }
         if addressToo, let url = webView.url {
             pageURL = url
             address = url.absoluteString
@@ -142,6 +158,35 @@ final class FindVideoModel: Identifiable {
         pageURL = url
         protectedSite = url.flatMap(ProtectedSites.match)
         publish()
+    }
+
+    /// The main frame finished loading: a visit to Recent (ADR 0014), titled from `WKWebView.title`.
+    func pageFinished(_ webView: WKWebView) {
+        guard let links, let url = webView.url, let key = LinkNormalizer.normalize(url), !Self.isSearchPage(url) else { return }
+        let title = webView.title
+        if recordedElsewhere.remove(key) != nil || key == lastRecorded {
+            links.refreshTitle(url, title: title)
+        } else {
+            links.visit(url, title: title)
+        }
+        lastRecorded = key
+    }
+
+    /// The search the address field falls back to: not a page the person opened.
+    private static func isSearchPage(_ url: URL) -> Bool {
+        url.host?.lowercased() == "duckduckgo.com" && (url.path.isEmpty || url.path == "/")
+    }
+
+    // MARK: Favourite
+
+    /// The page in Find video is a favourite (the star's state follows the list).
+    var isFavorite: Bool { links?.isFavorite(pageURL) ?? false }
+
+    var canFavorite: Bool { links != nil && LinksStore.canSave(pageURL) }
+
+    func toggleFavorite() {
+        guard let links, let pageURL, LinksStore.canSave(pageURL) else { return }
+        links.toggleFavorite(pageURL, title: pageTitle)
     }
 
     // MARK: Script messages

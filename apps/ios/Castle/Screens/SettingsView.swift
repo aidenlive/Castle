@@ -11,6 +11,7 @@ struct SettingsView: View {
     @State private var confirmForget = false
     @State private var confirmClearBrowser = false
     @State private var browserCleared = false
+    @State private var confirmClearRecents = false
 
     var body: some View {
         ScrollView {
@@ -69,6 +70,8 @@ struct SettingsView: View {
                     ValueRow(title: String(localized: "AirPlay"), value: String(localized: "System picker"))
                 }
 
+                linksSection
+
                 CastleSection(title: String(localized: "Find video"),
                               footer: browserCleared
                                 ? String(localized: "Cleared. Sites you signed in to in Find video will ask again.")
@@ -124,6 +127,38 @@ struct SettingsView: View {
             }
         } message: {
             Text("Cookies, sign-ins and cached pages from Find video are removed.")
+        }
+        .confirmationDialog(String(localized: "Clear recent links?"), isPresented: $confirmClearRecents, titleVisibility: .visible) {
+            Button(String(localized: "Clear recent links"), role: .destructive) { model.links.clearRecents() }
+        } message: {
+            Text("Favourites stay. Find video's sign-ins are not affected.")
+        }
+    }
+
+    /// Settings › Links (ADR 0014): remember recents, clear them, and how many favourites there are.
+    private var linksSection: some View {
+        @Bindable var links = model.links
+        return CastleSection(title: String(localized: "Links"),
+                             footer: String(localized: "Recent links and favourites stay on this phone. Clearing browser data doesn't touch them, and they don't touch the browser's cookies.")) {
+            Toggle(isOn: $links.remember) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Remember recent links").castleText(.labelLg).foregroundStyle(theme.text)
+                    Text("Off: Castle adds nothing new to Recent and keeps what's there.")
+                        .castleText(.bodyXs).foregroundStyle(theme.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .tint(theme.primary)
+            .frame(maxWidth: .infinity, minHeight: CastleMetrics.target, alignment: .leading)
+            .castleRowSurface()
+            Button { confirmClearRecents = true } label: {
+                CastleRow(title: String(localized: "Clear recent links"),
+                          detail: links.recents.isEmpty ? String(localized: "Nothing to clear") : nil,
+                          titleColor: theme.errorText)
+            }
+            .buttonStyle(.castleCard)
+            .disabled(links.recents.isEmpty)
+            ValueRow(title: String(localized: "Favourites"), value: links.favorites.count.formatted())
         }
     }
 

@@ -53,6 +53,8 @@ Nothing below has been compiled or run. Each is first exercised by CI or by a de
 | Android uses system fonts, not DM Sans / JetBrains Mono (Roku and the site bundle them) | Android | Bundle the OFL fonts in `res/font` |
 | Look sizes (display type, margins) live in look code, not tokens | Design | Add a `looks` block to tokens.json and generate them |
 | Phone → TV sync of look and colour | Protocol | Additive CRP command after v1 |
+| Android backup of `links.json` (iOS backs it up; Android has `allowBackup="false"`) | Owner | ADR 0014 |
+| Recent links and favourites UI on Android and iOS (core tested: Android 165/165, fixtures 85/85; UI not compiled) | Engineering | First Android Studio and Xcode build |
 | DLNA quirk table is empty | Engineering | Fill from hardware testing |
 
 ## Jobs

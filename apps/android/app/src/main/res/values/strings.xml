@@ -303,4 +303,56 @@
     <string name="preview_studio">Studio</string>
     <string name="preview_sony">Sony Bravia</string>
     <string name="preview_beach">Beach, July</string>
+
+    <!-- Recent links and favourites (ADR 0014) -->
+    <string name="links_favorites">Favourites</string>
+    <string name="links_recent">Recent</string>
+    <string name="links_edit">Edit</string>
+    <string name="links_done">Done</string>
+    <string name="links_empty">Links you open appear here</string>
+    <string name="links_empty_body">Save the ones you come back to with the star, and they stay at the top.</string>
+    <string name="links_off">Castle isn\'t remembering links. Turn it on in Settings › Links.</string>
+    <string name="links_menu">More for %1$s</string>
+    <string name="links_favorite">Favourite</string>
+    <string name="links_unfavorite">Unfavourite</string>
+    <string name="links_rename">Rename</string>
+    <string name="links_copy">Copy link</string>
+    <string name="links_remove">Remove</string>
+    <string name="links_copied_label">Link</string>
+    <string name="links_move_up">Move up</string>
+    <string name="links_move_down">Move down</string>
+    <string name="links_move_up_cd">Move %1$s up</string>
+    <string name="links_move_down_cd">Move %1$s down</string>
+    <string name="links_rename_title">Rename favourite</string>
+    <string name="links_rename_field">Name</string>
+    <string name="links_rename_hint">Leave it empty to use the page\'s title: %1$s</string>
+    <string name="links_save">Save</string>
+    <string name="links_saved">Saved</string>
+    <string name="links_save_cd">Add to favourites</string>
+    <string name="links_unsave_cd">Remove from favourites</string>
+    <string name="links_favorite_state">Favourite</string>
+    <string name="links_time_now">Just now</string>
+    <string name="links_time_minutes">%1$d min ago</string>
+    <string name="links_time_hours">%1$d h ago</string>
+    <string name="links_time_yesterday">Yesterday</string>
+    <string name="links_time_days">%1$d days ago</string>
+    <plurals name="links_visits">
+        <item quantity="one">%d visit</item>
+        <item quantity="other">%d visits</item>
+    </plurals>
+
+    <!-- Settings › Links -->
+    <string name="settings_links">Links</string>
+    <string name="settings_links_remember">Remember recent links</string>
+    <string name="settings_links_remember_body">Links you open are kept on this phone only, never sent anywhere. Turning this off keeps nothing new.</string>
+    <string name="settings_links_clear">Clear recent links</string>
+    <string name="settings_links_cleared">Recent links cleared</string>
+    <string name="settings_links_clear_title">Clear recent links?</string>
+    <string name="settings_links_clear_body">Your favourites stay. Find video\'s sign-ins and cookies are not affected.</string>
+    <string name="settings_links_clear_confirm">Clear</string>
+    <string name="settings_links_no_favorites">No favourites yet</string>
+    <plurals name="settings_links_favorites">
+        <item quantity="one">%d favourite</item>
+        <item quantity="other">%d favourites</item>
+    </plurals>
 </resources>

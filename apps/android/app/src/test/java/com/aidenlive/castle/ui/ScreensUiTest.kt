@@ -17,7 +17,10 @@ import com.aidenlive.castle.core.crp.PlaybackState
 import com.aidenlive.castle.core.receiver.Protocol
 import com.aidenlive.castle.core.receiver.ReceiverKind
 import com.aidenlive.castle.data.settings.Look
+import com.aidenlive.castle.core.links.LinkLibrary
 import com.aidenlive.castle.ui.common.UiText
+import com.aidenlive.castle.ui.findvideo.FindVideoScreen
+import com.aidenlive.castle.ui.findvideo.FindVideoUi
 import com.aidenlive.castle.ui.home.HomeScreen
 import com.aidenlive.castle.ui.home.HomeUiState
 import com.aidenlive.castle.ui.home.ReceiverRowUi
@@ -26,6 +29,9 @@ import com.aidenlive.castle.ui.nowplaying.NowPlayingScreen
 import com.aidenlive.castle.ui.nowplaying.NowPlayingUi
 import com.aidenlive.castle.ui.pairing.PairUi
 import com.aidenlive.castle.ui.pairing.PairingContent
+import com.aidenlive.castle.ui.picker.LinkActions
+import com.aidenlive.castle.ui.picker.PickerContent
+import com.aidenlive.castle.ui.picker.PickerUi
 import com.aidenlive.castle.ui.settings.AppearanceSection
 import com.aidenlive.castle.ui.theme.CastleTheme
 import org.junit.Assert.assertEquals
@@ -173,5 +179,69 @@ class ScreensUiTest {
         }
         compose.onNodeWithText(str(R.string.pair_new_pin)).performClick()
         assertEquals(1, newPin)
+    }
+
+    @Test
+    fun linkSectionListsFavouritesThenRecentsAndTapsOpenThem() {
+        val now = System.currentTimeMillis()
+        val library = LinkLibrary()
+            .visit("https://news.example/live", "Evening news", now - 3 * 60 * 60 * 1000)
+            .visit("https://www.fest.example/stage", null, now - 2 * 60 * 60 * 1000)
+            .visit("https://www.fest.example/stage", null, now - 2 * 60 * 60 * 1000)
+            .favorite("https://news.example/live", null, now)
+        var look by mutableStateOf(Look.CINEMA)
+        val opened = mutableListOf<String>()
+        compose.setContent {
+            CastleTheme(look = look) {
+                PickerContent(
+                    state = PickerUi.Choose("Living Room"), library = library, linkActions = LinkActions(onOpen = { opened += it }),
+                    onPhotos = {}, onFiles = {}, onLink = {}, onPlayRest = {}, onReplace = {}, onBack = {}, onCancel = {},
+                )
+            }
+        }
+        val visits = RuntimeEnvironment.getApplication().resources.getQuantityString(R.plurals.links_visits, 2, 2)
+        for (l in Look.entries) {
+            look = l
+            opened.clear()
+            compose.waitForIdle()
+            compose.onNodeWithText(str(R.string.links_favorites).uppercase()).assertExists()
+            compose.onNodeWithText(str(R.string.links_recent).uppercase()).assertExists()
+            compose.onNodeWithContentDescription("Evening news, news.example").performClick()
+            compose.onNodeWithContentDescription("fest.example, fest.example, ${str(R.string.links_time_hours, 2)}, $visits").performClick()
+            assertEquals(listOf("https://news.example/live", "https://www.fest.example/stage"), opened)
+        }
+    }
+
+    @Test
+    fun linkSectionHasAnEmptyState() {
+        compose.setContent {
+            CastleTheme {
+                PickerContent(
+                    state = PickerUi.Choose("Living Room"),
+                    onPhotos = {}, onFiles = {}, onLink = {}, onPlayRest = {}, onReplace = {}, onBack = {}, onCancel = {},
+                )
+            }
+        }
+        // The Link tile opens the field and the lists.
+        compose.onNodeWithContentDescription(str(R.string.picker_link)).performClick()
+        compose.onNodeWithText(str(R.string.links_empty)).assertIsDisplayed()
+    }
+
+    @Test
+    fun findVideoStarSavesAndSaysSo() {
+        var saved by mutableStateOf(false)
+        compose.setContent {
+            CastleTheme {
+                FindVideoScreen(
+                    state = FindVideoUi("Living Room", "https://a.example/page", pageTitle = "Page"),
+                    onClose = {}, onCast = {}, onReplace = {}, onKeep = {}, onDismissMessage = {},
+                    saved = saved, onToggleSaved = { saved = !saved },
+                    page = {},
+                )
+            }
+        }
+        compose.onNodeWithContentDescription(str(R.string.links_save_cd)).performClick()
+        assertEquals(true, saved)
+        compose.onNodeWithContentDescription(str(R.string.links_unsave_cd)).assertExists()
     }
 }

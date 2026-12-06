@@ -29,5 +29,5 @@ Where they appear:
 
 ## Consequences
 
-- The lists are plain JSON in app storage (`links.json`, `{ "version": 1, "recents": [...], "favorites": [...] }`). Unlike pairing secrets, they are included in the device's own backup: they are the person's, not secrets.
+- The lists are plain JSON in app storage (`links.json`, `{ "version": 1, "recents": [...], "favorites": [...] }`). On iOS they sit in the app group container, which the device's own backup includes. On Android the app currently opts out of backup entirely (`allowBackup="false"`); including only `links.json` is an open decision in [STATUS](../../.station/STATUS.md).
 - Nothing about these lists ever leaves the phone; the privacy policy says so.

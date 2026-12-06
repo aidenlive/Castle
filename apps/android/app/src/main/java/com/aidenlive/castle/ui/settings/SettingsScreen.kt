@@ -26,6 +26,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -37,7 +38,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import com.aidenlive.castle.BuildConfig
 import com.aidenlive.castle.R
+import com.aidenlive.castle.core.links.LinkLibrary
 import com.aidenlive.castle.data.browser.BrowserData
+import com.aidenlive.castle.data.links.LinksRepository
 import com.aidenlive.castle.data.pairing.PairedReceiver
 import com.aidenlive.castle.data.pairing.PairingRepository
 import com.aidenlive.castle.data.pairing.PairingStore
@@ -50,8 +53,10 @@ import com.aidenlive.castle.ui.components.Caption
 import com.aidenlive.castle.ui.components.CastleButton
 import com.aidenlive.castle.ui.components.CastleCard
 import com.aidenlive.castle.ui.components.CastleChip
+import com.aidenlive.castle.ui.components.CastleDialog
 import com.aidenlive.castle.ui.components.CastleIconButton
 import com.aidenlive.castle.ui.components.CastleMark
+import com.aidenlive.castle.ui.components.CastleSwitch
 import com.aidenlive.castle.ui.components.CastleTextField
 import com.aidenlive.castle.ui.components.Hairline
 import com.aidenlive.castle.ui.theme.CastlePrimaryOptions
@@ -75,6 +80,12 @@ data class SettingsUi(
     /** Settings › Appearance (ADR 0013). */
     val look: Look = Look.CINEMA,
     val primary: String = CastlePrimaryOptions.DEFAULT,
+    /** Settings › Links (ADR 0014). */
+    val rememberLinks: Boolean = true,
+    val recentLinks: Int = 0,
+    val favoriteLinks: Int = 0,
+    /** Recent links were just cleared. */
+    val recentsCleared: Boolean = false,
 )
 
 class SettingsViewModel(
@@ -83,21 +94,40 @@ class SettingsViewModel(
     private val settings: SettingsRepository,
     private val browserData: BrowserData? = null,
     private val appearance: AppearanceRepository? = null,
+    private val links: LinksRepository? = null,
 ) : ViewModel() {
     private val browserCleared = MutableStateFlow(false)
+    private val recentsCleared = MutableStateFlow(false)
+
+    private val linkState = combine(links?.library ?: flowOf(LinkLibrary()), recentsCleared) { lib, cleared -> lib to cleared }
 
     val state: StateFlow<SettingsUi> = combine(
         store.paired,
         settings.settings,
         browserCleared,
         appearance?.appearance ?: flowOf(null),
-    ) { p, s, cleared, a ->
+        linkState,
+    ) { p, s, cleared, a, (lib, linksCleared) ->
         val look = a ?: Appearance()
         SettingsUi(
             paired = p, senderName = s.senderName, photoSeconds = s.photoSeconds, browserCleared = cleared,
             look = look.look, primary = look.primary,
+            rememberLinks = lib.remember, recentLinks = lib.recents.size, favoriteLinks = lib.favorites.size,
+            recentsCleared = linksCleared && lib.recents.isEmpty(),
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsUi())
+
+    /** "Remember recent links": off records nothing new and keeps the list as it is. */
+    fun setRememberLinks(on: Boolean) {
+        links?.setRemember(on)
+    }
+
+    /** "Clear recent links", after the confirmation. Favourites and browser data stay. */
+    fun clearRecentLinks() {
+        val l = links ?: return
+        l.clearRecents()
+        recentsCleared.value = true
+    }
 
     /** Settings → "Clear browser data": Find video's cookies, storage and cache (ADR 0011). */
     fun clearBrowserData() {
@@ -133,7 +163,10 @@ class SettingsViewModel(
 @Composable
 fun SettingsRoute(vm: SettingsViewModel, onBack: () -> Unit) {
     val state by vm.state.collectAsStateWithLifecycle()
-    SettingsScreen(state, onBack, vm::forget, vm::setName, vm::setPhotoSeconds, vm::clearBrowserData, vm::setLook, vm::setPrimary)
+    SettingsScreen(
+        state, onBack, vm::forget, vm::setName, vm::setPhotoSeconds, vm::clearBrowserData, vm::setLook, vm::setPrimary,
+        onRememberLinks = vm::setRememberLinks, onClearRecentLinks = vm::clearRecentLinks,
+    )
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -147,8 +180,11 @@ fun SettingsScreen(
     onClearBrowserData: () -> Unit = {},
     onLook: (Look) -> Unit = {},
     onPrimary: (String) -> Unit = {},
+    onRememberLinks: (Boolean) -> Unit = {},
+    onClearRecentLinks: () -> Unit = {},
 ) {
     val c = CastleThemeExt.colors
+    var confirmClear by rememberSaveable { mutableStateOf(false) }
     Column(
         Modifier
             .fillMaxSize()
@@ -214,6 +250,24 @@ fun SettingsScreen(
             }
         }
 
+        Section(stringResource(R.string.settings_links)) {
+            CastleSwitch(
+                label = stringResource(R.string.settings_links_remember),
+                checked = state.rememberLinks,
+                onCheckedChange = onRememberLinks,
+                description = stringResource(R.string.settings_links_remember_body),
+            )
+            Text(
+                if (state.favoriteLinks == 0) stringResource(R.string.settings_links_no_favorites)
+                else pluralStringResource(R.plurals.settings_links_favorites, state.favoriteLinks, state.favoriteLinks),
+                color = c.textSecondary, fontSize = 15.sp,
+            )
+            CastleButton(
+                stringResource(if (state.recentsCleared) R.string.settings_links_cleared else R.string.settings_links_clear),
+                { confirmClear = true }, kind = ButtonKind.SECONDARY, enabled = state.recentLinks > 0, height = 44.dp,
+            )
+        }
+
         Section(stringResource(R.string.settings_browser)) {
             Text(stringResource(R.string.settings_browser_body), color = c.textSecondary, fontSize = 15.sp, lineHeight = 21.sp)
             CastleButton(
@@ -231,6 +285,26 @@ fun SettingsScreen(
                 }
             }
             Text(stringResource(R.string.settings_privacy), color = c.textSecondary, fontSize = 15.sp, lineHeight = 21.sp)
+        }
+    }
+
+    if (confirmClear) {
+        CastleDialog(
+            title = stringResource(R.string.settings_links_clear_title),
+            onDismiss = { confirmClear = false },
+            actions = {
+                CastleButton(stringResource(R.string.cancel), { confirmClear = false }, kind = ButtonKind.GHOST, height = 44.dp)
+                CastleButton(
+                    stringResource(R.string.settings_links_clear_confirm),
+                    {
+                        confirmClear = false
+                        onClearRecentLinks()
+                    },
+                    kind = ButtonKind.DANGER, height = 44.dp,
+                )
+            },
+        ) {
+            Text(stringResource(R.string.settings_links_clear_body), color = c.textSecondary, fontSize = 15.sp, lineHeight = 21.sp)
         }
     }
 }

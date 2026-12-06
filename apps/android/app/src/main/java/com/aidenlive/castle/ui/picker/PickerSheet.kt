@@ -18,16 +18,19 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -51,6 +54,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aidenlive.castle.R
+import com.aidenlive.castle.core.links.LinkLibrary
 import com.aidenlive.castle.core.media.UrlResolver
 import com.aidenlive.castle.ui.PendingShare
 import com.aidenlive.castle.ui.common.resolve
@@ -77,6 +81,7 @@ fun PickerSheet(
     onFindVideo: (String) -> Unit = {},
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
+    val library by vm.library.collectAsStateWithLifecycle()
     var sentPending by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(pending) {
         if (pending != null && !sentPending) {
@@ -95,8 +100,20 @@ fun PickerSheet(
     val photos = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(MAX_ITEMS)) { vm.onPicked(it) }
     val files = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { vm.onPicked(it) }
 
+    val linkActions = remember(vm) {
+        LinkActions(
+            onOpen = vm::openSaved,
+            onToggleFavorite = vm::toggleFavorite,
+            onRename = vm::renameFavorite,
+            onRemoveRecent = vm::removeRecent,
+            onMove = vm::moveFavorite,
+        )
+    }
+
     PickerContent(
         state = state,
+        library = library,
+        linkActions = linkActions,
         onPhotos = { photos.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageAndVideo)) },
         onFiles = { files.launch(arrayOf("video/*", "audio/*", "image/*")) },
         onLink = vm::onLink,
@@ -122,6 +139,8 @@ private const val MAX_ITEMS = 100
 @Composable
 fun PickerContent(
     state: PickerUi,
+    library: LinkLibrary = LinkLibrary(),
+    linkActions: LinkActions = LinkActions(),
     onPhotos: () -> Unit,
     onFiles: () -> Unit,
     onLink: (String) -> Unit,
@@ -134,10 +153,11 @@ fun PickerContent(
     onOpenSite: (String) -> Unit = {},
 ) {
     val c = CastleThemeExt.colors
-    Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
+    // Scrolls inside the sheet: the Link section can hold up to 100 recent links.
+    Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(20.dp)) {
         SheetTitle(stringResource(R.string.picker_title, state.name))
         when (state) {
-            is PickerUi.Choose -> Choose(state, onPhotos, onFiles, onLink, onFindVideo)
+            is PickerUi.Choose -> Choose(state, library, linkActions, onPhotos, onFiles, onLink, onFindVideo)
             is PickerUi.Choices -> {
                 Text(stringResource(R.string.picker_choose_version), color = c.textSecondary, fontSize = 16.sp)
                 Column(verticalArrangement = Arrangement.spacedBy(if (CastleThemeExt.style.hairlines) 0.dp else 10.dp)) {
@@ -145,7 +165,12 @@ fun PickerContent(
                         ChoiceRow(i, choice, state.name, onChoose)
                     }
                 }
-                CastleButton(stringResource(R.string.back), onBack, kind = ButtonKind.SECONDARY)
+                Actions {
+                    CastleButton(stringResource(R.string.back), onBack, kind = ButtonKind.SECONDARY)
+                    state.pageUrl?.let { url ->
+                        SaveLinkButton(library.isFavorite(url)) { linkActions.onToggleFavorite(url) }
+                    }
+                }
             }
             is PickerUi.NeedsBrowser -> {
                 CastleNotice(stringResource(R.string.picker_needs_browser_title), UrlResolver.NEEDS_BROWSER_MESSAGE, NoticeTone.INFO)
@@ -158,6 +183,7 @@ fun PickerContent(
                 CastleNotice(state.message, null, NoticeTone.WARNING)
                 Actions {
                     CastleButton(stringResource(R.string.protected_open, state.siteName), { onOpenSite(state.url) })
+                    SaveLinkButton(library.isFavorite(state.url)) { linkActions.onToggleFavorite(state.url) }
                     CastleButton(stringResource(R.string.back), onBack, kind = ButtonKind.SECONDARY)
                 }
             }
@@ -203,8 +229,17 @@ private fun Actions(content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun Choose(state: PickerUi.Choose, onPhotos: () -> Unit, onFiles: () -> Unit, onLink: (String) -> Unit, onFindVideo: (String) -> Unit) {
-    var showLink by rememberSaveable { mutableStateOf(state.linkError != null) }
+private fun Choose(
+    state: PickerUi.Choose,
+    library: LinkLibrary,
+    linkActions: LinkActions,
+    onPhotos: () -> Unit,
+    onFiles: () -> Unit,
+    onLink: (String) -> Unit,
+    onFindVideo: (String) -> Unit,
+) {
+    // Open on the Link section when there are links to come back to.
+    var showLink by rememberSaveable { mutableStateOf(state.linkError != null || library.favorites.isNotEmpty() || library.recents.isNotEmpty()) }
     var link by rememberSaveable { mutableStateOf("") }
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
         SourceTile(R.drawable.ic_photo, stringResource(R.string.picker_photos), onPhotos, Modifier.weight(1f))
@@ -227,6 +262,8 @@ private fun Choose(state: PickerUi.Choose, onPhotos: () -> Unit, onFiles: () -> 
             // Straight to the in-app browser, for pages Castle can't read by itself (ADR 0011).
             CastleButton(stringResource(R.string.find_open), { onFindVideo(link) }, kind = ButtonKind.SECONDARY, enabled = link.isNotBlank())
         }
+        // Favourites and Recent (ADR 0014): a tap runs the same flow as Play.
+        LinkLists(library, linkActions, Modifier.padding(top = 4.dp))
     }
 }
 

@@ -132,13 +132,26 @@ object UrlResolver {
     fun fromHtml(pageUrl: String, html: String): Resolution {
         ProtectedSites.match(pageUrl)?.let { return Resolution.ProtectedSite(it, pageUrl) }
         val metas = HtmlMeta.parse(html)
-        val pageTitle = metas.firstOrNull { it.first == "og:title" }?.second
-            ?: Regex("<title[^>]*>([^<]{1,300})</title>", RegexOption.IGNORE_CASE).find(html)?.groupValues?.get(1)?.let { HtmlMeta.decodeEntities(it).trim() }
+        val pageTitle = pageTitle(html, metas)
         val image = metas.firstOrNull { it.first == "og:image" || it.first == "og:image:secure_url" }?.second?.let { resolveAgainst(pageUrl, it) }
         val finds = PageReader.read(pageUrl, html, pageTitle.orEmpty())
         if (finds.isEmpty()) return Resolution.NeedsBrowser(pageUrl)
         return Resolution.Found(pageUrl, finds.map { it.copy(artworkUrl = image) })
     }
+
+    /**
+     * The page's own title: `og:title`, else `<title>` (entities decoded, whitespace folded),
+     * or null when it has neither. Used for media titles and for recent links (ADR 0014).
+     */
+    fun pageTitle(html: String): String? = pageTitle(html, HtmlMeta.parse(html))
+
+    private fun pageTitle(html: String, metas: List<Pair<String, String>>): String? =
+        (metas.firstOrNull { it.first == "og:title" }?.second?.takeIf { it.isNotBlank() }
+            ?: TITLE.find(html)?.groupValues?.get(1)?.let { HtmlMeta.decodeEntities(it) })
+            ?.replace(WHITESPACE, " ")?.trim()?.takeIf { it.isNotEmpty() }
+
+    private val TITLE = Regex("<title[^>]*>([^<]{1,300})</title>", RegexOption.IGNORE_CASE)
+    private val WHITESPACE = Regex("\\s+")
 
     private fun protected() = Resolution.NotPlayable(Resolution.Reason.PROTECTED, PROTECTED_MESSAGE)
 

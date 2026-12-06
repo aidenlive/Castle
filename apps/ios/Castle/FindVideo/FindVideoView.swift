@@ -10,6 +10,8 @@ struct FindVideoView: View {
     @Environment(\.castleTheme) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @FocusState private var addressFocused: Bool
+    /// Counts star taps, for the haptic (not page changes that flip the star).
+    @State private var starTaps = 0
 
     var body: some View {
         @Bindable var model = model
@@ -60,12 +62,35 @@ struct FindVideoView: View {
             .background(addressBackground)
             .overlay(Capsule().strokeBorder(addressFocused ? theme.primary : theme.hairline,
                                             lineWidth: addressFocused ? CastleMetrics.focusRing : CastleMetrics.hairline))
+            if model.links != nil { favoriteButton }
             IconButton(systemName: "chevron.backward", label: String(localized: "Back")) { model.goBack() }
                 .disabled(!model.canGoBack)
             IconButton(systemName: "arrow.clockwise", label: String(localized: "Reload")) { model.reload() }
         }
         .padding(.horizontal, CastleMetrics.space3)
         .padding(.vertical, CastleMetrics.space2)
+    }
+
+    /// Saves or unsaves the page (ADR 0014); filled in the primary when it is a favourite.
+    private var favoriteButton: some View {
+        let saved = model.isFavorite
+        return Button {
+            model.toggleFavorite()
+            starTaps += 1
+        } label: {
+            Label {
+                Text(saved ? String(localized: "Remove from favourites") : String(localized: "Add to favourites"))
+            } icon: {
+                Image(systemName: saved ? "star.fill" : "star")
+                    .foregroundStyle(saved ? theme.primary : theme.text)
+                    .contentTransition(.symbolEffect(.replace))
+            }
+        }
+        .buttonStyle(CastleIconButtonStyle())
+        .disabled(!model.canFavorite)
+        .accessibilityLabel(saved ? String(localized: "Remove from favourites") : String(localized: "Add to favourites"))
+        .accessibilityAddTraits(saved ? AccessibilityTraits.isSelected : AccessibilityTraits())
+        .sensoryFeedback(saved ? SensoryFeedback.success : SensoryFeedback.selection, trigger: starTaps)
     }
 
     @ViewBuilder

@@ -11,7 +11,7 @@ open Castle.xcodeproj               # scheme "Castle", iPhone or iPad
 
 | Path | What |
 |---|---|
-| `CastleKit/` | Swift package, Foundation-only core: CRP models and client, signing, SSDP, Roku ECP, DLNA, registry, sweep, queue, compatibility, URL resolver and page reader, stream sniffer (ADR 0011), media server |
+| `CastleKit/` | Swift package, Foundation-only core: CRP models and client, signing, SSDP, Roku ECP, DLNA, registry, sweep, queue, compatibility, URL resolver and page reader, stream sniffer (ADR 0011), link library (recent links and favourites, ADR 0014), media server |
 | `Castle/` | The SwiftUI app: discovery, AirPlay and Google Cast adapters, pairing, sessions, screens, Find video (in-app browser) |
 | `CastleShare/` | "Cast with Castle" share extension (hands off through the app group) |
 | `Shared/` | Code compiled into both the app and the extension |

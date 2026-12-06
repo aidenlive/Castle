@@ -84,7 +84,7 @@ fun CastleApp(appVm: AppViewModel) {
     val nav by appVm.nav.collectAsStateWithLifecycle()
     val homeVm = castleViewModel { HomeViewModel(it.discovery, it.network, it.localNetworkAccess, it.session, it.settings) }
     val npVm = castleViewModel { NowPlayingViewModel(it.session, it.artwork) }
-    val settingsVm = castleViewModel { SettingsViewModel(it.pairingStore, it.pairing, it.settings, it.browserData, it.appearance) }
+    val settingsVm = castleViewModel { SettingsViewModel(it.pairingStore, it.pairing, it.settings, it.browserData, it.appearance, it.links) }
     val session = castleViewModel { SessionHolder(it.session.state) }
     val sessionState by session.state.collectAsStateWithLifecycle()
     val nowArtworkFlow = remember(npVm) { npVm.state.map { it.artwork }.distinctUntilChanged() }
@@ -156,7 +156,7 @@ fun CastleApp(appVm: AppViewModel) {
     val findVideo: @Composable (Modifier) -> Unit = { m ->
         nav.findVideo?.let { req ->
             val vm = castleViewModel(key = "find-${req.nonce}") {
-                FindVideoViewModel(req.receiverId, req.pageUrl, req.enqueue, it.discovery, it.mediaResolver, it.session)
+                FindVideoViewModel(req.receiverId, req.pageUrl, req.enqueue, it.discovery, it.mediaResolver, it.session, it.links)
             }
             FindVideoRoute(vm, onClose = { appVm.back() }, onStarted = castStarted, modifier = m)
         }
@@ -225,7 +225,7 @@ fun CastleApp(appVm: AppViewModel) {
                 }
                 is Sheet.Picker -> {
                     val vm = castleViewModel(key = "picker-${sheet.nonce}") {
-                        PickerViewModel(sheet.receiverId, sheet.enqueue, it.discovery, it.mediaResolver, it.session, it.settings)
+                        PickerViewModel(sheet.receiverId, sheet.enqueue, it.discovery, it.mediaResolver, it.session, it.settings, it.links)
                     }
                     PickerSheet(
                         vm, if (sheet.enqueue) null else nav.pending,

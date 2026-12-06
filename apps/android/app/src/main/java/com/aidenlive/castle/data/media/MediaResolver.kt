@@ -177,13 +177,21 @@ class MediaResolver(private val context: Context, private val host: LocalMediaHo
         else -> m.removePrefix("audio/")
     }
 
-    /** A typed, pasted or shared URL. Fetches at most 512 KiB of a page or manifest; never runs scripts. */
-    suspend fun fromLink(input: String): Resolved = withContext(Dispatchers.IO) {
+    /**
+     * A typed, pasted or shared URL. Fetches at most 512 KiB of a page or manifest; never runs
+     * scripts. When a web page is read, [onPageTitle] gets its `og:title` or `<title>` (recent
+     * links, ADR 0014).
+     */
+    suspend fun fromLink(input: String, onPageTitle: (String) -> Unit = {}): Resolved = withContext(Dispatchers.IO) {
         val url = UrlResolver.extractUrl(input) ?: input.trim()
         var res = UrlResolver.fromUrl(url)
         if (res is Resolution.NeedsFetch) {
             res = try {
                 val page = fetchPrefix(res.url)
+                val mime = MimeTypes.normalize(page.contentType)
+                if (page.textPrefix != null && (mime == null || mime == "text/html" || mime == "application/xhtml+xml")) {
+                    UrlResolver.pageTitle(page.textPrefix)?.let(onPageTitle)
+                }
                 UrlResolver.fromResponse(page.finalUrl, page.contentType, page.textPrefix)
             } catch (e: IOException) {
                 return@withContext Resolved.Refused(url, RefusalReason.UNREACHABLE_LINK, e.message)

@@ -16,13 +16,18 @@ public struct ResolvedMedia: Sendable, Hashable, Identifiable {
     /// Headers the TV should send (CRP `MediaItem.headers`); only the four allowed names.
     public var headers: [String: String]?
     public var isLive: Bool?
+    /// The page's own title (`og:title`, JSON-LD or `<title>`) when a page was read; nil for a direct link.
+    /// Recent links use it (ADR 0014); `title` falls back to the file name.
+    public var pageTitle: String?
 
     public var id: String { url.absoluteString }
 
     public init(url: URL, classification: MediaClassification, title: String, artworkUrl: URL? = nil,
-                height: Int? = nil, label: String? = nil, headers: [String: String]? = nil, isLive: Bool? = nil) {
+                height: Int? = nil, label: String? = nil, headers: [String: String]? = nil, isLive: Bool? = nil,
+                pageTitle: String? = nil) {
         self.url = url; self.classification = classification; self.title = title; self.artworkUrl = artworkUrl
         self.height = height; self.label = label; self.headers = headers; self.isLive = isLive
+        self.pageTitle = pageTitle
     }
 
     public func mediaItem(id: String) -> MediaItem {
@@ -127,7 +132,7 @@ public struct UrlResolver: Sendable {
         var checks = 0
         for find in reading.finds {
             var media = ResolvedMedia(url: find.url, classification: find.classification, title: title, artworkUrl: reading.image,
-                                      height: find.height, label: find.label, headers: referer)
+                                      height: find.height, label: find.label, headers: referer, pageTitle: reading.title)
             if find.classification.format != .progressive, checks < Self.maxManifestChecks {
                 checks += 1
                 if let report = await ManifestFetcher.inspectDeep(find.url, headers: referer, transport: transport) {
