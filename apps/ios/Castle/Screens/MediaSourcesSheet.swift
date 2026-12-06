@@ -282,11 +282,17 @@ struct MediaSourcesSheet: View {
         VStack(alignment: .leading, spacing: CastleMetrics.space2) {
             Callout(tone: .error, symbol: "exclamationmark.triangle", title: error.title, message: error.message,
                     actionTitle: error.action?.title,
-                    action: error.action.map { a in { perform(a) } })
+                    action: calloutAction(error))
             if let url = error.saveURL {
                 SaveLinkButton(url: url, title: sources.linkTitle, links: model.links)
             }
         }
+    }
+
+    /// Explicitly typed: a closure built inside `Optional.map` is hard on the type checker.
+    private func calloutAction(_ error: SourcesModel.Problem) -> (@MainActor () -> Void)? {
+        guard let action = error.action else { return nil }
+        return { perform(action) }
     }
 
     private func castLink() {

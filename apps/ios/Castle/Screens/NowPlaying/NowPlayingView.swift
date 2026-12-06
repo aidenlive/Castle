@@ -25,10 +25,30 @@ struct NowPlayingView: View {
     @State private var dragOffset: CGFloat = 0
 
     var body: some View {
-        let chrome = NowPlayingChrome(
-            close: embedded ? nil : { dismiss() },
-            openQueue: { showQueue = true },
-            askStop: { confirmStop = true })
+        lookLayout
+            .id(theme.look)
+            .transition(.opacity)
+            .offset(y: dragOffset)
+            .gesture(dismissDrag, including: dismissMask)
+            .toolbar(.hidden, for: .navigationBar)
+            .confirmationDialog(stopTitle, isPresented: $confirmStop, titleVisibility: .visible) {
+                Button("Stop", role: .destructive, action: stopReceiver)
+            } message: {
+                Text("This clears the TV's queue.")
+            }
+            .sheet(isPresented: $showQueue) {
+                QueueView(session: session)
+                    .presentationDetents([.medium, .large])
+                    .castleSheetChrome()
+            }
+            .sensoryFeedback(SensoryFeedback.impact(weight: .light), trigger: session.isPlaying)
+    }
+
+    // Small, explicitly typed pieces: one long expression here made the type checker give up
+    // ("Failed to produce diagnostic").
+
+    @ViewBuilder private var lookLayout: some View {
+        let chrome: NowPlayingChrome = makeChrome()
         ZStack {
             switch theme.look {
             case .cinema: CinemaNowPlaying(session: session, chrome: chrome)
@@ -36,24 +56,32 @@ struct NowPlayingView: View {
             case .gallery: GalleryNowPlaying(session: session, chrome: chrome)
             }
         }
-        .id(theme.look)
-        .transition(.opacity)
-        .offset(y: dragOffset)
-        .gesture(dismissDrag, including: usesOwnDismissGesture ? .all : .none)
-        .toolbar(.hidden, for: .navigationBar)
-        .confirmationDialog(String(localized: "Stop playing on \(session.receiver.name)?"), isPresented: $confirmStop, titleVisibility: .visible) {
-            Button("Stop", role: .destructive) {
-                Task { await model.endSession(stopReceiver: true) }
-            }
-        } message: {
-            Text("This clears the TV's queue.")
+    }
+
+    private func makeChrome() -> NowPlayingChrome {
+        let dismissAction: DismissAction = dismiss
+        var close: (@MainActor () -> Void)? = nil
+        if !embedded {
+            close = { dismissAction() }
         }
-        .sheet(isPresented: $showQueue) {
-            QueueView(session: session)
-                .presentationDetents([.medium, .large])
-                .castleSheetChrome()
-        }
-        .sensoryFeedback(.impact(weight: .light), trigger: session.isPlaying)
+        let queue: Binding<Bool> = $showQueue
+        let stop: Binding<Bool> = $confirmStop
+        return NowPlayingChrome(
+            close: close,
+            openQueue: { queue.wrappedValue = true },
+            askStop: { stop.wrappedValue = true })
+    }
+
+    private var stopTitle: String {
+        String(localized: "Stop playing on \(session.receiver.name)?")
+    }
+
+    private var dismissMask: GestureMask {
+        usesOwnDismissGesture ? GestureMask.all : GestureMask.none
+    }
+
+    private func stopReceiver() {
+        Task { await model.endSession(stopReceiver: true) }
     }
 
     /// The zoom transition (iOS 18) brings its own pull-to-dismiss; otherwise pull down to close.
