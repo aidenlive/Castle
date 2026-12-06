@@ -1,0 +1,998 @@
+{
+  "cases": [
+    {
+      "name": "first visit records the link with the page title",
+      "ops": [
+        {
+          "op": "visit",
+          "url": "https://a.example/one",
+          "title": "One",
+          "at": 1000
+        }
+      ],
+      "expect": {
+        "recents": [
+          {
+            "url": "https://a.example/one",
+            "title": "One",
+            "visits": 1,
+            "lastVisitedAt": 1000
+          }
+        ]
+      }
+    },
+    {
+      "name": "newest first",
+      "ops": [
+        {
+          "op": "visit",
+          "url": "https://a.example/one",
+          "at": 1
+        },
+        {
+          "op": "visit",
+          "url": "https://b.example/two",
+          "at": 2
+        }
+      ],
+      "expect": {
+        "recents": [
+          {
+            "url": "https://b.example/two"
+          },
+          {
+            "url": "https://a.example/one"
+          }
+        ]
+      }
+    },
+    {
+      "name": "visiting again moves to the top and counts",
+      "ops": [
+        {
+          "op": "visit",
+          "url": "https://a.example/one",
+          "title": "One",
+          "at": 1
+        },
+        {
+          "op": "visit",
+          "url": "https://b.example/two",
+          "at": 2
+        },
+        {
+          "op": "visit",
+          "url": "https://a.example/one",
+          "at": 3
+        }
+      ],
+      "expect": {
+        "recents": [
+          {
+            "url": "https://a.example/one",
+            "title": "One",
+            "visits": 2,
+            "lastVisitedAt": 3
+          },
+          {
+            "url": "https://b.example/two",
+            "visits": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "the same link in another form is one entry",
+      "ops": [
+        {
+          "op": "visit",
+          "url": "https://A.example/one?utm_source=x#top",
+          "at": 1
+        },
+        {
+          "op": "visit",
+          "url": "https://a.example/one",
+          "at": 2
+        }
+      ],
+      "expect": {
+        "recents": [
+          {
+            "url": "https://a.example/one",
+            "visits": 2
+          }
+        ]
+      }
+    },
+    {
+      "name": "a link without a title is titled by its host",
+      "ops": [
+        {
+          "op": "visit",
+          "url": "https://www.c.example/three",
+          "at": 1
+        }
+      ],
+      "expect": {
+        "recents": [
+          {
+            "url": "https://www.c.example/three",
+            "title": "c.example"
+          }
+        ]
+      }
+    },
+    {
+      "name": "an empty title does not replace a real one",
+      "ops": [
+        {
+          "op": "visit",
+          "url": "https://a.example/one",
+          "title": "One",
+          "at": 1
+        },
+        {
+          "op": "visit",
+          "url": "https://a.example/one",
+          "title": "  ",
+          "at": 2
+        }
+      ],
+      "expect": {
+        "recents": [
+          {
+            "url": "https://a.example/one",
+            "title": "One"
+          }
+        ]
+      }
+    },
+    {
+      "name": "non-web links are ignored",
+      "ops": [
+        {
+          "op": "visit",
+          "url": "file:///a.mp4",
+          "at": 1
+        },
+        {
+          "op": "favorite",
+          "url": "ftp://x/y",
+          "at": 2
+        }
+      ],
+      "expect": {
+        "recents": [],
+        "favorites": []
+      }
+    },
+    {
+      "name": "recents keep the newest 100",
+      "ops": [
+        {
+          "op": "visit",
+          "url": "https://n.example/1",
+          "at": 1
+        },
+        {
+          "op": "visit",
+          "url": "https://n.example/2",
+          "at": 2
+        },
+        {
+          "op": "visit",
+          "url": "https://n.example/3",
+          "at": 3
+        },
+        {
+          "op": "visit",
+          "url": "https://n.example/4",
+          "at": 4
+        },
+        {
+          "op": "visit",
+          "url": "https://n.example/5",
+          "at": 5
+        },
+        {
+          "op": "visit",
+          "url": "https://n.example/6",
+          "at": 6
+        },
+        {
+          "op": "visit",
+          "url": "https://n.example/7",
+          "at": 7
+        },
+        {
+          "op": "visit",
+          "url": "https://n.example/8",
+          "at": 8
+        },
+        {
+          "op": "visit",
+          "url": "https://n.example/9",
+          "at": 9
+        },
+        {
+          "op": "visit",
+          "url": "https://n.example/10",
+          "at": 10
+        },
+        {
+          "op": "visit",
+          "url": "https://n.example/11",
+          "at": 11
+        },
+        {
+          "op": "visit",
+          "url": "https://n.example/12",
+          "at": 12
+        },
+        {
+          "op": "visit",
+          "url": "https://n.example/13",
+          "at": 13
+        },
+        {
+          "op": "visit",
+          "url": "https://n.example/14",
+          "at": 14
+        },
+        {
+          "op": "visit",
+          "url": "https://n.example/15",
+          "at": 15
+        },
+        {
+          "op": "visit",
+          "url": "https://n.example/16",
+          "at": 16
+        },
+        {
+          "op": "visit",
+          "url": "https://n.example/17",
+          "at": 17
+        },
+        {
+          "op": "visit",
+          "url": "https://n.example/18",
+          "at": 18
+        },
+        {
+          "op": "visit",
+          "url": "https://n.example/19",
+          "at": 19
+        },
+        {
+          "op": "visit",
+          "url": "https://n.example/20",
+          "at": 20
+        },
+        {
+          "op": "visit",
+          "url": "https://n.example/21",
+          "at": 21
+        },
+        {
+          "op": "visit",
+          "url": "https://n.example/22",
+          "at": 22
+        },
+        {
+          "op": "visit",
+          "url": "https://n.example/23",
+          "at": 23
+        },
+        {
+          "op": "visit",
+          "url": "https://n.example/24",
+          "at": 24
+        },
+        {
+          "op": "visit",
+          "url": "https://n.example/25",
+          "at": 25
+        },
+        {
+          "op": "visit",
+          "url": "https://n.example/26",
+          "at": 26
+        },
+        {
+          "op": "visit",
+          "url": "https://n.example/27",
+          "at": 27
+        },
+        {
+          "op": "visit",
+          "url": "https://n.example/28",
+          "at": 28
+        },
+        {
+          "op": "visit",
+          "url": "https://n.example/29",
+          "at": 29
+        },
+        {
+          "op": "visit",
+          "url": "https://n.example/30",
+          "at": 30
+        },
+        {
+          "op": "visit",
+          "url": "https://n.example/31",
+          "at": 31
+        },
+        {
+          "op": "visit",
+          "url": "https://n.example/32",
+          "at": 32
+        },
+        {
+          "op": "visit",
+          "url": "https://n.example/33",
+          "at": 33
+        },
+        {
+          "op": "visit",
+          "url": "https://n.example/34",
+          "at": 34
+        },
+        {
+          "op": "visit",
+          "url": "https://n.example/35",
+          "at": 35
+        },
+        {
+          "op": "visit",
+          "url": "https://n.example/36",
+          "at": 36
+        },
+        {
+          "op": "visit",
+          "url": "https://n.example/37",
+          "at": 37
+        },
+        {
+          "op": "visit",
+          "url": "https://n.example/38",
+          "at": 38
+        },
+        {
+          "op": "visit",
+          "url": "https://n.example/39",
+          "at": 39
+        },
+        {
+          "op": "visit",
+          "url": "https://n.example/40",
+          "at": 40
+        },
+        {
+          "op": "visit",
+          "url": "https://n.example/41",
+          "at": 41
+        },
+        {
+          "op": "visit",
+          "url": "https://n.example/42",
+          "at": 42
+        },
+        {
+          "op": "visit",
+          "url": "https://n.example/43",
+          "at": 43
+        },
+        {
+          "op": "visit",
+          "url": "https://n.example/44",
+          "at": 44
+        },
+        {
+          "op": "visit",
+          "url": "https://n.example/45",
+          "at": 45
+        },
+        {
+          "op": "visit",
+          "url": "https://n.example/46",
+          "at": 46
+        },
+        {
+          "op": "visit",
+          "url": "https://n.example/47",
+          "at": 47
+        },
+        {
+          "op": "visit",
+          "url": "https://n.example/48",
+          "at": 48
+        },
+        {
+          "op": "visit",
+          "url": "https://n.example/49",
+          "at": 49
+        },
+        {
+          "op": "visit",
+          "url": "https://n.example/50",
+          "at": 50
+        },
+        {
+          "op": "visit",
+          "url": "https://n.example/51",
+          "at": 51
+        },
+        {
+          "op": "visit",
+          "url": "https://n.example/52",
+          "at": 52
+        },
+        {
+          "op": "visit",
+          "url": "https://n.example/53",
+          "at": 53
+        },
+        {
+          "op": "visit",
+          "url": "https://n.example/54",
+          "at": 54
+        },
+        {
+          "op": "visit",
+          "url": "https://n.example/55",
+          "at": 55
+        },
+        {
+          "op": "visit",
+          "url": "https://n.example/56",
+          "at": 56
+        },
+        {
+          "op": "visit",
+          "url": "https://n.example/57",
+          "at": 57
+        },
+        {
+          "op": "visit",
+          "url": "https://n.example/58",
+          "at": 58
+        },
+        {
+          "op": "visit",
+          "url": "https://n.example/59",
+          "at": 59
+        },
+        {
+          "op": "visit",
+          "url": "https://n.example/60",
+          "at": 60
+        },
+        {
+          "op": "visit",
+          "url": "https://n.example/61",
+          "at": 61
+        },
+        {
+          "op": "visit",
+          "url": "https://n.example/62",
+          "at": 62
+        },
+        {
+          "op": "visit",
+          "url": "https://n.example/63",
+          "at": 63
+        },
+        {
+          "op": "visit",
+          "url": "https://n.example/64",
+          "at": 64
+        },
+        {
+          "op": "visit",
+          "url": "https://n.example/65",
+          "at": 65
+        },
+        {
+          "op": "visit",
+          "url": "https://n.example/66",
+          "at": 66
+        },
+        {
+          "op": "visit",
+          "url": "https://n.example/67",
+          "at": 67
+        },
+        {
+          "op": "visit",
+          "url": "https://n.example/68",
+          "at": 68
+        },
+        {
+          "op": "visit",
+          "url": "https://n.example/69",
+          "at": 69
+        },
+        {
+          "op": "visit",
+          "url": "https://n.example/70",
+          "at": 70
+        },
+        {
+          "op": "visit",
+          "url": "https://n.example/71",
+          "at": 71
+        },
+        {
+          "op": "visit",
+          "url": "https://n.example/72",
+          "at": 72
+        },
+        {
+          "op": "visit",
+          "url": "https://n.example/73",
+          "at": 73
+        },
+        {
+          "op": "visit",
+          "url": "https://n.example/74",
+          "at": 74
+        },
+        {
+          "op": "visit",
+          "url": "https://n.example/75",
+          "at": 75
+        },
+        {
+          "op": "visit",
+          "url": "https://n.example/76",
+          "at": 76
+        },
+        {
+          "op": "visit",
+          "url": "https://n.example/77",
+          "at": 77
+        },
+        {
+          "op": "visit",
+          "url": "https://n.example/78",
+          "at": 78
+        },
+        {
+          "op": "visit",
+          "url": "https://n.example/79",
+          "at": 79
+        },
+        {
+          "op": "visit",
+          "url": "https://n.example/80",
+          "at": 80
+        },
+        {
+          "op": "visit",
+          "url": "https://n.example/81",
+          "at": 81
+        },
+        {
+          "op": "visit",
+          "url": "https://n.example/82",
+          "at": 82
+        },
+        {
+          "op": "visit",
+          "url": "https://n.example/83",
+          "at": 83
+        },
+        {
+          "op": "visit",
+          "url": "https://n.example/84",
+          "at": 84
+        },
+        {
+          "op": "visit",
+          "url": "https://n.example/85",
+          "at": 85
+        },
+        {
+          "op": "visit",
+          "url": "https://n.example/86",
+          "at": 86
+        },
+        {
+          "op": "visit",
+          "url": "https://n.example/87",
+          "at": 87
+        },
+        {
+          "op": "visit",
+          "url": "https://n.example/88",
+          "at": 88
+        },
+        {
+          "op": "visit",
+          "url": "https://n.example/89",
+          "at": 89
+        },
+        {
+          "op": "visit",
+          "url": "https://n.example/90",
+          "at": 90
+        },
+        {
+          "op": "visit",
+          "url": "https://n.example/91",
+          "at": 91
+        },
+        {
+          "op": "visit",
+          "url": "https://n.example/92",
+          "at": 92
+        },
+        {
+          "op": "visit",
+          "url": "https://n.example/93",
+          "at": 93
+        },
+        {
+          "op": "visit",
+          "url": "https://n.example/94",
+          "at": 94
+        },
+        {
+          "op": "visit",
+          "url": "https://n.example/95",
+          "at": 95
+        },
+        {
+          "op": "visit",
+          "url": "https://n.example/96",
+          "at": 96
+        },
+        {
+          "op": "visit",
+          "url": "https://n.example/97",
+          "at": 97
+        },
+        {
+          "op": "visit",
+          "url": "https://n.example/98",
+          "at": 98
+        },
+        {
+          "op": "visit",
+          "url": "https://n.example/99",
+          "at": 99
+        },
+        {
+          "op": "visit",
+          "url": "https://n.example/100",
+          "at": 100
+        },
+        {
+          "op": "visit",
+          "url": "https://n.example/101",
+          "at": 101
+        },
+        {
+          "op": "visit",
+          "url": "https://n.example/102",
+          "at": 102
+        },
+        {
+          "op": "visit",
+          "url": "https://n.example/103",
+          "at": 103
+        },
+        {
+          "op": "visit",
+          "url": "https://n.example/104",
+          "at": 104
+        },
+        {
+          "op": "visit",
+          "url": "https://n.example/105",
+          "at": 105
+        }
+      ],
+      "expect": {
+        "recentsCount": 100,
+        "recentsFirst": "https://n.example/105",
+        "recentsLast": "https://n.example/6"
+      }
+    },
+    {
+      "name": "remembering off records nothing new and keeps the old",
+      "ops": [
+        {
+          "op": "visit",
+          "url": "https://a.example/one",
+          "at": 1
+        },
+        {
+          "op": "setRemember",
+          "on": false
+        },
+        {
+          "op": "visit",
+          "url": "https://b.example/two",
+          "at": 2
+        },
+        {
+          "op": "visit",
+          "url": "https://a.example/one",
+          "at": 3
+        }
+      ],
+      "expect": {
+        "recents": [
+          {
+            "url": "https://a.example/one",
+            "visits": 1,
+            "lastVisitedAt": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "remove one recent",
+      "ops": [
+        {
+          "op": "visit",
+          "url": "https://a.example/one",
+          "at": 1
+        },
+        {
+          "op": "visit",
+          "url": "https://b.example/two",
+          "at": 2
+        },
+        {
+          "op": "removeRecent",
+          "url": "https://A.example/one#x"
+        }
+      ],
+      "expect": {
+        "recents": [
+          {
+            "url": "https://b.example/two"
+          }
+        ]
+      }
+    },
+    {
+      "name": "clear recents keeps favourites",
+      "ops": [
+        {
+          "op": "visit",
+          "url": "https://a.example/one",
+          "at": 1
+        },
+        {
+          "op": "favorite",
+          "url": "https://a.example/one",
+          "at": 2
+        },
+        {
+          "op": "clearRecents"
+        }
+      ],
+      "expect": {
+        "recents": [],
+        "favorites": [
+          {
+            "url": "https://a.example/one"
+          }
+        ]
+      }
+    },
+    {
+      "name": "favourite takes the recent's title",
+      "ops": [
+        {
+          "op": "visit",
+          "url": "https://a.example/one",
+          "title": "One",
+          "at": 1
+        },
+        {
+          "op": "favorite",
+          "url": "https://a.example/one",
+          "at": 2
+        }
+      ],
+      "expect": {
+        "favorites": [
+          {
+            "url": "https://a.example/one",
+            "title": "One"
+          }
+        ],
+        "isFavorite": {
+          "https://a.example/one": true,
+          "https://b.example/two": false
+        }
+      }
+    },
+    {
+      "name": "favourite with its own title, else the host",
+      "ops": [
+        {
+          "op": "favorite",
+          "url": "https://a.example/one",
+          "title": "Mine",
+          "at": 1
+        },
+        {
+          "op": "favorite",
+          "url": "https://b.example/two",
+          "at": 2
+        }
+      ],
+      "expect": {
+        "favorites": [
+          {
+            "url": "https://a.example/one",
+            "title": "Mine"
+          },
+          {
+            "url": "https://b.example/two",
+            "title": "b.example"
+          }
+        ]
+      }
+    },
+    {
+      "name": "favouriting twice keeps one",
+      "ops": [
+        {
+          "op": "favorite",
+          "url": "https://a.example/one",
+          "at": 1
+        },
+        {
+          "op": "favorite",
+          "url": "https://a.example/one?fbclid=z",
+          "at": 2
+        }
+      ],
+      "expect": {
+        "favorites": [
+          {
+            "url": "https://a.example/one"
+          }
+        ]
+      }
+    },
+    {
+      "name": "unfavourite",
+      "ops": [
+        {
+          "op": "favorite",
+          "url": "https://a.example/one",
+          "at": 1
+        },
+        {
+          "op": "favorite",
+          "url": "https://b.example/two",
+          "at": 2
+        },
+        {
+          "op": "unfavorite",
+          "url": "https://a.example/one"
+        }
+      ],
+      "expect": {
+        "favorites": [
+          {
+            "url": "https://b.example/two"
+          }
+        ],
+        "isFavorite": {
+          "https://a.example/one": false
+        }
+      }
+    },
+    {
+      "name": "rename trims, and empty restores the page title",
+      "ops": [
+        {
+          "op": "visit",
+          "url": "https://a.example/one",
+          "title": "One",
+          "at": 1
+        },
+        {
+          "op": "favorite",
+          "url": "https://a.example/one",
+          "at": 2
+        },
+        {
+          "op": "rename",
+          "url": "https://a.example/one",
+          "name": "  Evening news  "
+        },
+        {
+          "op": "rename",
+          "url": "https://a.example/one",
+          "name": "   "
+        }
+      ],
+      "expect": {
+        "favorites": [
+          {
+            "url": "https://a.example/one",
+            "title": "One"
+          }
+        ]
+      }
+    },
+    {
+      "name": "rename keeps the new name",
+      "ops": [
+        {
+          "op": "favorite",
+          "url": "https://a.example/one",
+          "title": "One",
+          "at": 1
+        },
+        {
+          "op": "rename",
+          "url": "https://a.example/one",
+          "name": "  Evening news  "
+        }
+      ],
+      "expect": {
+        "favorites": [
+          {
+            "url": "https://a.example/one",
+            "title": "Evening news"
+          }
+        ]
+      }
+    },
+    {
+      "name": "move reorders and clamps",
+      "ops": [
+        {
+          "op": "favorite",
+          "url": "https://a.example/one",
+          "at": 1
+        },
+        {
+          "op": "favorite",
+          "url": "https://b.example/two",
+          "at": 2
+        },
+        {
+          "op": "favorite",
+          "url": "https://c.example/three",
+          "at": 3
+        },
+        {
+          "op": "move",
+          "url": "https://c.example/three",
+          "to": 0
+        },
+        {
+          "op": "move",
+          "url": "https://a.example/one",
+          "to": 99
+        }
+      ],
+      "expect": {
+        "favorites": [
+          {
+            "url": "https://c.example/three"
+          },
+          {
+            "url": "https://b.example/two"
+          },
+          {
+            "url": "https://a.example/one"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -18,6 +18,7 @@ If you opt in to crash reporting offered by Google Play or the App Store, those 
 | List of paired phones: a phone ID, its name and its pairing secret | The Roku, inside the Castle channel's own storage | Accepts commands only from phones you paired | On the Roku: Castle › Settings › Paired phones, or **Forget all** |
 | The TV name you set for Castle | The Roku | Shown on your phones | Castle › Settings on the Roku |
 | Your settings and the devices Castle has seen | The phone | Shows your TVs faster next time | Delete the app |
+| Recent links and favourites: each link's address, title, visit count and time | The phone, in Castle's own storage; never sent anywhere | Lets you cast a site again with one tap | Settings › Links › **Clear recent links**; unfavourite in Sources › Link; or turn off **Remember recent links** |
 
 ## What Castle sends on your network
 

@@ -1,0 +1,56 @@
+{
+  "cases": [
+    {
+      "input": "https://Example.org/Watch?v=1#t=30",
+      "output": "https://example.org/Watch?v=1"
+    },
+    {
+      "input": "HTTPS://WWW.Example.org/",
+      "output": "https://www.example.org"
+    },
+    {
+      "input": "https://example.org:443/a",
+      "output": "https://example.org/a"
+    },
+    {
+      "input": "http://example.org:80/a",
+      "output": "http://example.org/a"
+    },
+    {
+      "input": "http://example.org:8080/a",
+      "output": "http://example.org:8080/a"
+    },
+    {
+      "input": "https://news.example/story?utm_source=x&id=7&fbclid=abc&utm_medium=y",
+      "output": "https://news.example/story?id=7"
+    },
+    {
+      "input": "https://news.example/story?gclid=1&si=2&igshid=3&mc_eid=4&dclid=5&msclkid=6",
+      "output": "https://news.example/story"
+    },
+    {
+      "input": "https://example.org/path/",
+      "output": "https://example.org/path/"
+    },
+    {
+      "input": "  https://example.org/a  ",
+      "output": "https://example.org/a"
+    },
+    {
+      "input": "ftp://example.org/file",
+      "output": null
+    },
+    {
+      "input": "file:///sdcard/a.mp4",
+      "output": null
+    },
+    {
+      "input": "not a url",
+      "output": null
+    },
+    {
+      "input": "",
+      "output": null
+    }
+  ]
+}
