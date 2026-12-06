@@ -1,6 +1,6 @@
 # Status
 
-Castle 0.1.0 · draft · 2026-11-03
+Castle 0.1.0 · draft · 2026-12-06
 
 ## What passes
 
@@ -9,15 +9,25 @@ Castle 0.1.0 · draft · 2026-11-03
 | Check | Result |
 |---|---|
 | Design tokens up to date; contrast pairs, both themes | Pass |
-| Site generated output up to date | Pass, 62 outputs |
-| Internal links | 0 broken of 5,458 |
-| Site layout checks (Playwright, 390 and 1440 px, light and dark) | 0 problems in 204 runs (run by `tools/site/layout-check.mjs`, not part of `validate`) |
+| Site generated output up to date | Pass, 66 outputs |
+| Internal links | 0 broken of 6,309 |
+| Site layout checks (Playwright, 390 and 1440 px, light and dark) | 0 problems in 232 runs (run by `tools/site/layout-check.mjs`, not part of `validate`) |
 | Development defaults documented | Pass, 7 |
 | Roku: BrighterScript + bslint | 0 errors, 0 warnings |
-| Roku: unit tests (brs, QR vs npm `qrcode`, schema) | 415 passed |
-| Contracts: fixtures and signing vectors | 54 passed |
+| Roku: unit tests (brs, QR vs npm `qrcode`, schema) | 463 passed |
+| Contracts: fixtures, signing vectors, link normalisation | 85 passed |
 | Reference receiver vs its conformance suite | 7 tests, 37 conformance checks passed |
-| Android `:core` (kotlinc 2.2.21, local JUnit stubs) | 123 passed, including end to end against the sim with `CASTLE_SIM=1` |
+| Android `:core` (kotlinc 2.2.21, local JUnit stubs) | 165 passed, including end to end against the sim with `CASTLE_SIM=1` |
+
+## Seen on devices
+
+Reported by the owner; not repeated in this environment.
+
+| Item | Result |
+|---|---|
+| iOS app builds in Xcode and runs | Works (the Now Playing type-check error was fixed after; rebuild to confirm) |
+| Android app builds in Android Studio and runs on a phone | Works |
+| Roku channel side-loads | Froze on the logo (`MainScene.brs` line 107, status before the server task existed); fixed, not yet re-tested on the Roku |
 
 ## Not verified yet
 

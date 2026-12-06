@@ -35,7 +35,7 @@ validate:                   ## The full gate, in Station order
 	node tools/tokens.mjs --check
 	@if [ -f tools/site/build.mjs ]; then node tools/site/build.mjs --check && node tools/site/links.mjs; fi
 	node tools/logins/check.mjs
-	@if [ -f apps/roku/package.json ]; then cd apps/roku && npm run validate; fi
+	@if [ -f apps/roku/package.json ]; then cd apps/roku && { [ -d node_modules ] || npm ci --no-audit --no-fund; } && npm run validate; fi
 	$(MAKE) test
 
 site:                       ## Build public/ and index.html from docs/

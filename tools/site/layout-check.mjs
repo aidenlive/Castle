@@ -155,6 +155,15 @@ if (final) {
   const p1 = await c1.newPage();
   await p1.goto(pathToFileURL(join(root, 'public/index.html')).href);
   await p1.evaluate(() => document.fonts.ready);
+  // The README hero shows the demo at its payoff: the video playing on the TV.
+  await p1.evaluate(() => {
+    const t = document.querySelector('[data-demo-toggle]');
+    if (t && !t.hidden && t.getAttribute('aria-pressed') !== 'true') t.click();
+    const s = document.querySelector('[data-demo]');
+    if (s) s.dataset.demoStep = '2';
+    if (t) t.style.visibility = 'hidden';
+  });
+  await p1.waitForTimeout(1200);
   await p1.screenshot({ path: join(root, 'docs/screenshot.png') });
   await c1.close();
   mkdirSync(join(root, 'public/assets/screenshots'), { recursive: true });
